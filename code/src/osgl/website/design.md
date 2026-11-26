@@ -84,8 +84,17 @@ and a short, meaningful label, for example
 |------|----------|
 | `https://github.com/owner/repo.git` | GitHub icon, `owner/repo` (same for GitLab, Codeberg, Bitbucket) |
 | `https://sourceforge.net/projects/name/`, `https://git.code.sf.net/p/name/code` | SourceForge icon, `name`, `name/code` |
+| `http://name.cvs.sourceforge.net` | SourceForge icon, `name (CVS)` |
+| `https://name.sourceforge.io/` (project homepages, other SourceForge pages) | SourceForge icon, `name.sourceforge.io` |
 | `https://en.wikipedia.org/wiki/Battle_Isle#Clones_and_successors` | Wikipedia icon, `Battle Isle › Clones and successors` (other languages with prefix, e.g. `de: …`) |
-| `https://web.archive.org/web/20210119051426/https://example.org` | archive icon, `example.org (archived 2021)` |
+| `https://web.archive.org/web/20210119051426/https://example.org` | Internet Archive icon, `example.org (archived 2021)` |
+| `https://f-droid.org/de/packages/org.example.name/` | F-Droid icon, `org.example.name` |
+| `https://code.google.com/archive/p/name/source` | Google icon, `name/source` |
+| `https://invent.kde.org/games/name.git`, `https://apps.kde.org/name` | KDE icon, `games/name`, `name` |
+| `https://packages.debian.org/sid/name`, `https://packages.debian.org/search?keywords=name` | Debian icon, `name` |
+| `https://user.itch.io/name` | itch.io icon, `user/name` |
+| `https://launchpad.net/name`, `https://code.launchpad.net/name` | Launchpad icon, `name` |
+| `https://savannah.nongnu.org/projects/name`, `https://git.savannah.gnu.org/git/name.git` (also CVS, SVN, Bazaar) | GNU icon, `name` (other Savannah pages with the plain label) |
 | any other `https://www.example.org/page/` | `example.org/page` |
 
 The label is derived from the URL only (not from the name of the entry), so it always describes the link target.
@@ -95,8 +104,8 @@ URL always stays the link target.
 The rules are `LINK_RULES` in `generate.py` (used by `make_link` for all external links: entry fields, repositories,
 notes, inspiration media, developer organizations), with one test case per rule in `tests/test_website.py`. A service
 gets its own rule once it is linked often (roughly 20 links or more); its icon is added as described in
-`icons/README.md`. In November 2026, about 70% of all links matched a rule (GitHub, SourceForge, Wikipedia, web
-archive, Codeberg, GitLab, Bitbucket). Candidates for further rules are f-droid.org and the KDE sites.
+`icons/README.md`. In November 2026, about 78% of all links in the entries matched a rule. Services without a
+suitable icon (e.g. Repology) keep the plain label.
 
 ## Overviews
 

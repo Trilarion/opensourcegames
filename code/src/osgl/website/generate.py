@@ -14,7 +14,7 @@ Sitemap is not needed, only for large projects with lots of JavaScript und many 
 # TODO tab: new filter tab (my top 100) with games I really like (mature and I tried them and there is a download for each of them) and some categories with explanation why and possible link to a review on the blog (like evil cult), still need to to that
 
 # TODO general: replace or remove @notices like @add in entries (these notices should go to () comments anyway
-# TODO general: style URLs (Github, Wikipedia, Internet archive, SourceForge, ...)
+# TODO general: style URLs of further services once they are linked often (e.g. Repology), see design.md
 # TODO general: optimize layout for mobile view (quite good already)
 
 # TODO idea: text description automatically generate from keywords, state, and technical information for example: First-person action shooter written in C++, inspired by ... but inactive for 7 years.
@@ -579,20 +579,64 @@ def web_archive_label(match: re.Match) -> str:
     return f"{plain_url_label(match['original'])} ({archived})"
 
 
+def path_label(match: re.Match) -> str:
+    """
+    Return the label of a link from the "path" group of the match, without trailing slash and ".git" suffix.
+    """
+    return strip_repository_path(match['path'])
+
+
+def full_url_label(match: re.Match) -> str:
+    """
+    Return the plain label of the whole matched URL, for links that only get the icon of their service.
+    """
+    return plain_url_label(match.string)
+
+
+def itch_label(match: re.Match) -> str:
+    """
+    Return the label of an itch.io link: the user (subdomain) and, if given, the page of the game.
+    """
+    game = match['game'].strip('/') if match['game'] else ''
+    return f"{match['user']}/{game}" if game else match['user']
+
+
 # rules for links to popular services: pattern of the URL, icon and function creating the label from the match,
-# the first matching rule is used, see design.md (Links to external services)
+# the first matching rule is used (specific paths before the rules for whole hosts),
+# see design.md (Links to external services)
 LINK_RULES: list[tuple[re.Pattern, str, Callable[[re.Match], str]]] = [
-    (re.compile(r'https?://(?:www\.)?github\.com/(?P<path>.+)'), 'github', lambda m: strip_repository_path(m['path'])),
-    (re.compile(r'https?://(?:www\.)?gitlab\.com/(?P<path>.+)'), 'gitlab', lambda m: strip_repository_path(m['path'])),
-    (re.compile(r'https?://(?:www\.)?codeberg\.org/(?P<path>.+)'), 'codeberg', lambda m: strip_repository_path(m['path'])),
-    (re.compile(r'https?://(?:www\.)?bitbucket\.org/(?P<path>.+)'), 'bitbucket', lambda m: strip_repository_path(m['path'])),
-    (re.compile(r'https?://(?:www\.)?sourceforge\.net/projects/(?P<path>.+)'), 'sourceforge',
-     lambda m: strip_repository_path(m['path'])),
-    (re.compile(r'https?://(?:git|svn|hg|bzr|cvs)\.code\.sf\.net/p/(?P<path>.+)'), 'sourceforge',
-     lambda m: strip_repository_path(m['path'])),
+    (re.compile(r'https?://(?:www\.)?github\.com/(?P<path>.+)'), 'github', path_label),
+    (re.compile(r'https?://(?:www\.)?gitlab\.com/(?P<path>.+)'), 'gitlab', path_label),
+    (re.compile(r'https?://(?:www\.)?codeberg\.org/(?P<path>.+)'), 'codeberg', path_label),
+    (re.compile(r'https?://(?:www\.)?bitbucket\.org/(?P<path>.+)'), 'bitbucket', path_label),
+    (re.compile(r'https?://(?:www\.)?sourceforge\.net/(?:projects|p)/(?P<path>.+)'), 'sourceforge', path_label),
+    (re.compile(r'https?://(?:git|svn|hg|bzr|cvs)\.code\.sf\.net/p/(?P<path>.+)'), 'sourceforge', path_label),
+    (re.compile(r'https?://(?P<name>[a-z0-9-]+)\.cvs\.(?:sourceforge|sf)\.net/?'), 'sourceforge',
+     lambda m: f"{m['name']} (CVS)"),
+    # project homepages (name.sourceforge.net, name.sourceforge.io) and other SourceForge pages
+    (re.compile(r'https?://(?:[a-z0-9-]+\.)*(?:sourceforge\.(?:net|io)|sf\.net)(?:[/?#].*)?'), 'sourceforge',
+     full_url_label),
     (re.compile(r'https?://(?P<language>[a-z-]+)(?:\.m)?\.wikipedia\.org/wiki/(?P<article>[^?]+)'), 'wikipedia',
      wikipedia_label),
-    (re.compile(r'https?://web\.archive\.org/web/(?P<timestamp>[^/]*)/(?P<original>.+)'), 'library', web_archive_label),
+    (re.compile(r'https?://web\.archive\.org/web/(?P<timestamp>[^/]*)/(?P<original>.+)'), 'internetarchive',
+     web_archive_label),
+    (re.compile(r'https?://(?:www\.)?f-droid\.org/+(?:[a-zA-Z_-]+/+)?packages/+(?P<path>[^/?#]+)/*'), 'fdroid',
+     path_label),
+    (re.compile(r'https?://(?:www\.)?f-droid\.org(?:[/?#].*)?'), 'fdroid', full_url_label),
+    (re.compile(r'https?://code\.google\.com/(?:archive/)?p/(?P<path>[^?#]+)(?:[?#].*)?'), 'google', path_label),
+    (re.compile(r'https?://invent\.kde\.org/(?P<path>.+)'), 'kde', path_label),
+    (re.compile(r'https?://apps\.kde\.org/(?:[a-z_-]+/)?(?P<path>[^/?#]+)/?'), 'kde', path_label),
+    (re.compile(r'https?://packages\.debian\.org/(?:source/)?[a-z-]+/(?P<path>[^/?#]+)/?'), 'debian', path_label),
+    (re.compile(r'https?://packages\.debian\.org/search\?(?:.*&)?keywords=(?P<path>[^&#]+).*'), 'debian', path_label),
+    (re.compile(r'https?://(?!www\.)(?P<user>[a-z0-9-]+)\.itch\.io(?P<game>/[^?#]*)?'), 'itchdotio', itch_label),
+    (re.compile(r'https?://(?:code\.)?launchpad\.net/(?P<path>.+)'), 'launchpad', path_label),
+    (re.compile(r'https?://savannah\.(?:non)?gnu\.org/projects/(?P<path>[^/?#]+)/?'), 'gnu', path_label),
+    (re.compile(r'https?://git\.savannah\.(?:non)?gnu\.org/c?git/(?P<path>[^?#]+)'), 'gnu', path_label),
+    (re.compile(r'https?://cvs\.savannah\.(?:non)?gnu\.org:?/sources/(?P<path>.+)'), 'gnu', path_label),
+    (re.compile(r'https?://(?:bzr|svn|web\.cvs)\.savannah\.(?:non)?gnu\.org/(?:r|svn|viewvc)/(?P<path>.+)'), 'gnu',
+     path_label),
+    # other Savannah pages (web CVS, downloads, ...)
+    (re.compile(r'https?://(?:[a-z0-9-]+\.)*savannah\.(?:non)?gnu\.org(?:[/:?#].*)?'), 'gnu', full_url_label),
 ]
 
 

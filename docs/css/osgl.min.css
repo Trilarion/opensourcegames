@@ -1,8 +1,8 @@
 @font-face {
   font-family: 'osgl';
   src:
-    url('fonts/osgl.woff?v5') format('woff'),
-    url('fonts/osgl.ttf?v5') format('truetype');
+    url('fonts/osgl.woff?v6') format('woff'),
+    url('fonts/osgl.ttf?v6') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -76,6 +76,9 @@ summary {
 .icon-codeberg:before {
   content: "\e908";
 }
+.icon-debian:before {
+  content: "\e90f";
+}
 .icon-device_unknown:before {
   content: "\e913";
 }
@@ -87,6 +90,9 @@ summary {
 }
 .icon-earth:before {
   content: "\e9ca";
+}
+.icon-fdroid:before {
+  content: "\e90b";
 }
 .icon-filter:before {
   content: "\ea5b";
@@ -100,6 +106,12 @@ summary {
 .icon-gitlab:before {
   content: "\e906";
 }
+.icon-gnu:before {
+  content: "\e912";
+}
+.icon-google:before {
+  content: "\e917";
+}
 .icon-graduation-cap:before {
   content: "\f19d";
 }
@@ -109,14 +121,26 @@ summary {
 .icon-home:before {
   content: "\e90a";
 }
+.icon-internetarchive:before {
+  content: "\e909";
+}
 .icon-ios:before {
   content: "\e901";
+}
+.icon-itchdotio:before {
+  content: "\e910";
+}
+.icon-kde:before {
+  content: "\e90e";
 }
 .icon-language:before {
   content: "\e90d";
 }
 .icon-laptop:before {
   content: "\e90c";
+}
+.icon-launchpad:before {
+  content: "\e911";
 }
 .icon-library:before {
   content: "\e921";

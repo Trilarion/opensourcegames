@@ -358,6 +358,31 @@ def test_render_isolated_text(macros):
     assert str(macros.render_element(g.make_text('Jane'))) == 'Jane'
 
 
+def test_render_entry_header_and_screenshots():
+    """
+    The title row and the screenshots of an entry are wrapping flex rows (not Bulma levels, which stack every item on
+    its own centered line on mobile), the states stay together in one row.
+    """
+    base = {
+        'url_to': lambda target, info=None: target if isinstance(target, str) else '/'.join(target),
+        'title': 'Title', 'description': 'Description', 'canonical-url': 'https://example.org/', 'site-name': 'OSGL',
+        'social-image-url': 'https://example.org/image.jpg', 'css': [], 'js': [], 'active_nav': [],
+        'creation-date': '2026-11-26',
+    }
+    item = {
+        'anchor-id': 'sample', 'name': 'Sample', 'Keyword': ['action'], 'keyword': g.make_text('action'),
+        'state': g.create_state_texts(['mature']), 'raw-path': 'https://example.org/sample.md',
+        'screenshots': [g.make_img(['screenshots', 'sample_01.jpg'], 200, 128)],
+    }
+    listing = {'title': 'Games', 'items': [item]}
+    html = g.create_environment(base).get_template('listing_entries.jinja').render(listing=listing)
+    assert 'class="level' not in html
+    assert '<div class="block entry-header is-flex is-flex-wrap-wrap' in html
+    assert '<div class="entry-states is-flex is-flex-wrap-wrap' in html
+    assert '<div class="block entry-screenshots is-flex is-flex-wrap-wrap' in html
+    assert 'sample_01.jpg' in html
+
+
 def test_create_state_texts(macros):
     """
     The state is followed by the activity, an icon with a visible text (active or inactive since a year).
@@ -383,6 +408,8 @@ def test_inline_icon_class_in_css():
     assert 'a.tag {\n  text-decoration: underline;' in css
     assert 'summary {\n  padding:' in css
     assert '.datatable-container {\n  overflow-x: auto;' in css
+    assert '.entry-header {\n  column-gap:' in css
+    assert '.entry-states,\n.entry-screenshots {\n  gap:' in css
 
 
 def test_render_image_lazy(macros):

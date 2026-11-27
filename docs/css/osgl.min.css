@@ -45,6 +45,18 @@ summary {
   overflow-wrap: anywhere;
 }
 
+/* title row of an entry: title and states side by side, the states wrap below the title on narrow screens */
+.entry-header {
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+}
+
+/* states of an entry (platform, maturity, activity) and screenshots of an entry: spacing between the items */
+.entry-states,
+.entry-screenshots {
+  gap: 0.75rem;
+}
+
 /* the table of all entries scrolls horizontally on narrow screens instead of widening the page, the search field
    and the pagination stay in place (wrapper of the table by Simple-DataTables) */
 .datatable-container {

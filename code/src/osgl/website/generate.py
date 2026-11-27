@@ -15,7 +15,7 @@ Sitemap is not needed, only for large projects with lots of JavaScript und many 
 
 # TODO general: replace or remove @notices like @add in entries (these notices should go to () comments anyway
 # TODO general: style URLs of further services once they are linked often (e.g. Repology), see design.md
-# TODO general: optimize layout for mobile view (quite good already)
+# TODO general: mobile view: tooltips (stars, icon tags, platform icons) are not visible on touch screens, smaller category tags on the index pages, larger tap targets for the detail links
 
 # TODO idea: text description automatically generate from keywords, state, and technical information for example: First-person action shooter written in C++, inspired by ... but inactive for 7 years.
 
@@ -28,9 +28,6 @@ Sitemap is not needed, only for large projects with lots of JavaScript und many 
 # TODO games: only the first paragraph of the note is shown, it often mixes the short description with "See also" lines and maintainer notes (TODO: ...), maybe make the short description a field
 # TODO games: cross-references for code dependencies if included
 # TODO games: "for adults" tagged need a special icon warning (not safe for work or something)
-
-# TODO developers: level with github, sourceforge links in one item (on mobile on one line)
-# TODO developers: gitlab and bitbucket user profiles
 
 # TODO inspirations: add years and original developer (e.g. imported from Wikidata via the Wikipedia media links)
 

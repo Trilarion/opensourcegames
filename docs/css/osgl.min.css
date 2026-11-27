@@ -46,8 +46,8 @@ summary {
 }
 
 /* the table of all entries scrolls horizontally on narrow screens instead of widening the page, the search field
-   and the pagination stay in place (wrapper of Simple-DataTables, class name before and since version 4) */
-.dataTable-container, .datatable-container {
+   and the pagination stay in place (wrapper of the table by Simple-DataTables) */
+.datatable-container {
   overflow-x: auto;
 }
 

@@ -4,8 +4,8 @@ Generates the static website.
 Uses
 
 - Jinja2 (https://jinja.palletsprojects.com/en/2.11.x/)
-- Simple-DataTables (https://github.com/fiduswriter/Simple-DataTables)
-- Bulma for css styling (unfortunately bulma become very bloated after 0.9.4)
+- Simple-DataTables 10.4.0 (https://github.com/fiduswriter/simple-datatables) for the table of all entries
+- Bulma 0.9.4 for css styling (fixed version, later versions are much larger, see code/README.md)
 
 Sitemap is not needed, only for large projects with lots of JavaScript und many pages that aren't discoverable.
 """

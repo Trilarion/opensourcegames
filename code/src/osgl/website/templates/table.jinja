@@ -28,6 +28,10 @@
         perPage: 20,
         perPageSelect: [10, 20, 40],
         footer: true,
+        // a row must contain all search words (the default is any of them)
+        searchAnd: true,
+        // spaces and punctuation count when sorting and searching ("A Planet's Revenge" before "Adonthell", "c++")
+        ignorePunctuation: false,
         data: {
           headings: data["headings"],
           data: data["data"]
@@ -36,15 +40,17 @@
 
       table.on('datatable.init', function(args) {
         // sort by first column
-        table.columns().sort(0);
+        table.columns.sort(0);
         // search for the terms given in the url (table.html?q=terms, as sent by the search form on the main page,
         // or table.html?terms)
         if (window.location.search) {
           const params = new URLSearchParams(window.location.search);
           const terms = (params.has("q") ? params.get("q") : decodeURIComponent(window.location.search.substring(1).replace(/\+/g, " "))).trim();
           if (terms) {
-            document.getElementsByClassName("dataTable-input").item(0).value = terms;
-            table.search(terms);
+            // fill the search box and search like typing into it (table.search() would not split the words)
+            const input = table.wrapperDOM.querySelector(".datatable-input");
+            input.value = terms;
+            input.dispatchEvent(new Event("input", {bubbles: true}));
           }
         }
       });

@@ -382,7 +382,7 @@ def test_inline_icon_class_in_css():
     assert '.entry-note {' in css
     assert 'a.tag {\n  text-decoration: underline;' in css
     assert 'summary {\n  padding:' in css
-    assert '.dataTable-container, .datatable-container {\n  overflow-x: auto;' in css
+    assert '.datatable-container {\n  overflow-x: auto;' in css
 
 
 def test_render_image_lazy(macros):

@@ -241,6 +241,10 @@ one step is planned; tests for the consistency will follow.
   copied unchanged into `docs/`) and is not updated during development: later versions are much larger and changed
   class names. Templates and `osgl.min.css` may only use what Bulma 0.9.4 offers (documentation of that version:
   https://versions.bulma.io/0.9.4/documentation/)
+- The table of all entries (`table.html`) uses Simple-DataTables 10.4.0, LGPL-3.0 (`src/osgl/website/static/js/simple-datatables.js`
+  and `static/css/simple-datatables.css`, unchanged copies of `dist/umd/simple-datatables.js` and `dist/style.css` of
+  the release from jsDelivr with a header naming version and source). It can be updated, the upgrade notes are in
+  its documentation (`docs/documentation/Upgrading.md` in the release); the options used are in `templates/table.jinja`
 - Test compatibility with Python 3.12+ before committing changes
 
 ### Comments

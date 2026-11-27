@@ -45,6 +45,12 @@ summary {
   overflow-wrap: anywhere;
 }
 
+/* the table of all entries scrolls horizontally on narrow screens instead of widening the page, the search field
+   and the pagination stay in place (wrapper of Simple-DataTables, class name before and since version 4) */
+.dataTable-container, .datatable-container {
+  overflow-x: auto;
+}
+
 /* icons of the icon font, see code/scripts/build_icon_font.py */
 .icon-android:before {
   content: "\eac0";

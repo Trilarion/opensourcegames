@@ -4,6 +4,9 @@ The website is built with the parsed entries, developers and inspirations read i
 to generate html pages which use a CSS framework and Javascript data tables. The finished site is pushed to a suitable
 location, only changed content would need to be copied though.
 
+The CSS framework Bulma is fixed to version 0.9.4 for the development (see `code/README.md`, Dependencies), templates and
+styles only use what this version offers.
+
 ## Pages
 
 index.html - overview of all pages

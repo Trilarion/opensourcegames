@@ -382,6 +382,16 @@ def test_inline_icon_class_in_css():
     assert '.entry-note {' in css
     assert 'a.tag {\n  text-decoration: underline;' in css
     assert 'summary {\n  padding:' in css
+    assert '.dataTable-container, .datatable-container {\n  overflow-x: auto;' in css
+
+
+def test_render_image_lazy(macros):
+    """
+    Images (screenshots) are loaded lazily and keep their size, so that the page does not shift while they load.
+    """
+    html = str(macros.render_element(g.make_img(['screenshots', 'sample_01.jpg'], 200, 128)))
+    assert 'loading="lazy"' in html
+    assert 'width="200"' in html and 'height="128"' in html
 
 
 @pytest.mark.parametrize('stars, icon', [(500, 'star'), (100, 'star-half-full'), (5, 'star-o')])

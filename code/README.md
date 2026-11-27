@@ -237,6 +237,10 @@ one step is planned; tests for the consistency will follow.
 
 ### Dependencies
 - The dependencies in `pyproject.toml` are intentionally unpinned to allow flexible version updates
+- The CSS framework of the website, Bulma, is fixed to version 0.9.4 (`src/osgl/website/static/css/bulma.min.css`,
+  copied unchanged into `docs/`) and is not updated during development: later versions are much larger and changed
+  class names. Templates and `osgl.min.css` may only use what Bulma 0.9.4 offers (documentation of that version:
+  https://versions.bulma.io/0.9.4/documentation/)
 - Test compatibility with Python 3.12+ before committing changes
 
 ### Comments

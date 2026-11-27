@@ -56,9 +56,9 @@
 <span class="tag is-light" title="{{ tag['title'] }}">{% for id in tag['icons'] %}<i class="icon-{{ id }}"></i>{% endfor %}<span class="is-sr-only">{{ tag['text'] }}</span></span>
 {%- endmacro -%}
 
-{# Renders an image #}
+{# Renders an image (screenshots), loaded only when scrolled near, the size avoids layout shifts while loading #}
 {%- macro render_image(image) -%}
-<img src="{{ base['url_to'](image['file']) }}" width="{{ image['width'] }}" height="{{ image['height'] }}" alt="">
+<img src="{{ base['url_to'](image['file']) }}" width="{{ image['width'] }}" height="{{ image['height'] }}" loading="lazy" alt="">
 {%- endmacro -%}
 
 {# Some text surrounded by a link tag #}

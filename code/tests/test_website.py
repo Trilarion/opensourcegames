@@ -410,6 +410,8 @@ def test_inline_icon_class_in_css():
     assert '.datatable-container {\n  overflow-x: auto;' in css
     assert '.entry-header {\n  column-gap:' in css
     assert '.entry-states,\n.entry-screenshots {\n  gap:' in css
+    assert '.nowrap {\n  white-space: nowrap;' in css
+    assert '@media screen and (min-width: 769px) {\n  .table-state {\n    white-space: nowrap;' in css
 
 
 def test_render_image_lazy(macros):
@@ -506,6 +508,24 @@ def test_keyword_icons_exist_in_css():
     icons = {g.multiplayer_icon} | {icon for icon_ids, _ in g.content_keyword_icon_map.values() for icon in icon_ids}
     for icon in icons:
         assert f'.icon-{icon}:before' in css
+
+
+def test_table_state_cell():
+    """
+    The states in the table do not break inside, they are separated by a comma (the search sees the same text).
+    """
+    cell = g.table_state_cell(['beta', 'inactive since 2018'])
+    assert cell == ('<span class="table-state is-size-7"><span class="nowrap">beta</span>, '
+                    '<span class="nowrap">inactive since 2018</span></span>')
+    assert re.sub(r'<[^>]*>', '', cell) == 'beta, inactive since 2018'
+
+
+def test_category_tags_smaller_on_mobile():
+    """
+    The category tags of the index pages are one size smaller on mobile.
+    """
+    template = (c.web_template_path / 'categorical_index.jinja').read_text(encoding='utf-8')
+    assert 'is-size-5 is-size-6-mobile' in template and 'is-size-6 is-size-7-mobile' in template
 
 
 def test_entry_index():

@@ -15,7 +15,7 @@ Sitemap is not needed, only for large projects with lots of JavaScript und many 
 
 # TODO general: replace or remove @notices like @add in entries (these notices should go to () comments anyway
 # TODO general: style URLs of further services once they are linked often (e.g. Repology), see design.md
-# TODO general: mobile view: tooltips (stars, icon tags, platform icons) are not visible on touch screens, smaller category tags on the index pages, larger tap targets for the detail links
+# TODO general: mobile view: tooltips (stars, icon tags, platform icons) are not visible on touch screens, larger tap targets for the detail links
 
 # TODO idea: text description automatically generate from keywords, state, and technical information for example: First-person action shooter written in C++, inspired by ... but inactive for 7 years.
 
@@ -1284,6 +1284,17 @@ def add_screenshot_information(entries: Sequence[Entry]) -> None:
             entry['screenshots'] = screenshots
 
 
+def table_state_cell(states: Sequence[str]) -> str:
+    """
+    Return the HTML of the state cell of the entries table, e.g. "beta, inactive since 2018".
+
+    The single states do not break inside (at most one state per line), so the narrow column does not wrap every
+    word into its own line. From tablet width on, the whole state stays on one line (class table-state).
+    """
+    parts = ', '.join(f'<span class="nowrap">{xml.sax.saxutils.escape(state)}</span>' for state in states)
+    return f'<span class="table-state is-size-7">{parts}</span>'
+
+
 def create_table_json_data(entries: Sequence[Entry]) -> None:
     """
     Write the JSON data used by the interactive entries table.
@@ -1295,7 +1306,7 @@ def create_table_json_data(entries: Sequence[Entry]) -> None:
     data = []
     for entry in entries:
         title = f"<a href=\"{url_to([], entry['href'])}\" class=\"has-text-weight-semibold\">{entry['Title']}</a> <a href=\"{entry['Home'][0]}\"><i class=\"icon-new-tab\"></i></a>"
-        state = f'<span class="is-size-7">{", ".join(entry["State"])}</span>'
+        state = table_state_cell(entry['State'])
         tags = entry['Keyword']
         tags = [tag for tag in tags if tag in c.interesting_keywords]
         tags = ', '.join(tags)

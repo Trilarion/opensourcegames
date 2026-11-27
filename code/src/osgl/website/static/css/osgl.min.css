@@ -57,6 +57,19 @@ summary {
   gap: 0.75rem;
 }
 
+/* text that does not break inside, e.g. the single states in the table of all entries (Bulma 0.9.4 has no helper) */
+.nowrap {
+  white-space: nowrap;
+}
+
+/* the state in the table of all entries stays on one line from tablet width on (Bulma breakpoint), on mobile it
+   wraps between the single states */
+@media screen and (min-width: 769px) {
+  .table-state {
+    white-space: nowrap;
+  }
+}
+
 /* the table of all entries scrolls horizontally on narrow screens instead of widening the page, the search field
    and the pagination stay in place (wrapper of the table by Simple-DataTables) */
 .datatable-container {

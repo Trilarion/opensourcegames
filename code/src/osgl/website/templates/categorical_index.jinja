@@ -7,10 +7,10 @@
       <p class="title is-4">{{ macros.render_element(index['title']) }}</p>
       {% if 'subtitle' in index %}<p class="subtitle is-6">{{ macros.render_element(index['subtitle']) }}</p>{% endif %}
     </div>
-                            {#- index of the categories as tags #}
+                            {#- index of the categories as tags (one size smaller on mobile) #}
     <div class="tags">
     {% for category in index['categories'] -%}
-      <span class="tag is-white {% if index['number_entries'][category] > index['number_entries_per_category_threshold'] %}is-size-5{% else %}is-size-6{% endif %}">
+      <span class="tag is-white {% if index['number_entries'][category] > index['number_entries_per_category_threshold'] %}is-size-5 is-size-6-mobile{% else %}is-size-6 is-size-7-mobile{% endif %}">
       {%- if category in index['category-icons'] %}{{ macros.render_element(index['category-icons'][category]) }}{% endif -%}
       <a href="#{{ category.lower() }}" class="has-text-weight-semibold">{{ macros.render_element(index['category-names'][category]) }}</a><span class="has-text-grey pl-1">({{ index['number_entries'][category] }})</span>
       </span>

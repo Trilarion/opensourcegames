@@ -131,6 +131,27 @@ def test_query_titles_batches(fake_api):
     assert all(url == 'https://de.wikipedia.org/w/api.php' for url, _ in fake_api['calls'])
 
 
+
+def test_query_titles_cancel(fake_api):
+    """
+    A cancelled check stops before the next batch and returns only the titles checked so far, check_urls leaves out
+    the URLs that were not checked.
+    """
+    titles = [f'Game {i}' for i in range(wikipedia.API_BATCH_SIZE + 10)]
+    calls = []
+
+    def wants_cancel():
+        """
+        Cancels after the first batch.
+        """
+        calls.append(1)
+        return len(calls) > 1
+
+    results = wikipedia.query_titles('en', titles, wants_cancel)
+    assert len(results) == wikipedia.API_BATCH_SIZE
+    assert len(fake_api['calls']) == 1
+    assert wikipedia.check_urls(['https://en.wikipedia.org/wiki/Pong'], lambda: True) == {}
+
 def test_query_titles_retries_on_maxlag(fake_api):
     """
     A maxlag error is retried, other errors raise.

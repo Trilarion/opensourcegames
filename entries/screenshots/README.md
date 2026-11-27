@@ -34,10 +34,6 @@ from running the game or from youtube play videos.
 
 01 170 128
 
-# rise_of_enigmas
-
-01 0 0 https://i.ibb.co/T8ftByf/Euler-Graph.png
-
 # 2048_python
 
 01 139 128 https://raw.githubusercontent.com/yangshun/2048-python/master/img/screenshot.png
@@ -1078,7 +1074,7 @@ from running the game or from youtube play videos.
 
 01 216 128 https://i.imgur.com/eZ0V5rK.png
 
-# dragon_history-dra_historie
+# dragon_history-draci_historie
 
 01 204 128 !https://www.ucw.cz/draci-historie/img/screen-artist.png
 
@@ -2762,6 +2758,10 @@ from running the game or from youtube play videos.
 
 01 227 128 https://raw.githubusercontent.com/collinsmith/diablo/master/screenshots/Clipboard-2.png
 02 227 128 https://raw.githubusercontent.com/collinsmith/diablo/master/screenshots/Clipboard-1.png
+
+# rise_of_enigmas
+
+01 100 128 https://i.ibb.co/T8ftByf/Euler-Graph.png
 
 # rise_of_the_triad_for_linux
 

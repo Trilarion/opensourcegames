@@ -26,19 +26,28 @@ code/
 - **`rejected.py`**: Rejected entries management
 - **`links.py`**: Online check of external links (requests, status and redirect reports), shared by the entries,
   developers and inspirations maintenance
-- **`ui.py`**: Qt/PySide6 UI utilities
 - **`external/`**: Wrappers around external services
   - **`github.py`**: GitHub API integration (PyGithub)
   - **`gitlab.py`**: GitLab API integration (Python-GitLab)
   - **`wikipedia.py`**: Wikipedia search integration and check of Wikipedia links with the MediaWiki API (missing
     articles, redirects, disambiguation pages)
 
-### Maintenance Tools (`src/osgl/maintenance/`)
+### Maintenance App (`src/osgl/maintenance/`)
 
-- **`entries.py`**: Validate and maintain entry files (TODO: many consistency checks)
-- **`developers.py`**: Maintain `developers.md`, sync with entries
-- **`inspirations.py`**: Maintain `inspirations.md`, sync with entries
-- **`screenshots.py`**: Update screenshot metadata and verify integrity
+A single Qt (PySide6) app with all maintenance actions (`python -m osgl.maintenance`, see Running the Maintenance App).
+
+- **`app.py`**: The window (actions, log, save dialog) and the worker thread that runs the actions
+- **`database.py`**: The loaded data (entries, developers, inspirations, screenshots overview) with the unsaved
+  changes, loading and saving, and the update of the developers and inspirations from the entries
+- **`task.py`**: `Task` (log output and cancel flag of a running action) and `Action` (description of an action)
+- **`entries.py`**: Checks of the entry files (template leftovers, inconsistencies, external and Wikipedia links),
+  backlog and rejected list cleanup (TODO: many consistency checks)
+- **`developers.py`**: Checks of `developers.md` (duplicates, orphans, homepages, consistency with the entries)
+- **`inspirations.py`**: Checks of `inspirations.md` (duplicates, ambiguous names, orphans, media and Wikipedia
+  links, consistency with the entries), search and fix of Wikipedia links
+- **`screenshots.py`**: Verify the screenshot files and update their sizes in the screenshots overview
+- **`outputs.py`**: Generate README and TOCs, statistics, the repository list and (by calling `osgl.website.generate`)
+  the website
 
 ### Archive (`src/osgl/archiving/`)
 
@@ -90,7 +99,7 @@ the source tree in `src/` by putting that folder on the Python path. Only the de
 
 ```bash
 # run inside the code/ folder (Windows PowerShell: $env:PYTHONPATH = "src")
-PYTHONPATH=src python -m osgl.maintenance.entries
+PYTHONPATH=src python -m osgl.maintenance
 ```
 
 - pytest does this automatically (`pythonpath = src` in `pytest.ini`)
@@ -122,26 +131,47 @@ pip install -e .[dev]   # run inside the code/ folder
   | `archive-folder` | `osgl.archiving.update`, `osgl.archiving.detect_submodules`   | Root folder of the local repository archive. |
 - GitHub/GitLab tokens can be stored in `private.properties` (not tracked in Git)
 
-## Running Maintenance Tools
+## Running the Maintenance App
 
-The maintenance tools provide an interactive UI with available operations. Without an installed package (the usual
-case during development, `src/` on the Python path, see Install) all tools are run as modules:
+Without an installed package (the usual case during development, `src/` on the Python path, see Install) all tools
+are run as modules:
 
 ```bash
-python -m osgl.maintenance.entries       # maintain game entries
-python -m osgl.maintenance.developers    # maintain developer information
-python -m osgl.maintenance.inspirations  # maintain inspiration information
-python -m osgl.maintenance.screenshots   # update/sync screenshot metadata
+python -m osgl.maintenance               # maintenance app (entries, developers, inspirations, screenshots, outputs)
 python -m osgl.archiving.update          # clone/update archived repositories
-python -m osgl.website.generate          # generate the static website
+python -m osgl.website.generate          # generate the static website (also available in the maintenance app)
 ```
+
+The maintenance app works like this:
+
+- **Load** reads entries, developers, inspirations and the screenshots overview. Each is loaded independently (a
+  malformed entry makes only the entries unavailable, the problems are shown in the log). Actions whose data is not
+  loaded are disabled.
+- **Actions** are grouped by what they work on (Entries, Developers, Inspirations, Screenshots, Online checks,
+  Generate files); the tooltip of a button shows the documentation of the action. Checks only report. Some actions
+  change the loaded data in memory (e.g. "Remove orphans", "Fix Wikipedia redirects", "Check screenshots and update
+  sizes"), the status line shows which data has unsaved changes. Some actions write files directly (inconsistency
+  report, backlog, rejected list, generated files); actions that read the files on disk or generate files from the
+  entries ask before running while there are unsaved changes.
+- **Save** opens a dialog with a checkbox for every dataset with unsaved changes (all checked by default, unchanged
+  datasets greyed out). By default, the developers (`Games`) and inspirations (`Inspired entries`) are first updated
+  from the entries, so all files stay consistent. Entries are checked first and written all or nothing, and only
+  those whose content changed.
+- **Log** shows the output of the actions and can be saved to a text file or cleared. Errors (tracebacks) are
+  printed on the console, the log only says that an action failed. The website generation also prints its progress
+  on the console.
+- **Cancel** stops long running actions (online checks, duplicate checks, Wikipedia search) soon; other actions run
+  to the end. Only one action runs at a time, in a single worker thread, so the window stays responsive.
+
+To add an action, write a function `action(database, task)` in the fitting module of `maintenance/` and add an
+`Action` for it to the `ACTIONS` list of that module (details in the docstring of `maintenance/app.py`).
 
 The website generator overwrites the files in `docs/` and only at the end removes files it did not write again
 (e.g. pages of renamed entries), so `docs/` is never empty, even if a run fails or a file is locked. Pages whose
 content did not change keep their previous text (including the "Last updated" date).
 
-With an editable install, the same main tools are also available as commands: `osgl-entries`, `osgl-developers`,
-`osgl-inspirations`, `osgl-screenshots`, `osgl-archive`, `osgl-website`.
+With an editable install, the same main tools are also available as commands: `osgl-maintenance`, `osgl-archive`,
+`osgl-website`.
 
 All other modules are run as modules as well:
 
@@ -194,8 +224,9 @@ inspirations to projects (`Inspiration` field). The listing files only add detai
 
 When entries are renamed, added or removed, or their developers or inspirations change, both listings must be
 adapted. In principle, the entries and both listings should always be changed together, otherwise the data becomes
-inconsistent (and e.g. the website generation fails on unknown references). Tooling that performs these changes in
-one step is planned; tests for the consistency will follow.
+inconsistent (and e.g. the website generation fails on unknown references). Saving in the maintenance app updates
+both listings from the entries by default (`maintenance/database.py`). Renaming developers or inspirations in all
+files in one step is planned.
 
 ## Code Style & Conventions
 
@@ -209,7 +240,7 @@ one step is planned; tests for the consistency will follow.
 
 ### Naming Conventions
 - **Functions/variables**: `snake_case`
-- **Classes**: `PascalCase` (e.g., `DevelopersMaintainer`, `EntryTransformer`)
+- **Classes**: `PascalCase` (e.g., `MainWindow`, `EntryTransformer`)
 - **Constants**: `UPPER_SNAKE_CASE` (e.g., `HEIGHT = 128`)
 - **Private members**: Prefix with `_` (e.g., `_internal_state`)
 - **Variable names**: Use expressive, extended variable names. (e.g. `number`, `language`)
@@ -229,7 +260,8 @@ one step is planned; tests for the consistency will follow.
 - Raise `RuntimeError` for logical errors or validation failures
 - Include descriptive error messages referencing the problematic entry/developer
 - Use assertions for internal logic that should never fail (e.g., `assert len(x) <= 1`)
-- Print informative messages for maintenance operations (users run these interactively)
+- Print informative messages for maintenance operations (users run these interactively); actions of the maintenance
+  app use `task.log` instead of `print` so the messages appear in the log window
 
 ### Data Structures
 - Parse markdown into dictionaries with field names as keys
@@ -269,21 +301,23 @@ one step is planned; tests for the consistency will follow.
 - Mark tests that process the whole database with `@pytest.mark.slow`; all other tests are marked `fast` automatically
   (see `tests/conftest.py`)
 - Tests in `test_database.py` run on the actual entries, developers and inspirations of the repository
-- The Qt UIs are not tested automatically; new logic should preferably go into plain functions that can be tested
+- The Qt UI is not tested automatically; new logic should preferably go into plain functions that can be tested
+  (see `test_maintenance.py`)
 
 ## Common Tasks
 
 ### Adding a New Consistency Check
-1. Add TODO in `maintenance/entries.py`
-2. Implement as a method in `EntryMaintainer` class (or create new class)
-3. Add action to the interactive UI dictionary
-4. Test with sample entry data
+1. Add TODO in `maintenance/entries.py` (or the module of the developers or inspirations)
+2. Implement the check as a plain function and an action function `action(database, task)` that reports its result
+   with `task.log`
+3. Add an `Action` for it to the `ACTIONS` list of the module (it then appears in the maintenance app)
+4. Test the plain function with sample data
 
 ### Modifying Entry Format
 1. Update grammar in `grammars/entries.lark`
 2. Update `constants.py` field definitions
 3. Update parsing in `parse.py` if needed
-4. Run `pytest` and `osgl-entries` to validate all entries
+4. Run `pytest` and load the entries in the maintenance app to validate all entries
 
 ### Adding External Data Source
 1. Create new import script in `sync/`

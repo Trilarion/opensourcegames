@@ -1,0 +1,223 @@
+"""
+Tests for the maintenance app without the GUI: the data model (osgl.maintenance.database), the task and the plain
+functions of the developers and screenshots maintenance.
+"""
+
+import pytest
+
+from osgl import osg, utils as u
+from osgl.maintenance import database, developers, inspirations, screenshots
+from osgl.maintenance.task import Task, ENTRIES, DEVELOPERS, INSPIRATIONS
+
+
+class Recorder:
+    """
+    Collects the log lines of a task for the assertions.
+    """
+
+    def __init__(self) -> None:
+        """
+        Starts without lines.
+        """
+        self.lines = []
+
+    def __call__(self, text: str) -> None:
+        """
+        Stores a line.
+        """
+        self.lines.append(text)
+
+
+@pytest.fixture
+def sample_entry(raw_sample_entry):
+    """
+    Returns the sample entry (see conftest.SAMPLE_ENTRY) as it is after reading (a dict).
+    """
+    return osg._check_and_process_entry(raw_sample_entry)
+
+
+def make_entry(title: str, developers_=(), inspirations_=()) -> dict:
+    """
+    Returns a minimal entry with only the fields needed to update the listings.
+    """
+    entry = {'Title': title}
+    if developers_:
+        entry['Developer'] = list(developers_)
+    if inspirations_:
+        entry['Inspiration'] = list(inspirations_)
+    return entry
+
+
+def test_task_log_and_cancel():
+    """
+    A task passes its lines to the log function and reports its cancel flag through cancel_requested.
+    """
+    recorder = Recorder()
+    task = Task(recorder)
+    task.log('hello')
+    assert recorder.lines == ['hello']
+    assert not task.cancel_requested()
+    task.wants_cancel = True
+    assert task.cancel_requested()
+
+
+def test_update_developers_from_entries():
+    """
+    The games of the developers are rebuilt from the entries, unknown developers are added, orphans are kept.
+    """
+    developer_list = {'Jane': {'Name': 'Jane', 'Games': ['Old Game']}, 'Orphan': {'Name': 'Orphan', 'Games': []}}
+    entries = [make_entry('A', ['Jane', 'Joe']), make_entry('B', ['Jane'])]
+    changed, added = database.update_developers_from_entries(developer_list, entries)
+    assert changed
+    assert added == ['Joe']
+    assert developer_list['Jane']['Games'] == ['A', 'B']
+    assert developer_list['Joe'] == {'Name': 'Joe', 'Games': ['A']}
+    assert developer_list['Orphan']['Games'] == []
+    # a second update changes nothing
+    assert database.update_developers_from_entries(developer_list, entries) == (False, [])
+
+
+def test_update_inspirations_from_entries():
+    """
+    The inspired entries of the inspirations are rebuilt from the entries, unknown inspirations are added.
+    """
+    inspiration_list = {'Pong': {'Name': 'Pong', 'Inspired entries': ['B', 'A']}}
+    entries = [make_entry('A', inspirations_=['Pong']), make_entry('B', inspirations_=['Pong', 'Tetris'])]
+    changed, added = database.update_inspirations_from_entries(inspiration_list, entries)
+    assert changed  # Tetris added
+    assert added == ['Tetris']
+    assert sorted(inspiration_list['Pong']['Inspired entries']) == ['A', 'B']
+    # same entries in another order are no change
+    inspiration_list['Pong']['Inspired entries'] = ['B', 'A']
+    assert database.update_inspirations_from_entries(inspiration_list, entries) == (False, [])
+
+
+def test_prepare_entry_writes(repository_copy, sample_entry):
+    """
+    Only entries whose content differs from the file on disk are returned, invalid entries prevent all writes.
+    """
+    writes = database.prepare_entry_writes([sample_entry])
+    assert len(writes) == 1
+    path, content = writes[0]
+    assert path == repository_copy / 'entries' / 'sample_game.md'
+    u.write_text(path, content)
+    assert database.prepare_entry_writes([sample_entry]) == []
+
+    # an entry that could not be read again (no keyword) is reported and nothing is written
+    sample_entry['Keyword'] = []
+    recorder = Recorder()
+    assert database.prepare_entry_writes([sample_entry], recorder) is None
+    assert any('sample_game.md' in line for line in recorder.lines)
+
+
+def test_prepare_entry_writes_cancel(repository_copy, sample_entry):
+    """
+    A cancelled preparation returns None (nothing should be written).
+    """
+    assert database.prepare_entry_writes([sample_entry], wants_cancel=lambda: True) is None
+
+
+def test_database_save(repository_copy, sample_entry):
+    """
+    Saving updates the listings from the entries, writes only the selected changed datasets and keeps the others
+    marked as changed.
+    """
+    data = database.Database()
+    data.entries = [sample_entry]
+    data.developers = osg.read_developers()
+    data.inspirations = osg.read_inspirations()
+    data.mark_changed(ENTRIES)
+    recorder = Recorder()
+
+    # save only the entries and the developers, the inspirations stay unsaved
+    data.save(Task(recorder), {ENTRIES, DEVELOPERS}, update_listings=True)
+    assert (repository_copy / 'entries' / 'sample_game.md').is_file()
+    assert data.changed == {INSPIRATIONS}
+    developer_list = osg.read_developers()
+    assert developer_list['Jane Doe']['Games'] == ['Sample Game']
+    assert 'Sample Game' not in osg.read_inspirations()['Master of Orion']['Inspired entries']
+
+    # now the inspirations
+    data.save(Task(recorder), {INSPIRATIONS}, update_listings=False)
+    assert data.changed == set()
+    assert osg.read_inspirations()['Master of Orion']['Inspired entries'] == ['Sample Game']
+
+
+def test_database_load_independent(repository_copy, monkeypatch):
+    """
+    A dataset that cannot be loaded stays unloaded, the others are loaded anyway.
+    """
+    def broken():
+        """
+        Fails like a malformed listing.
+        """
+        raise RuntimeError('broken')
+
+    monkeypatch.setattr(osg, 'read_inspirations', broken)
+    data = database.Database()
+    data.mark_changed(ENTRIES)
+    recorder = Recorder()
+    data.load(Task(recorder))
+    assert data.entries == []  # the entries folder of the copy is empty
+    assert data.developers
+    assert not data.is_loaded(INSPIRATIONS)
+    assert 'inspirations could not be loaded: broken' in recorder.lines
+    assert data.changed == set()
+
+
+def test_find_missing_developers_in_entries():
+    """
+    Games of developers that do not exist or do not list the developer are reported.
+    """
+    developer_list = {'Jane': {'Name': 'Jane', 'Games': ['A', 'B', 'C']}}
+    entries_by_title = {'A': make_entry('A', ['Jane']), 'B': make_entry('B', ['Joe'])}
+    problems = developers.find_missing_developers_in_entries(developer_list, entries_by_title)
+    assert problems == ['Entry "B" listed in developer "Jane" but not listed in that entry',
+                        'Entry "C" listed as game of developer "Jane" but this entry does not exist']
+
+
+def test_find_missing_inspirations_in_entries():
+    """
+    Inspired entries that do not exist or do not list the inspiration are reported.
+    """
+    inspiration_list = {'Pong': {'Name': 'Pong', 'Inspired entries': ['A', 'B']}}
+    entries_by_title = {'A': make_entry('A', inspirations_=['Pong']), 'B': make_entry('B')}
+    problems = inspirations.find_missing_inspirations_in_entries(inspiration_list, entries_by_title)
+    assert problems == ['Entry "B" listed in inspiration "Pong" but not listed in this entry']
+
+
+def test_find_homepage_problems():
+    """
+    Malformed homepages and homepages in several variants are found per developer.
+    """
+    developer_list = {'Jane': {'Name': 'Jane', 'Home': ['https://jane.org', 'http://jane.org/', 'jane.org']}}
+    malformed, duplicates = developers.find_homepage_problems(developer_list)
+    assert malformed == [('Jane', 'jane.org')]
+    assert len(duplicates) == 1 and duplicates[0][0] == 'Jane'
+
+
+def test_remove_orphans():
+    """
+    Developers without games are removed and the developers are marked as changed.
+    """
+    data = database.Database()
+    data.developers = {'Jane': {'Name': 'Jane', 'Games': ['A']}, 'Orphan': {'Name': 'Orphan', 'Games': []}}
+    developers.remove_orphans(data, Task(Recorder()))
+    assert list(data.developers) == ['Jane']
+    assert data.changed == {DEVELOPERS}
+
+
+def test_update_overview_sizes():
+    """
+    Widths and heights are taken from the files, names and screenshots only on one side are reported.
+    """
+    overview = {'game': {1: [0, 0, None], 2: [10, 128, 'https://example.org']}, 'gone': {1: [5, 5, None]}}
+    files = {'game': {1: [200, 128], 2: [10, 128]}, 'new': {1: [1, 1]}}
+    changed, problems = screenshots.update_overview_sizes(overview, files)
+    assert changed
+    assert overview['game'] == {1: [200, 128, None], 2: [10, 128, 'https://example.org']}
+    assert problems == ["Names in screenshot files but not in overview: ['new']",
+                        "Names in overview but not in screenshot files: ['gone']",
+                        'Screenshot 01 of gone in overview but no file']
+    assert screenshots.update_overview_sizes(overview, files)[0] is False
+

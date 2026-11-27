@@ -6,6 +6,7 @@ cannot query several titles at once).
 
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Optional
 from urllib.parse import quote, unquote
@@ -170,18 +171,22 @@ def _api_query(endpoint: str, params: dict) -> dict:
     raise AssertionError('not reached')
 
 
-def query_titles(language: str, titles) -> dict[str, WikipediaResult]:
+def query_titles(language: str, titles, wants_cancel: Callable[[], bool] = lambda: False) -> dict[str, WikipediaResult]:
     """
     Checks article titles of one language Wikipedia with the MediaWiki API, in batches of API_BATCH_SIZE titles with
     a pause between the requests.
 
-    Returns a dict mapping each title to its result (see classify_query).
+    wants_cancel: called before every batch, if it returns True the check stops early and only the titles checked so
+        far are in the result (the maintenance app passes the cancel flag of the running task)
+    Returns a dict mapping each (checked) title to its result (see classify_query).
     Raises RuntimeError if the API reports an error.
     """
     endpoint = f'https://{language}.wikipedia.org/w/api.php'
     titles = sorted(set(titles))
     results = {}
     for start in range(0, len(titles), API_BATCH_SIZE):
+        if wants_cancel():
+            break
         if start > 0:
             time.sleep(API_PAUSE)
         batch = titles[start:start + API_BATCH_SIZE]
@@ -191,12 +196,13 @@ def query_titles(language: str, titles) -> dict[str, WikipediaResult]:
     return results
 
 
-def check_urls(urls) -> dict[str, tuple[str, WikipediaResult]]:
+def check_urls(urls, wants_cancel: Callable[[], bool] = lambda: False) -> dict[str, tuple[str, WikipediaResult]]:
     """
     Checks Wikipedia article URLs with the MediaWiki API (grouped by language). URLs that are no Wikipedia article
     URLs (see title_from_url) are left out.
 
     urls: the URLs to check
+    wants_cancel: see query_titles, after a cancel only the URLs checked so far are in the result
     Returns a dict mapping each checked URL to (language, result).
     """
     by_language = {}
@@ -206,9 +212,10 @@ def check_urls(urls) -> dict[str, tuple[str, WikipediaResult]]:
             by_language.setdefault(language_title[0], {})[url] = language_title[1]
     checked = {}
     for language, url_titles in by_language.items():
-        results = query_titles(language, url_titles.values())
+        results = query_titles(language, url_titles.values(), wants_cancel)
         for url, title in url_titles.items():
-            checked[url] = (language, results[title])
+            if title in results:
+                checked[url] = (language, results[title])
     return checked
 
 
@@ -238,15 +245,20 @@ def format_result(url: str, names, language: str, result: WikipediaResult) -> li
     return [f'{names}: {url} - {result.status}']
 
 
-def report(urls: dict) -> dict[str, tuple[str, WikipediaResult]]:
+def report(urls: dict, log: Callable[[str], None] = print,
+           wants_cancel: Callable[[], bool] = lambda: False) -> dict[str, tuple[str, WikipediaResult]]:
     """
-    Checks the Wikipedia URLs online and prints the problems (grouped by status). Takes a few seconds per 50 titles.
+    Checks the Wikipedia URLs online and reports the problems (grouped by status). Takes a few seconds per 50 titles.
 
     urls: maps each URL to the collection of names (entries, inspirations) it belongs to, other URLs are left out
+    log: receives the report lines, print by default (the maintenance app passes its log)
+    wants_cancel: see query_titles, after a cancel only the URLs checked so far are reported and returned
     Returns the results of check_urls.
     """
-    checked = check_urls(urls)
-    print(f'checked {len(checked)} Wikipedia links')
+    checked = check_urls(urls, wants_cancel)
+    if wants_cancel():
+        log('check of the Wikipedia links cancelled, only the links checked so far are reported')
+    log(f'checked {len(checked)} Wikipedia links')
     for status in ('missing', 'invalid', 'disambiguation', 'redirect', 'section redirect'):
         lines = []
         for url, (language, result) in checked.items():
@@ -254,7 +266,7 @@ def report(urls: dict) -> dict[str, tuple[str, WikipediaResult]]:
                 names = sorted(urls[url])
                 lines.extend(format_result(url, names[0] if len(names) == 1 else names, language, result))
         if lines:
-            print(f'{len(lines)} {status}:')
+            log(f'{len(lines)} {status}:')
             for line in lines:
-                print(' ' + line)
+                log(' ' + line)
     return checked

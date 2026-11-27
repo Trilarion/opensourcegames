@@ -7,6 +7,7 @@ import os
 import pathlib
 import unicodedata
 from difflib import SequenceMatcher
+from collections.abc import Callable
 from functools import cache
 from urllib.parse import urlsplit
 
@@ -102,9 +103,11 @@ def check_developer_name(name):
     return None
 
 
-def read_developers():
+def read_developers(log: Callable[[str], None] = print):
     """
     Read the developers file.
+
+    log: receives the warnings (duplicate developer names), print by default (the maintenance app passes its log)
     """
     grammar_file = c.grammar_listing_file
     developers = parse.read_and_parse(c.developer_file, grammar_file, parse.ListingTransformer)
@@ -116,7 +119,7 @@ def read_developers():
     duplicate_names = (name for name in names if names.count(name) > 1)
     duplicate_names = set(duplicate_names)  # to avoid duplicates in duplicate_names
     if duplicate_names:
-        print(f"Warning: duplicate developer names: {', '.join(duplicate_names)}")
+        log(f"Warning: duplicate developer names: {', '.join(duplicate_names)}")
 
     # check for essential, valid fields
     for dev in developers:
@@ -301,9 +304,12 @@ def _entry_parser():
     return parse.create(grammar, parse.EntryTransformer)
 
 
-def read_entries():
+def read_entries(log: Callable[[str], None] = print):
     """
     Parses all entries and assembles interesting infos about them.
+
+    All entries are read, the problems of the malformed ones are passed to log (print by default, the maintenance app
+    passes its log) and afterwards the last exception is raised.
     """
 
     # setup parser and transformer
@@ -325,14 +331,14 @@ def read_entries():
             entry = [('File', file),] + entry # add file information to the beginning
             entry = _check_and_process_entry(entry)
         except Exception as e:
-            print(f'{file} - {e}')
+            log(f'{file} - {e}')
             exception_happened = e # just store last one
             continue
 
         # add to list
         entries.append(entry)
     if exception_happened:
-        print('error(s) while reading entries')
+        log('error(s) while reading entries')
         raise exception_happened
 
     return entries

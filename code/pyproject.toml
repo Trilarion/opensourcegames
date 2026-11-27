@@ -31,10 +31,7 @@ dev = [
 ]
 
 [project.scripts]
-osgl-entries = "osgl.maintenance.entries:main"
-osgl-developers = "osgl.maintenance.developers:main"
-osgl-inspirations = "osgl.maintenance.inspirations:main"
-osgl-screenshots = "osgl.maintenance.screenshots:main"
+osgl-maintenance = "osgl.maintenance.app:main"
 osgl-archive = "osgl.archiving.update:main"
 osgl-website = "osgl.website.generate:main"
 

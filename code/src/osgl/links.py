@@ -3,6 +3,7 @@ Online checks of external links (entries, developer homepages, inspiration media
 bad status codes, redirects and exceptions.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Optional
 
@@ -109,20 +110,27 @@ def format_result(url: str, names, result: LinkResult) -> list[str]:
     return lines
 
 
-def check_urls(urls: dict, label: str) -> None:
+def check_urls(urls: dict, label: str, log: Callable[[str], None] = print,
+               wants_cancel: Callable[[], bool] = lambda: False) -> None:
     """
-    Checks all URLs online and prints those with non OK HTTP responses, redirects or exceptions. Takes a while.
+    Checks all URLs online and reports those with non OK HTTP responses, redirects or exceptions. Takes a while.
 
     urls: maps each URL to the collection of names (entries, developers) it belongs to
     label: what is checked, used in the progress messages (e.g. 'external links')
+    log: receives the progress messages and the report lines, print by default (the maintenance app passes its log)
+    wants_cancel: called before every URL, if it returns True the check stops early (the maintenance app passes the
+        cancel flag of the running task)
     """
     urllib3.disable_warnings()  # otherwise the URLs with SSL errors cannot be checked without getting warnings
-    print(f'found {len(urls)} unique {label}')
-    print(f'start checking {label} (can take a while)')
-    for url, names in urls.items():
+    log(f'found {len(urls)} unique {label}')
+    log(f'start checking {label} (can take a while)')
+    for number, (url, names) in enumerate(urls.items()):
+        if wants_cancel():
+            log(f'check of {label} cancelled after {number} of {len(urls)} URLs')
+            return
         names = sorted(names)
         if len(names) == 1:
             names = names[0]
         for line in format_result(url, names, check_url(url)):
-            print(line)
-    print(f'{label} checked')
+            log(line)
+    log(f'{label} checked')

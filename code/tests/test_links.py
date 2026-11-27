@@ -133,6 +133,26 @@ def test_check_urls_prints_report(fake_requests, capsys):
     assert 'developer homepages checked' in output
 
 
+
+def test_check_urls_log_and_cancel(fake_requests):
+    """
+    check_urls passes its output to the log function and stops before the next URL when wants_cancel returns True.
+    """
+    lines = []
+    calls = []
+
+    def wants_cancel():
+        """
+        Cancels after the first URL.
+        """
+        calls.append(1)
+        return len(calls) > 1
+
+    links.check_urls({'https://a.org/': {'A'}, 'https://b.org/': {'B'}}, 'links', lines.append, wants_cancel)
+    assert [call[1] for call in fake_requests['calls']] == ['https://a.org/']
+    assert lines[-1] == 'check of links cancelled after 1 of 2 URLs'
+
+
 def test_collect_urls():
     """
     collect_urls maps each checkable URL of a field to the names of the records it belongs to.

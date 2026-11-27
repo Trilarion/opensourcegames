@@ -1916,7 +1916,8 @@ def main():
 
     start_time = time.process_time()
 
-    # create dictionary of file hashes
+    # create dictionary of file hashes (cleared first, the maintenance app may call main several times in a session)
+    previous_files.clear()
     print('estimate file hashes')
     for dirpath, dirnames, filenames in c.web_path.walk():
         for filename in filenames:

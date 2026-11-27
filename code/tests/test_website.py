@@ -423,20 +423,72 @@ def test_render_image_lazy(macros):
     assert 'width="200"' in html and 'height="128"' in html
 
 
-@pytest.mark.parametrize('stars, icon', [(500, 'star'), (100, 'star-half-full'), (5, 'star-o')])
-def test_make_repo_url_with_comments(stars, icon):
+@pytest.mark.parametrize('stars, text', [(0, '0'), (999, '999'), (1000, '1k'), (1234, '1.2k'), (9949, '9.9k'),
+                                         (9950, '10k'), (12345, '12k'), (81361, '81k')])
+def test_format_stars(stars, text):
     """
-    Repository comments are shown as creation year and a star rating icon.
+    Up to 999 stars the number is shown, from 1000 on rounded thousands (one decimal below 10k).
     """
-    repo = parse.Value('https://github.com/example/sample.git', f'@created 2018, @stars {stars}, @archived')
+    assert g.format_stars(stars) == text
+
+
+def test_make_repo_url_with_comments():
+    """
+    Repository comments are shown as creation year and a star icon with the number of stars (visible also on touch
+    screens, the exact number as tooltip).
+    """
+    repo = parse.Value('https://github.com/example/sample.git', '@created 2018, @stars 1234, @archived')
     node = g.make_repo_url(repo)
     url, enclosed = node['entries']
     assert url['href'] == repo
     comments = enclosed['entry']['entries']
     assert comments[0] == g.make_text('since 2018')
-    assert comments[1]['id'] == icon and comments[1]['css'] == g.COMMENT_ICON_CLASS
+    assert comments[1] == [g.make_icon('star', '1,234 stars', g.STAR_ICON_CLASS), g.make_text('1.2k')]
     assert comments[2] == g.make_text('archived')
     assert node['divider'] == ' '  # a space between the link and the opening parenthesis
+
+
+@pytest.mark.parametrize('svg, size', [
+    ('<svg xmlns="http://www.w3.org/2000/svg" width="432pt" height="288pt" viewBox="0 0 432 288">', (576, 384)),
+    ('<svg width="201.6pt" height="288pt">', (269, 384)),
+    ('<svg width="100" height="50px">', (100, 50)),
+    ('<svg viewBox="0 0 10 10">', None),
+])
+def test_svg_size(svg, size):
+    """
+    The size of an SVG image is converted to CSS pixels (1pt = 4/3 px), relative sizes are not known.
+    """
+    assert g.svg_size(svg) == size
+
+
+def test_create_chart_section_with_size(website_folder):
+    """
+    The size of the chart is part of the section (width and height of the image, no layout shift).
+    """
+    section = g.create_chart_section([('beta', 3)], 'State', 'state.svg', lambda s: '<svg width="288pt" height="288pt"></svg>')
+    assert section['chart-size'] == (384, 384)
+
+
+def test_mobile_navigation_and_back_to_top():
+    """
+    On mobile the drop-down menus of the navigation open by tapping and long pages have a back to top button
+    (styles in osgl.min.css, behavior in osgl.js), the links of the entries have more line height.
+    """
+    css = (c.web_static_path / 'css' / 'osgl.min.css').read_text(encoding='utf-8')
+    js = (c.web_static_path / 'js' / 'osgl.js').read_text(encoding='utf-8')
+    base = (c.web_template_path / 'base.jinja').read_text(encoding='utf-8')
+    entries = (c.web_template_path / 'listing_entries.jinja').read_text(encoding='utf-8')
+    assert '.navbar-item.has-dropdown:not(.is-active) > .navbar-dropdown {\n    display: none;' in css
+    assert "querySelectorAll('.navbar-item.has-dropdown > .navbar-link')" in js
+    assert 'class="back-to-top button' in base and '.back-to-top.is-visible' in css and "'.back-to-top'" in js
+    assert entries.count('entry-links') == 2 and '.entry-links {\n    line-height: 2;' in css
+
+
+def test_platform_link():
+    """
+    Platforms link to their section on the platforms page.
+    """
+    assert g.platform_link('Linux') == ['games', 'platforms.html#linux']
 
 
 def test_make_repo_url_without_comments():
@@ -482,7 +534,7 @@ def test_developer_profile_link_unknown():
 ])
 def test_create_keyword_tag_icons(keyword, icons, title):
     """
-    Content and multiplayer keywords are shown as icon tags with a tooltip and the keyword as hidden text.
+    Content and multiplayer keywords are shown as icon tags with a tooltip and the keyword as text.
     """
     tag = g.create_keyword_tag(keyword)
     assert tag['type'] == 'icon-tag'
@@ -490,6 +542,15 @@ def test_create_keyword_tag_icons(keyword, icons, title):
     assert tag['text'] == keyword
     if title:
         assert tag['title'] == title
+
+
+def test_render_icon_tag_with_visible_text(macros):
+    """
+    The text of an icon tag is visible (not only for screen readers), tooltips are not shown on touch screens.
+    """
+    html = str(macros.render_element(g.make_icon_tag(['users'], 'Multiplayer: online', 'multiplayer online')))
+    assert html == ('<span class="tag is-light" title="Multiplayer: online"><i class="icon-users"></i>'
+                    '<span class="ml-1">multiplayer online</span></span>')
 
 
 @pytest.mark.parametrize('keyword', ['content swappable', 'content none', 'content open + non-commercial', 'multiplayers'])
@@ -804,7 +865,7 @@ def test_referenced_icons_exist():
     Every icon used by the generator or the templates has a CSS rule and the icon font contains no unused icons.
     """
     icons = _referenced_icons()
-    assert {'github', 'codeberg', 'tux', 'lightbulb', 'star-o', 'earth', 'new-tab'} <= icons  # the patterns find the references
+    assert {'github', 'codeberg', 'tux', 'lightbulb', 'star', 'earth', 'new-tab'} <= icons  # the patterns find the references
     css_icons = set(_css_icons())
     assert icons - css_icons == set(), 'icons without CSS rule'
     assert css_icons - icons == set(), 'unused icons'

@@ -30,8 +30,8 @@
   <div class="block">
     {{ macros.render_element(item['keyword']) }}
   </div>
-                    {#- important fields in a certain order #}
-  <div class="block">
+                    {#- important fields in a certain order (more line height on mobile for tapping the links) #}
+  <div class="block entry-links">
   {%- for field in ('homepage', 'media', 'inspiration', 'download', 'play online') -%}
     {%- if field in item -%}{{ macros.render_element(item[field]) }}<br>{%- endif -%}
   {%- endfor -%}
@@ -42,10 +42,10 @@
     <div>{{ macros.render_element(screenshot) }}</div>
   {%- endfor -%}
   </div>{% endif -%}
-                    {#- technical fields #}
-  <div class="block is-size-6">
+                    {#- technical fields (more line height on mobile for tapping the links) #}
+  <div class="block entry-links is-size-6">
     <span class="has-text-weight-semibold">Details</span><br>
-    {%- for field in ('code language', 'code license', 'code repository', 'code dependency', 'assets license', 'build system', 'developer') -%}
+    {%- for field in ('platform', 'code language', 'code license', 'code repository', 'code dependency', 'assets license', 'build system', 'developer') -%}
     {%- if field in item -%}
       {%- if item[field][1]['entries']|length > 10 -%}
       <details><summary>{#- the label already ends with a space -#}{{ macros.render_element(item[field][0]) }}({{ item[field][1]['entries']|length }})</summary><br>{{ macros.render_element(item[field][1]) }}</details>

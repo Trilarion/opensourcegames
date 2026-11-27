@@ -71,9 +71,7 @@ This folder is not copied to the website.
 | `sourceforge.svg`     | U+E904     | `icon-sourceforge`     | Simple Icons          | sourceforge             | SourceForge links                       |
 | `spades.svg`          | U+E91B     | `icon-spades`          | IcoMoon Free          | 024-spades              | genre Cards                             |
 | `stack.svg`           | U+E92E     | `icon-stack`           | IcoMoon Free          | 047-stack               | genre Framework                         |
-| `star-half-full.svg`  | U+F123     | `icon-star-half-full`  | Font Awesome 4.7.0    | star-half-o (U+F123)    | medium rated                            |
-| `star-o.svg`          | U+F006     | `icon-star-o`          | Font Awesome 4.7.0    | star-o (U+F006)         | low rated                               |
-| `star.svg`            | U+F005     | `icon-star`            | Font Awesome 4.7.0    | star (U+F005)           | top rated, navigation                   |
+| `star.svg`            | U+F005     | `icon-star`            | Font Awesome 4.7.0    | star (U+F005)           | repository stars, navigation            |
 | `stats-dots.svg`      | U+E99B     | `icon-stats-dots`      | IcoMoon Free          | 156-stats-dots          | navigation                              |
 | `sun.svg`             | U+E9D4     | `icon-sun`             | IcoMoon Free          | 213-sun                 | state active                            |
 | `target.svg`          | U+E9B3     | `icon-target`          | IcoMoon Free          | 180-target              | genre Action                            |

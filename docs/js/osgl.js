@@ -26,4 +26,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // in the mobile menu (below the navbar breakpoint of Bulma) the drop-down menus (Filter) are collapsed and opened by
+  // tapping on them (see osgl.min.css), on desktop they open on hover
+  const touchMenu = window.matchMedia('(max-width: 1023px)');
+  document.querySelectorAll('.navbar-item.has-dropdown > .navbar-link').forEach(link => {
+    link.setAttribute('aria-expanded', 'false');
+    link.addEventListener('click', event => {
+      if (!touchMenu.matches) {
+        return;
+      }
+      event.preventDefault();
+      const expanded = link.parentElement.classList.toggle('is-active');
+      link.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    });
+  });
+
+  // the back to top button (mobile only, see osgl.min.css) is shown after scrolling down more than one screen
+  const backToTop = document.querySelector('.back-to-top');
+  if (backToTop) {
+    const update = () => backToTop.classList.toggle('is-visible', window.scrollY > window.innerHeight);
+    window.addEventListener('scroll', update, {passive: true});
+    update();
+  }
+
 });

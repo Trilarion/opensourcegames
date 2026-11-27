@@ -74,8 +74,6 @@ ICONS = {
     'spades': 0xE91B,
     'stack': 0xE92E,
     'star': 0xF005,
-    'star-half-full': 0xF123,
-    'star-o': 0xF006,
     'stats-dots': 0xE99B,
     'sun': 0xE9D4,
     'target': 0xE9B3,

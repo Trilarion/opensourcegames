@@ -1,8 +1,8 @@
 @font-face {
   font-family: 'osgl';
   src:
-    url('fonts/osgl.woff?v6') format('woff'),
-    url('fonts/osgl.ttf?v6') format('truetype');
+    url('fonts/osgl.woff?v7') format('woff'),
+    url('fonts/osgl.ttf?v7') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -67,6 +67,42 @@ summary {
 @media screen and (min-width: 769px) {
   .table-state {
     white-space: nowrap;
+  }
+}
+
+/* links and details of an entry: more line height on mobile, so that the links (one field per line) are easier to
+   tap */
+@media screen and (max-width: 768px) {
+  .entry-links {
+    line-height: 2;
+  }
+}
+
+/* drop-down menus of the navigation (Filter) are collapsed in the mobile menu (Bulma breakpoint of the navbar) and
+   opened by tapping on them (osgl.js), with the arrow that Bulma hides there */
+@media screen and (max-width: 1023px) {
+  .navbar-item.has-dropdown:not(.is-active) > .navbar-dropdown {
+    display: none;
+  }
+  .navbar-item.has-dropdown > .navbar-link:not(.is-arrowless)::after {
+    display: block;
+  }
+  .navbar-item.has-dropdown.is-active > .navbar-link::after {
+    transform: rotate(135deg);
+  }
+}
+
+/* button for going back to the top of long pages, on mobile only and after scrolling down (osgl.js) */
+.back-to-top {
+  display: none;
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 30;
+}
+@media screen and (max-width: 1023px) {
+  .back-to-top.is-visible {
+    display: inline-flex;
   }
 }
 
@@ -220,12 +256,6 @@ summary {
 }
 .icon-star:before {
   content: "\f005";
-}
-.icon-star-half-full:before {
-  content: "\f123";
-}
-.icon-star-o:before {
-  content: "\f006";
 }
 .icon-stats-dots:before {
   content: "\e99b";

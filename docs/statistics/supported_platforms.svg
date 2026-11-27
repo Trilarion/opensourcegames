@@ -100,7 +100,7 @@ L 0 3.5
      </g>
      <g id="text_1">
       <!-- Windows -->
-      <g transform="translate(39.7043 275.729439) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(27.345952 275.729439) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-57" d="M 213 4666 
 L 850 4666 
@@ -263,7 +263,7 @@ z
      </g>
      <g id="text_2">
       <!-- Linux -->
-      <g transform="translate(70.082544 263.221383) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(63.978224 263.221383) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-4c" d="M 628 4666 
 L 1259 4666 
@@ -328,7 +328,7 @@ z
      </g>
      <g id="text_3">
       <!-- macOS -->
-      <g transform="translate(91.150733 269.333437) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(81.990386 269.333437) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-6d" d="M 3328 2828 
 Q 3544 3216 3844 3400 
@@ -483,7 +483,7 @@ z
      </g>
      <g id="text_4">
       <!-- Web -->
-      <g transform="translate(120.149015 259.585307) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(115.862732 259.585307) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-65" d="M 3597 1894 
 L 3597 1613 
@@ -551,7 +551,7 @@ z
      </g>
      <g id="text_5">
       <!-- Android -->
-      <g transform="translate(138.313647 271.504476) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(128.06778 271.504476) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-41" d="M 2188 4044 
 L 1331 1722 
@@ -605,7 +605,7 @@ z
      </g>
      <g id="text_6">
       <!-- iOS -->
-      <g transform="translate(170.095608 256.188985) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(167.507487 256.188985) rotate(-45) scale(0.1 -0.1)">
        <use xlink:href="#DejaVuSans-69"/>
        <use xlink:href="#DejaVuSans-4f" transform="translate(27.783203 0)"/>
        <use xlink:href="#DejaVuSans-53" transform="translate(106.494141 0)"/>

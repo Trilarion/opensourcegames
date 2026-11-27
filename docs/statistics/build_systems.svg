@@ -132,7 +132,7 @@ L 0 3.5
      </g>
      <g id="text_1">
       <!-- CMake -->
-      <g transform="translate(58.787117 253.415801) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(50.428342 253.415801) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-43" d="M 4122 4306 
 L 4122 3641 
@@ -260,7 +260,7 @@ z
      </g>
      <g id="text_2">
       <!-- Make -->
-      <g transform="translate(96.906425 248.478206) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(91.016446 248.478206) rotate(-45) scale(0.1 -0.1)">
        <use xlink:href="#DejaVuSans-4d"/>
        <use xlink:href="#DejaVuSans-61" transform="translate(86.279297 0)"/>
        <use xlink:href="#DejaVuSans-6b" transform="translate(147.558594 0)"/>
@@ -276,7 +276,7 @@ z
      </g>
      <g id="text_3">
       <!-- Gradle -->
-      <g transform="translate(130.10692 253.378235) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(121.766927 253.378235) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-47" d="M 3809 666 
 L 3809 1919 
@@ -371,7 +371,7 @@ z
      </g>
      <g id="text_4">
       <!-- Autoconf -->
-      <g transform="translate(161.718083 261.45693) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(149.338743 261.45693) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-41" d="M 2188 4044 
 L 1331 1722 
@@ -534,7 +534,7 @@ z
      </g>
      <g id="text_5">
       <!-- Visual Studio -->
-      <g transform="translate(190.232339 275.729439) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(170.716744 275.729439) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-56" d="M 1831 0 
 L 50 4666 
@@ -647,7 +647,7 @@ z
      </g>
      <g id="text_6">
       <!-- Maven -->
-      <g transform="translate(237.094359 253.30642) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(228.790273 253.30642) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-76" d="M 191 3500 
 L 800 3500 
@@ -676,7 +676,7 @@ z
      </g>
      <g id="text_7">
       <!-- Ant -->
-      <g transform="translate(278.425478 241.945203) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(275.802001 241.945203) rotate(-45) scale(0.1 -0.1)">
        <use xlink:href="#DejaVuSans-41"/>
        <use xlink:href="#DejaVuSans-6e" transform="translate(68.408203 0)"/>
        <use xlink:href="#DejaVuSans-74" transform="translate(131.787109 0)"/>
@@ -691,7 +691,7 @@ z
      </g>
      <g id="text_8">
       <!-- QMake -->
-      <g transform="translate(308.026358 254.044463) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(299.353251 254.044463) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-51" d="M 2522 4238 
 Q 1834 4238 1429 3725 
@@ -736,7 +736,7 @@ z
      </g>
      <g id="text_9">
       <!-- Scons -->
-      <g transform="translate(345.337464 250.72327) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(338.324954 250.72327) rotate(-45) scale(0.1 -0.1)">
        <use xlink:href="#DejaVuSans-53"/>
        <use xlink:href="#DejaVuSans-63" transform="translate(63.476562 0)"/>
        <use xlink:href="#DejaVuSans-6f" transform="translate(118.457031 0)"/>
@@ -753,7 +753,7 @@ z
      </g>
      <g id="text_10">
       <!-- Other -->
-      <g transform="translate(381.383512 249.932195) rotate(-45) scale(0.1 -0.1)">
+      <g transform="translate(374.766539 249.932195) rotate(-45) scale(0.1 -0.1)">
        <defs>
         <path id="DejaVuSans-4f" d="M 2522 4238 
 Q 1834 4238 1429 3725 

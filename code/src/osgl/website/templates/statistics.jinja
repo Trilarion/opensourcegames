@@ -22,7 +22,9 @@
   <div id="{{ section['id'] }}" class="box">
     <p class="title is-4">{{ section['title'] }}</p>
     <nav class="level">
-      {% if 'chart' in section %}<div class="level-item"><img src="{{ base['url_to'](section['chart']) }}"></div>{% endif %}
+      {#- charts with their size (no layout shift while loading), scaled down on narrow screens #}
+      {% if 'chart' in section %}<div class="level-item"><img src="{{ base['url_to'](section['chart']) }}"
+        {%- if 'chart-size' in section %} width="{{ section['chart-size'][0] }}" height="{{ section['chart-size'][1] }}"{% endif %} loading="lazy" alt="Chart: {{ section['title'] }}"></div>{% endif %}
       <div class="level-item">
         <ul>
           <ol type="1">

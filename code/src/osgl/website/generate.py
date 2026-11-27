@@ -15,7 +15,6 @@ Sitemap is not needed, only for large projects with lots of JavaScript und many 
 
 # TODO general: replace or remove @notices like @add in entries (these notices should go to () comments anyway
 # TODO general: style URLs of further services once they are linked often (e.g. Repology), see design.md
-# TODO general: mobile view: tooltips (stars, icon tags, platform icons) are not visible on touch screens, larger tap targets for the detail links
 
 # TODO idea: text description automatically generate from keywords, state, and technical information for example: First-person action shooter written in C++, inspired by ... but inactive for 7 years.
 
@@ -79,7 +78,7 @@ TOP_INSPIRATION_THRESHOLD = 4  # at least that many inspired games
 TOP_DEVELOPER_THRESHOLD = 4    # at least that many developed games
 ANCHOR_HASH_LENGTH = 8  # hex characters of the name hash used in anchors of non-Latin or duplicate names
 LINK_LABEL_MAX_LENGTH = 50  # longer labels of external links are shortened in the middle
-COMMENT_ICON_CLASS = 'mx-0'  # icons within parentheses need no margin, the spacing comes from the dividers
+STAR_ICON_CLASS = 'ml-0 mr-1'  # star icon within parentheses: no margin before, a small one before the number
 BOLD_CLASS = 'has-text-weight-semibold'  # highlighted (mature or prolific) items in the indices
 
 UNKNOWN_PLATFORM = 'Unknown platform support'
@@ -699,6 +698,25 @@ def make_url(
     return url
 
 
+def platform_link(platform: str) -> list[str]:
+    """
+    Return the link to the section of a platform (or of the unknown platform support) on the platforms page.
+    """
+    return games_by_platform_path[:-1] + [f'{games_by_platform_path[-1]}#{platform.lower()}']
+
+
+def format_stars(stars: int) -> str:
+    """
+    Return a short text for a number of stars: up to 999 the number, from 1000 on rounded thousands with "k"
+    (one decimal below 10k, e.g. 1.2k, 12k).
+    """
+    if stars < 1000:
+        return str(stars)
+    if stars < 9950:
+        return f'{stars / 1000:.1f}'.removesuffix('.0') + 'k'
+    return f'{round(stars / 1000)}k'
+
+
 def make_repo_url(x: str) -> TemplateNode:
     """
     Create a repository link and display metadata encoded in its comments.
@@ -719,13 +737,9 @@ def make_repo_url(x: str) -> TemplateNode:
             if key == 'created':
                 comments.append(make_text(f'since {value}'))
             if key == 'stars':
+                # star icon and the (rounded) number, visible also on touch screens, the exact number as tooltip
                 value = int(value)
-                if value > 200:
-                    comments.append(make_icon('star', 'top rated', COMMENT_ICON_CLASS))
-                elif value > 30:
-                    comments.append(make_icon('star-half-full', 'medium rated', COMMENT_ICON_CLASS))
-                else:
-                    comments.append(make_icon('star-o', 'low rated', COMMENT_ICON_CLASS))
+                comments.append([make_icon('star', f'{value:,} stars', STAR_ICON_CLASS), make_text(format_stars(value))])
     # this is the default element
     url = make_link(x)
     if comments:
@@ -857,12 +871,12 @@ def make_tags(entries: Sequence[TemplateNode]) -> TemplateNode:
 
 def make_icon_tag(icon_ids: Sequence[str], title: str, text: str) -> TemplateNode:
     """
-    Create a tag node that shows only icons, with a tooltip.
+    Create a tag node that shows icons followed by a text, with a tooltip.
 
     Args:
         icon_ids: Names of the icons (without the "icon-" prefix) shown one after another.
         title: Tooltip of the tag.
-        text: Text alternative for screen readers (visually hidden), typically the keyword itself.
+        text: Text shown after the icons, typically the keyword itself.
     """
     return {
         'type': 'icon-tag',
@@ -1110,19 +1124,19 @@ def convert_entries(
                 namex = make_text(f'{get_plural_or_singular(field, len(e))}: ')
                 entry[field.lower()] = [namex, make_enumeration(e, divider)]
 
-        # platforms
-        if 'Platform' in entry:
-            e = entry['Platform']
-        else:
-            e = [UNKNOWN_PLATFORM]
+        # platforms, as icons in the title row and (if known) as text in the details (the icons alone are only
+        # explained by tooltips, which are not visible on touch screens)
+        platforms = entry.get('Platform', [UNKNOWN_PLATFORM])
         e = [make_url(
-            games_by_platform_path[:-1] + [f'{games_by_platform_path[-1]}#{platform.lower()}'],
+            platform_link(platform),
             make_icon(platform_icon_map[platform], css=f"{platform_color.get(platform, 'has-text-link')} is-size-6"),
             platform
-        ) if platform in platform_icon_map else make_text(platform) for platform in e]
-        # namex = make_text('{}: '.format(get_plural_or_singular('Platform', len(e))))
-        # entry['state'].insert(0, [namex] + e)
+        ) if platform in platform_icon_map else make_text(platform) for platform in platforms]
         entry['state'].insert(0, e)
+        if 'Platform' in entry:
+            namex = make_text(f"{get_plural_or_singular('Platform', len(platforms))}: ")
+            entry['platform'] = [namex, make_enumeration([make_url(platform_link(platform), platform)
+                                                          for platform in platforms], ', ')]
 
         # technical info fields
         for field in ('Code language', 'Code license', 'Code repository', 'Code dependency', 'Assets license'):
@@ -1391,7 +1405,23 @@ def create_chart_section(
         'items': items,
         'chart': statistics_path + [filename]
     }
+    size = svg_size(text)
+    if size:
+        section['chart-size'] = size
     return section
+
+
+def svg_size(text: str) -> tuple[int, int] | None:
+    """
+    Return the size (width, height) in CSS pixels of an SVG image with an absolute size (pt or px) or None.
+
+    Used for the width and height of the chart images, so that the page does not shift while they load.
+    """
+    match = re.search(r'<svg[^>]*?\swidth="([\d.]+)(pt|px)?"[^>]*?\sheight="([\d.]+)(pt|px)?"', text)
+    if not match:
+        return None
+    factor = lambda unit: 4 / 3 if unit == 'pt' else 1  # 1pt = 4/3 px
+    return round(float(match[1]) * factor(match[2])), round(float(match[3]) * factor(match[4]))
 
 
 def generate(entries: list[Entry], inspirations: list[Entry], developers: list[Entry]) -> None:
@@ -1442,8 +1472,8 @@ def generate(entries: list[Entry], inspirations: list[Entry], developers: list[E
     wide_bar_chart = partial(stat.export_bar_chart, aspect_ratio=1.5, tick_label_rotation=45)
 
     # supported platforms (linked to the platform index)
-    platform_link = lambda platform: games_by_platform_path[:-1] + [f'{games_by_platform_path[-1]}#{platform.lower()}'] if platform in c.valid_platforms else None
-    section = create_statistics_section(entries, 'Platform', 'Supported platforms', 'supported_platforms.svg', partial(stat.export_bar_chart, aspect_ratio=0.7, tick_label_rotation=45), link=platform_link)
+    known_platform_link = lambda platform: platform_link(platform) if platform in c.valid_platforms else None
+    section = create_statistics_section(entries, 'Platform', 'Supported platforms', 'supported_platforms.svg', partial(stat.export_bar_chart, aspect_ratio=0.7, tick_label_rotation=45), link=known_platform_link)
     statistics_data['sections'].append(section)
 
     # code languages (linked to the language index)

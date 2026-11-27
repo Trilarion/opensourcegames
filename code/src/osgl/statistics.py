@@ -16,6 +16,7 @@ from matplotlib.figure import Figure
 from osgl import osg
 
 BASE_FIGURE_SIZE = 4
+BAR_LABEL_SMALL_THRESHOLD = 12  # bar charts with more bars show the numbers above the bars smaller
 
 # fixed salt for the element ids of the SVG output, makes the output reproducible
 SVG_HASH_SALT = 'osgl'
@@ -254,9 +255,15 @@ def export_bar_chart(stat: Sequence[tuple[str, int]], aspect_ratio: float = 1, t
     figure = Figure(figsize=(aspect_ratio * BASE_FIGURE_SIZE, BASE_FIGURE_SIZE), tight_layout=True)
     axes = figure.add_subplot()
     bars = axes.bar(positions, heights, tick_label=labels, edgecolor='black')
-    axes.bar_label(bars)
+    # with many bars the numbers above the bars are smaller, so that neighboring numbers do not touch
+    axes.bar_label(bars, fontsize='small' if len(stat) > BAR_LABEL_SMALL_THRESHOLD else None)
     axes.spines['top'].set_visible(False)
     axes.spines['right'].set_visible(False)
     axes.tick_params(axis='x', labelrotation=tick_label_rotation)
+    if tick_label_rotation:
+        # rotated labels end at their bar (instead of being centered on it, where neighboring labels overlap)
+        for label in axes.get_xticklabels():
+            label.set_horizontalalignment('right')
+            label.set_rotation_mode('anchor')
 
     return _figure_to_svg(figure)

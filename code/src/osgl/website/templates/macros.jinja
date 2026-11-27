@@ -51,9 +51,9 @@
 <i class="icon-{{ icon['id'] }} inline-icon{% if 'css' in icon %} {{ icon['css'] }}{% endif %}"{% if 'title' in icon %} title="{{ icon['title'] }}"{% endif %}></i>
 {%- endmacro -%}
 
-{# Renders a tag consisting only of icons, with tooltip and a visually hidden text for screen readers #}
+{# Renders a tag of icons followed by a visible text (also on touch screens, where the tooltip is not shown) #}
 {%- macro render_icon_tag(tag) -%}
-<span class="tag is-light" title="{{ tag['title'] }}">{% for id in tag['icons'] %}<i class="icon-{{ id }}"></i>{% endfor %}<span class="is-sr-only">{{ tag['text'] }}</span></span>
+<span class="tag is-light" title="{{ tag['title'] }}">{% for id in tag['icons'] %}<i class="icon-{{ id }}"></i>{% endfor %}<span class="ml-1">{{ tag['text'] }}</span></span>
 {%- endmacro -%}
 
 {# Renders an image (screenshots), loaded only when scrolled near, the size avoids layout shifts while loading #}

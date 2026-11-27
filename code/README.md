@@ -133,6 +133,10 @@ python -m osgl.archiving.update          # clone/update archived repositories
 python -m osgl.website.generate          # generate the static website
 ```
 
+The website generator overwrites the files in `docs/` and only at the end removes files it did not write again
+(e.g. pages of renamed entries), so `docs/` is never empty, even if a run fails or a file is locked. Pages whose
+content did not change keep their previous text (including the "Last updated" date).
+
 With an editable install, the same main tools are also available as commands: `osgl-entries`, `osgl-developers`,
 `osgl-inspirations`, `osgl-screenshots`, `osgl-archive`, `osgl-website`.
 

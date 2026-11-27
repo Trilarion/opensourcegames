@@ -263,6 +263,39 @@ def git_clear_path(git_path):
             os.remove(item)
 
 
+def remove_files_older_than(path: Path, timestamp: float) -> list[Path]:
+    """
+    Remove all files below a directory that were last modified before a timestamp, then remove empty directories.
+
+    Used to remove outdated files after all current files have been (re)written, e.g. pages of renamed entries. Files
+    that cannot be removed (e.g. locked on Windows) are skipped with a warning.
+
+    Args:
+        path: The directory to clean up (is kept, even if empty).
+        timestamp: Modification time (seconds since the epoch, like time.time()); older files are removed.
+
+    Returns:
+        The removed files.
+    """
+    removed = []
+    for dirpath, dirnames, filenames in path.walk(top_down=False):
+        for filename in filenames:
+            file = dirpath / filename
+            if file.stat().st_mtime < timestamp:
+                try:
+                    file.unlink()
+                except OSError as e:
+                    print(f'warning: could not remove outdated file {file}: {e}')
+                else:
+                    removed.append(file)
+        if dirpath != path and not any(dirpath.iterdir()):
+            try:
+                dirpath.rmdir()
+            except OSError as e:
+                print(f'warning: could not remove empty directory {dirpath}: {e}')
+    return removed
+
+
 def recreate_directory(path):
     """
     Recreates a directory (deletes before if existing)

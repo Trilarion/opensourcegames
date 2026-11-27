@@ -195,6 +195,53 @@ def test_copy_tree(tmp_path):
     assert (destination / 'sub' / 'empty').is_dir()
 
 
+def test_remove_files_older_than(tmp_path):
+    """
+    Files modified before the timestamp are removed, newer ones are kept, empty subdirectories are removed, the
+    directory itself is kept.
+    """
+    old_time = time.time() - 100
+    for name in ('old.html', 'sub/old.html', 'mixed/old.html'):
+        file = tmp_path / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text('old')
+        os.utime(file, (old_time, old_time))
+    (tmp_path / 'new.html').write_text('new')
+    (tmp_path / 'mixed' / 'new.html').write_text('new')
+
+    removed = u.remove_files_older_than(tmp_path, time.time() - 10)
+
+    assert sorted(file.relative_to(tmp_path).as_posix() for file in removed) == ['mixed/old.html', 'old.html', 'sub/old.html']
+    assert sorted(file.relative_to(tmp_path).as_posix() for file in tmp_path.rglob('*')) == ['mixed', 'mixed/new.html', 'new.html']
+
+
+def test_remove_files_older_than_keeps_empty_top_directory(tmp_path):
+    """
+    The cleaned directory is kept even if all its files are outdated.
+    """
+    file = tmp_path / 'old.txt'
+    file.write_text('old')
+    os.utime(file, (0, 0))
+    assert u.remove_files_older_than(tmp_path, time.time()) == [file]
+    assert tmp_path.is_dir() and not any(tmp_path.iterdir())
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='open files cannot be removed only on Windows')
+def test_remove_files_older_than_locked_file(tmp_path, capsys):
+    """
+    A file that cannot be removed (open on Windows) is skipped with a warning, the others are still removed.
+    """
+    locked, other = tmp_path / 'locked.txt', tmp_path / 'other.txt'
+    for file in (locked, other):
+        file.write_text('old')
+        os.utime(file, (0, 0))
+    with open(locked, encoding='utf-8'):
+        removed = u.remove_files_older_than(tmp_path, time.time())
+    assert removed == [other]
+    assert locked.is_file()
+    assert 'could not remove outdated file' in capsys.readouterr().out
+
+
 def test_recreate_directory(tmp_path):
     """
     An existing directory is emptied, a missing one is created.

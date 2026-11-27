@@ -91,6 +91,9 @@ SOCIAL_IMAGE = 'collage_games.jpg'  # preview image for links shared on social m
 # html files in the website root that are not pages of the website (not in the sitemap)
 non_page_files = ('google1f8a3863114cbcb3.html', 'invalid.html')
 
+# files in the website output older than the start of the generation minus this margin (seconds) are outdated
+OUTDATED_FILES_MARGIN = 2
+
 # the subfolder structure
 games_path = ['games']
 non_games_path = ['frameworks']
@@ -1848,14 +1851,27 @@ def generate(entries: list[Entry], inspirations: list[Entry], developers: list[E
     index['platforms'] = make_text(', '.join(c.valid_platforms))
     write(template.render(index=index), ['table.html'])
 
-    # sitemap of all generated pages (to be submitted to search engines)
-    pages = [file.relative_to(c.web_path).parts for file in c.web_path.rglob('*.html') if file.name not in non_page_files]
+
+def write_sitemap(since: float) -> None:
+    """
+    Write the sitemap of the pages in the website output directory (to be submitted to search engines).
+
+    Args:
+        since: Only pages written at or after this time (seconds since the epoch) are listed, older pages are
+            outdated and will be removed.
+    """
+    pages = [file.relative_to(c.web_path).parts for file in c.web_path.rglob('*.html')
+             if file.name not in non_page_files and file.stat().st_mtime >= since]
     utils.write_text(c.web_path / 'sitemap.xml', create_sitemap(pages))
 
 
 def main():
     """
     Regenerates the static website in the docs folder from entries, inspirations and developers.
+
+    The existing files are overwritten and only afterwards the files that were not written again (e.g. pages of
+    renamed entries) are removed. So the docs folder is never empty, even if the generation fails or a file is locked,
+    and the previous pages stay available for keeping unchanged pages identical (see write).
     """
 
     start_time = time.process_time()
@@ -1869,9 +1885,10 @@ def main():
                 text = utils.read_text(filename)
                 previous_files[filename] = {'hash': file_hash(text), 'text': text}
 
-    # clean the output directory
-    print('clean current static website')
-    utils.recreate_directory(c.web_path)
+    # all files written from now on are current, older ones are removed at the end (with a margin for file systems
+    # with a coarse modification time)
+    c.web_path.mkdir(parents=True, exist_ok=True)
+    generation_start = time.time() - OUTDATED_FILES_MARGIN
 
     # load entries, inspirations and developers and sort them alphabetically
     print('load entries, inspirations and developers')
@@ -1896,6 +1913,13 @@ def main():
     # re-generate static website
     print('re-generate static website')
     generate(entries, inspirations, developers)
+
+    # sitemap of the pages written now, then remove the outdated files (not written again)
+    write_sitemap(generation_start)
+    removed = utils.remove_files_older_than(c.web_path, generation_start)
+    print(f'removed {len(removed)} outdated files')
+    for file in removed:
+        print(f'  {file.relative_to(c.web_path)}')
 
     # timing
     print(f'took {time.process_time() - start_time:.3f}s')

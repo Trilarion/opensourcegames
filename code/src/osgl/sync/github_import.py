@@ -162,6 +162,10 @@ def github_import():
                         blog = blog.replace(r'\\', '//')  # this was needed at least once
                         if blog in ignored_blogs:
                             blog = None
+                        # the blog is free text on GitHub (e.g. "Discord: name#1234"), only keep plausible URLs
+                        elif not osg.is_url(blog):
+                            print(f'   blog "{blog}" of dev "{name}" is not a valid URL, ignored')
+                            blog = None
 
                     # look up author in entry developers
                     if name not in entry.get('Developer', []):
@@ -178,7 +182,8 @@ def github_import():
                             else:
                                 print(f' existing dev "{name}" added nickname ({nickname}) to developer database')
                                 dev['Contact'] = dev.get('Contact', []) + [nickname]
-                        if blog and blog not in dev.get('Home', []):
+                        # compare normalized, so that variants (http/https, www, trailing slash) are not added again
+                        if blog and osg.url_identity(blog) not in {osg.url_identity(url) for url in dev.get('Home', [])}:
                             dev['Home'] = dev.get('Home', []) + [blog]
                         if entry['Title'] not in dev['Games']:
                             dev['Games'].append(entry['Title'])

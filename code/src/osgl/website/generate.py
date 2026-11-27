@@ -22,7 +22,6 @@ Sitemap is not needed, only for large projects with lots of JavaScript und many 
 
 # TODO games: @see-home/@see-download/@add (ignore or replace?)
 # TODO games: top 100 list from Github via their stars with download links (add to entries)
-# TODO games: order: homepage, inspiration, download, developer
 # TODO games: link to dependencies (either if existing or if url)
 # TODO games: only the first paragraph of the note is shown, it often mixes the short description with "See also" lines and maintainer notes (TODO: ...), maybe make the short description a field
 # TODO games: cross-references for code dependencies if included

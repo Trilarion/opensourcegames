@@ -176,3 +176,37 @@ def test_is_included_inspiration(name, inspired_entries, expected):
     """
     inspiration = {'Name': name, 'Inspired entries': inspired_entries}
     assert osg.is_included_inspiration(inspiration, {'Original', 'Clone'}) is expected
+
+
+@pytest.mark.parametrize('first, second, same', [
+    ('http://www.2xlibre.net', 'https://www.2xlibre.net', True),
+    ('https://afcms.github.io', 'https://afcms.github.io/', True),
+    ('https://jummit.com', 'https://www.jummit.com', True),
+    ('https://The-EG.github.io', 'https://the-eg.github.io', True),
+    ('http://www.thregr.org/~wavexx/', 'https://www.thregr.org/~wavexx/', True),
+    ('https://www.thregr.org/~wavexx/', 'https://www.thregr.org/wavexx/', False),
+    ('https://example.org', 'https://example.com', False),
+    ('https://example.org/a', 'https://example.org/b', False),
+])
+def test_url_identity(first, second, same):
+    """
+    URLs differing only in scheme, a leading www, a trailing slash or case have the same identity.
+    """
+    assert (osg.url_identity(first) == osg.url_identity(second)) == same
+
+
+@pytest.mark.parametrize('urls, expected', [
+    ([], []),
+    (['https://example.org'], []),
+    (['https://example.org', 'https://example.com'], []),
+    (['http://www.2xlibre.net', 'https://www.2xlibre.net'], [['http://www.2xlibre.net', 'https://www.2xlibre.net']]),
+    (['http://www.thregr.org/~wavexx/', 'https://www.thregr.org/wavexx/', 'https://www.thregr.org/~wavexx/'],
+     [['http://www.thregr.org/~wavexx/', 'https://www.thregr.org/~wavexx/']]),
+    (['https://robn.io', 'https://despairlabs.com', 'http://a.org', 'https://robn.io/', 'https://a.org'],
+     [['https://robn.io', 'https://robn.io/'], ['http://a.org', 'https://a.org']]),
+])
+def test_find_duplicate_urls(urls, expected):
+    """
+    Duplicate URL groups keep the original order and URLs without a variant are left out.
+    """
+    assert osg.find_duplicate_urls(urls) == expected

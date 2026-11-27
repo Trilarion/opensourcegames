@@ -405,3 +405,23 @@ url_inspiration_fields = ('Media',)
 # @xxx annotations in entry files
 valid_annotation = ('add', 'artwork', 'audio', 'archived', 'created', 'design', 'documentation', 'forks', 'lang', 'lead',
                     'old', 'packaging', 'port', 'partly', 'source', 'stars')
+
+# online link check (osgl.links), all given as URL prefixes except for link_check_redirect_okay (full URLs)
+# links that are not checked (they give false positives, the web archive links are checked separately)
+link_check_ignored_urls = (
+    'https://git.tukaani.org/xz.git', 'https://git.code.sf.net/', 'http://hg.hedgewars.org/hedgewars/',
+    'https://git.xiph.org/vorbis.git', 'http://svn.uktrainsim.com/svn/openrails', 'https://www.srb2.org/',
+    'http://wiki.srb2.org/', 'https://web.archive.org/web/', 'https://www.comunidadargentum.com/',
+    'http://www.argentumonline.com.ar/', 'https://www.atrinik.org/', 'https://mvnrepository.com/artifact/com.gitlab.bsarter.belote',
+    'http://aegidian.org/bb/index.php', 'https://code.ur.gs/lupine/ordoor', 'https://git.tartarus.org/simon/puzzles',
+    'http://localhost')
+# links that redirect, but the original URL should nevertheless stay in the database
+link_check_redirect_okay = (
+    'https://octaforge.org/', 'https://svn.openttd.org/', 'https://godotengine.org/download',
+    'http://drive.google.com/uc?export=download&id=1chP3Yrey-jWJBz9bRllmsKBPVgxysCFQ', 'https://www.reddit.com/r/SuperTuxParty/')
+# links with an expired certificate that otherwise still work (the certificate is not verified)
+link_check_no_ssl_verify = (
+    'https://perso.b2b2c.ca/~sarrazip/dev/', 'https://dreerally.com/', 'https://henlin.net/', 'https://www.megamek.org/',
+    'https://pixeldoctrine.com/', 'https://gitorious.org/', 'https://www.opmon-game.ga/')
+# links whose SSL errors are not reported (they come through even without verifying the certificate)
+link_check_ssl_error_tolerated = ('https://gitorious.org/', 'https://www.freedroid.org/download/')

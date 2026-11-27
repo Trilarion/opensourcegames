@@ -271,11 +271,6 @@
 - Inspired entries: Advanced Strategic Command, Crimson Fields
 - Media: https://en.wikipedia.org/wiki/Battle_Isle
 
-## Battle Zone [1]
-
-- Inspired entries: BZFlag
-- Media: https://en.wikipedia.org/wiki/Battlezone_(1980_video_game)
-
 ## Battleship [1]
 
 - Inspired entries: planes
@@ -284,6 +279,11 @@
 
 - Inspired entries: MegaMek, MekWars
 - Media: https://en.wikipedia.org/wiki/BattleTech_(video_game)
+
+## Battlezone (1980) [1]
+
+- Inspired entries: BZFlag
+- Media: https://en.wikipedia.org/wiki/Battlezone_(1980_video_game)
 
 ## BeamNG.drive [1]
 

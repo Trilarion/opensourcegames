@@ -15,8 +15,8 @@ Sorts the entries in the contents files of each sub folder alphabetically.
 import re
 import datetime
 import json
-from osgl import osg, ui, parse, utils, statistics, constants as c
-import requests
+from osgl import osg, ui, parse, utils, statistics, links, constants as c
+from osgl.external import wikipedia
 
 
 def check_validity_backlog():
@@ -437,29 +437,16 @@ class EntriesMaintainer:
         """
         Checks all external links it can find for validity. Prints those with non OK HTTP responses. Does only need to be run
         from time to time.
+
+        The request and report logic is shared with the developer homepage check (osgl.links), here the links are only
+        collected from the entries and adapted to URLs that can be requested.
         """
-
-        # ignore the following patterns (they give false positives here)
-        ignored_urls = (
-        'https://git.tukaani.org/xz.git', 'https://git.code.sf.net/', 'http://hg.hedgewars.org/hedgewars/',
-        'https://git.xiph.org/vorbis.git', 'http://svn.uktrainsim.com/svn/openrails', 'https://www.srb2.org/',
-        'http://wiki.srb2.org/', 'https://web.archive.org/web/', 'https://www.comunidadargentum.com/',
-        'http://www.argentumonline.com.ar/', 'https://www.atrinik.org/', 'https://mvnrepository.com/artifact/com.gitlab.bsarter.belote',
-        'http://aegidian.org/bb/index.php', 'https://code.ur.gs/lupine/ordoor', 'https://git.tartarus.org/simon/puzzles',
-        'http://localhost')
-        # especially the web archive links will be checked separately
-
-        # some do redirect, but we nevertheless want the original URL in the database
-        redirect_okay = ('https://octaforge.org/', 'https://svn.openttd.org/', 'https://godotengine.org/download', 'http://drive.google.com/uc?export=download&id=1chP3Yrey-jWJBz9bRllmsKBPVgxysCFQ', 'https://www.reddit.com/r/SuperTuxParty/')
-
         # extract all links from entries
-        import urllib3
-        urllib3.disable_warnings()  # otherwise we cannot verify those with SSL errors without getting warnings
         urls = {}
         for entry, _, content in osg.entry_iterator():
             # the whole content (including notes and comments), only http(s) links can be checked
             for url in osg.extract_urls(content):
-                if not url.startswith('http') or any((url.startswith(x) for x in ignored_urls)):
+                if links.is_ignored(url):
                     continue
 
                 # ignore bzr.sourceforge, no web address found
@@ -486,53 +473,21 @@ class EntriesMaintainer:
                 'https://repo.or.cz', 'https://git.tuxfamily.org'))):
                     url = url[:-4]
 
-                if url in urls:
-                    urls[url].add(entry)
-                else:
-                    urls[url] = {entry}
-        print(f'found {len(urls)} unique links')
-        print("start checking external links (can take a while)")
+                urls.setdefault(url, set()).add(entry)
 
-        # now iterate over all urls
-        for url, names in urls.items():
-            names = list(names)  # was a set
-            if len(names) == 1:
-                names = names[0]
-            try:
-                verify = True
-                # some have an expired certificate but otherwise still work
-                if any((url.startswith(x) for x in (
-                'https://perso.b2b2c.ca/~sarrazip/dev/', 'https://dreerally.com/', 'https://henlin.net/',
-                'https://www.megamek.org/', 'https://pixeldoctrine.com/', 'https://gitorious.org/',
-                'https://www.opmon-game.ga/'))):
-                    verify = False
-                r = requests.head(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; WOW64)'}, timeout=20,
-                                  allow_redirects=True, verify=verify)
-                if r.status_code in (403, 404, 405):  # head method not supported, try get (not only for 405, sometimes also works for 403, 404)
-                    r = requests.get(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; WOW64)'},
-                                     timeout=20, allow_redirects=True, verify=verify)
-                # check for bad status
-                if r.status_code != requests.codes.ok:
-                    print(f'{names}: {url} - {r.status_code}')
-                # check for redirect
-                if r.history and url not in redirect_okay:
-                    # only / added or http->https sometimes
-                    redirected_url = r.url
-                    if redirected_url == url + '/':
-                        output = '{}: {} -> {} - redirect "/" at end '
-                    elif redirected_url == 'https' + url[4:]:
-                        output = '{}: {} -> {} - redirect "https" at start'
-                    else:
-                        output = '{}: {} -> {} - redirect '
-                    print(output.format(names, url, redirected_url))
-            except Exception as e:
-                error_name = type(e).__name__
-                if error_name == 'SSLError' and any((url.startswith(x) for x in (
-                'https://gitorious.org/', 'https://www.freedroid.org/download/'))):
-                    continue  # even though verify is False, these errors still get through
-                print(f'{names}: {url} - exception {error_name}')
+        links.check_urls(urls, 'external links')
 
-        print('external links checked')
+    def check_wikipedia_links(self):
+        """
+        Checks the Wikipedia links in the Media field of the entries with the Wikipedia API and reports missing
+        articles, invalid titles, disambiguation pages, redirects (renamed or merged articles) and redirects to
+        sections. Only reports, the entries need to be changed by hand.
+        """
+        if not self.entries:
+            print('entries not yet loaded')
+            return
+        wikipedia.report(links.collect_urls(self.entries, 'Media', name_field='Title'))
+        print('Wikipedia links checked')
 
     def update_readme_tocs(self):
         """
@@ -836,6 +791,7 @@ def main():
         'Check inconsistencies': m.check_inconsistencies,
         'Check rejected entries': m.clean_rejected,
         'Check external links (takes quite long)': m.check_external_links,
+        'Check Wikipedia links': m.check_wikipedia_links,
         'Clean backlog': m.clean_backlog,
         'Update Readme and TOCs': m.update_readme_tocs,
         'Update statistics': m.update_statistics,

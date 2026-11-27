@@ -737,6 +737,29 @@ def all_urls(entries):
     return urls
 
 
+def url_identity(url):
+    """
+    Gets the key that decides whether two URLs are variants of the same address.
+
+    The scheme, a leading "www." and common endings like a trailing "/" are removed (see utils.strip_url) and the
+    result is case folded, so "http://www.example.org/" and "https://Example.org" have the same identity.
+    """
+    return u.strip_url(url).casefold()
+
+
+def find_duplicate_urls(urls):
+    """
+    Finds groups of URLs in a list that are variants of the same address (same url_identity).
+
+    Returns a list of groups (each a list of at least two URLs in their original order), ordered by the first
+    occurrence of each group. URLs without a variant are not included.
+    """
+    groups = {}
+    for url in urls:
+        groups.setdefault(url_identity(url), []).append(url)
+    return [group for group in groups.values() if len(group) > 1]
+
+
 def get_git_repo(repo):
     """
     Tests if a repo URL is a git repo, then returns the repo url.

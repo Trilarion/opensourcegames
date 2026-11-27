@@ -8,11 +8,11 @@ stored Git repositories.
 # TODO check for devs without contact after gitlab/bitbucket/..
 # TODO gitlab/bitbucket import
 # TODO wikipedia search for all with more than 3 games
-# TODO link check also for developers (also similar links w/wo slash at the end or http(s))
+# TODO manually review the duplicate homepages reported by "Check homepages" and run "Check homepages online" from time to time
 
 import time
 from typing import Optional
-from osgl import osg, ui
+from osgl import osg, ui, links
 
 
 class DevelopersMaintainer:
@@ -67,6 +67,40 @@ class DevelopersMaintainer:
             if not dev['Games']:
                 print(f" {dev['Name']} has no games")
         print('orphans checked')
+
+    def check_homepages(self):
+        """
+        Report malformed homepage URLs and homepages listed in several variants (http/https, www, trailing slash,
+        case) for each developer. Works offline, the URLs are not requested.
+        """
+        if not self.developers:
+            print('developers not yet loaded')
+            return
+        number_malformed = 0
+        number_with_duplicates = 0
+        for dev in self.developers.values():
+            homes = [str(url) for url in dev.get('Home', [])]
+            for url in homes:
+                if not osg.is_url(url):
+                    print(f" {dev['Name']}: malformed homepage {url}")
+                    number_malformed += 1
+            duplicates = osg.find_duplicate_urls(homes)
+            for group in duplicates:
+                print(f" {dev['Name']}: duplicate homepages {', '.join(group)}")
+            if duplicates:
+                number_with_duplicates += 1
+        print(f'homepages checked ({number_malformed} malformed, {number_with_duplicates} developers with duplicates)')
+
+    def check_homepages_online(self):
+        """
+        Request all developer homepages and report those with non OK HTTP responses, redirects or exceptions.
+        Uses the same request and report logic as the external link check of the entries (osgl.links). Takes a
+        while, does only need to be run from time to time.
+        """
+        if not self.developers:
+            print('developers not yet loaded')
+            return
+        links.check_urls(links.collect_urls(self.developers.values(), 'Home'), 'developer homepages')
 
     def remove_orphans(self):
         """
@@ -166,6 +200,8 @@ def main():
         'Write developers': m.write_developer,
         'Check for duplicates': m.check_for_duplicates,
         'Check for orphans': m.check_for_orphans,
+        'Check homepages': m.check_homepages,
+        'Check homepages online (takes long)': m.check_homepages_online,
         'Remove orphans': m.remove_orphans,
         'Check for games in developers not listed': m.check_for_missing_developers_in_entries,
         'Update developers from entries': m.update_developers_from_entries,

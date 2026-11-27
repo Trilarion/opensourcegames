@@ -24,11 +24,14 @@ code/
 - **`archive.py`**: Git repository archiving helpers
 - **`statistics.py`**: Statistics calculation and visualization
 - **`rejected.py`**: Rejected entries management
+- **`links.py`**: Online check of external links (requests, status and redirect reports), shared by the entries,
+  developers and inspirations maintenance
 - **`ui.py`**: Qt/PySide6 UI utilities
 - **`external/`**: Wrappers around external services
   - **`github.py`**: GitHub API integration (PyGithub)
   - **`gitlab.py`**: GitLab API integration (Python-GitLab)
-  - **`wikipedia.py`**: Wikipedia search integration
+  - **`wikipedia.py`**: Wikipedia search integration and check of Wikipedia links with the MediaWiki API (missing
+    articles, redirects, disambiguation pages)
 
 ### Maintenance Tools (`src/osgl/maintenance/`)
 

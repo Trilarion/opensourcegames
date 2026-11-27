@@ -46,6 +46,11 @@ This field is optional and contains a list of names with at least one entry if t
 Names can be names of other games in this list or names of famous other games. It's important
 to always write the names of inspirations in the same way.
 
+If a name could mean different games (remakes, reboots, same title), add the release year in parentheses, e.g.
+"Battlezone (1980)", or the Wikipedia disambiguation if the year is not enough, e.g. "Star Wars (1983 arcade game)".
+Names with parentheses must be put in quotes, e.g. `- Inspiration: "Survivor (1986)"`, otherwise the part in
+parentheses is read as a comment (the maintenance tools write the quotes automatically).
+
 Developer info: Script maintenance_inspirations allows (among others) to search for similar written names.
 
 ### State
@@ -213,7 +218,9 @@ following fields and meanings.
 
 ### Name
 
-The name of the inspiration and the number of inspired entries in brackets.
+The name of the inspiration and the number of inspired entries in brackets. Names are unique, ambiguous names get the
+release year (or the Wikipedia disambiguation) in parentheses, e.g. "Battlezone (1980)" (see the Inspiration field of
+the entries).
 
 ### Inspired entries
 

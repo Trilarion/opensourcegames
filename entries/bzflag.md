@@ -2,7 +2,7 @@
 
 - Home: https://www.bzflag.org/, https://sourceforge.net/projects/bzflag/
 - Media: https://en.wikipedia.org/wiki/BZFlag
-- Inspiration: Battle Zone
+- Inspiration: "Battlezone (1980)"
 - State: mature
 - Download: https://www.bzflag.org/downloads/
 - Platform: Windows, Linux, macOS

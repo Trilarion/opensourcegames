@@ -6,7 +6,7 @@ functions of the developers and screenshots maintenance.
 import pytest
 
 from osgl import osg, utils as u
-from osgl.maintenance import database, developers, inspirations, screenshots
+from osgl.maintenance import database, developers, entries, inspirations, screenshots
 from osgl.maintenance.task import Task, ENTRIES, DEVELOPERS, INSPIRATIONS
 
 
@@ -221,3 +221,12 @@ def test_update_overview_sizes():
                         'Screenshot 01 of gone in overview but no file']
     assert screenshots.update_overview_sizes(overview, files)[0] is False
 
+
+
+def test_find_template_leftovers():
+    """
+    Placeholder lines of the template are found anywhere, lines without placeholder only as whole lines.
+    """
+    template = '# {NAME}\n\n- Home: {URL}\n\nNotes\n\n## Building\n'
+    assert entries.find_template_leftovers(template, '# Game\n\n- Home: https://a.org\n\nSee [Mathematical Notes](x).\n') == []
+    assert entries.find_template_leftovers(template, '# Game\n\n- Home: {URL}\n\nNotes\n') == ['- Home: {URL}', 'Notes']

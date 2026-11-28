@@ -35,24 +35,45 @@ def sort_text_file(file, name: str, task: Task) -> None:
     utils.write_text(file, text)
 
 
+def find_template_leftovers(template: str, content: str) -> list[str]:
+    """
+    Finds the lines of the template (except empty lines and headings) that were left in the content of an entry.
+
+    Template lines with a placeholder (e.g. "- Home: {URL}") are searched anywhere in the content, they only occur
+    if the template text was kept. Template lines without a placeholder (e.g. "Notes", where the note goes) are only
+    found as a whole line, otherwise any entry mentioning the word (e.g. "Mathematical Notes") would be reported.
+
+    template: the text of the template
+    content: the text of the entry file
+    Returns the template lines found in the content.
+    """
+    content_lines = {line.strip() for line in content.splitlines()}
+    found = []
+    for line in template.splitlines():
+        line = line.strip()
+        if not line or line.startswith('##'):
+            continue
+        if '{' in line:
+            if line in content:
+                found.append(line)
+        elif line in content_lines:
+            found.append(line)
+    return found
+
+
 def check_template_leftovers(database: Database, task: Task) -> None:
     """
-    Very simple checks for template leftovers (that might result in false positives).
+    Very simple checks for template leftovers (see find_template_leftovers, might still result in false positives).
     Should be run only occasionally.
 
     Reads the entry files on disk (not the loaded entries), so unsaved changes are not seen.
     """
-    # load template and get all lines
-    text = utils.read_text(c.template_file)
-    text = text.split('\n')
-    check_strings = [x for x in text if x and not x.startswith('##')]
+    template = utils.read_text(c.template_file)
 
     # iterate over all entries
     for _, entry_path, content in osg.entry_iterator():
-
-        for check_string in check_strings:
-            if content.find(check_string) >= 0:
-                task.log(f'{entry_path}: found {check_string}')
+        for line in find_template_leftovers(template, content):
+            task.log(f'{entry_path}: found {line}')
     task.log('checked for template leftovers')
 
 

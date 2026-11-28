@@ -331,6 +331,10 @@ class MainWindow(QtWidgets.QMainWindow):
         datasets are loaded.
         """
         busy = self.running_task is not None
+        if busy:
+            # move the focus away before disabling the buttons: if the focused (clicked) button is disabled, Qt moves
+            # the focus along the tab order and the actions panel scrolls to each widget passed on the way
+            self.log.setFocus()
         self.load_button.setEnabled(not busy)
         self.save_button.setEnabled(not busy and bool(self.database.changed))
         self.cancel_button.setEnabled(busy)

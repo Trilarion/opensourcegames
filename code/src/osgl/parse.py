@@ -109,7 +109,7 @@ class EntryTransformer(lark.Transformer):
         """
         x = ''.join(x).strip()
         if not x:
-            raise lark.Discard
+            return lark.Discard  # removes the node from the tree
         return 'Note', x
 
     def building(self, x):
@@ -154,13 +154,16 @@ def create(grammar, Transformer):
     """
     Given a grammar and a transformer class, creates a parser corresponding to the grammar, instantiates the transformer
     and returns a function that can call the parser and transformer on some content.
+
+    Optional parts ([...]) of the grammar that are missing are left out of the tree instead of being represented by
+    None (maybe_placeholders=False), so a property without values gets an empty list of values.
     """
-    parser = lark.Lark(grammar, debug=False, parser='lalr')
+    parser = lark.Lark(grammar, debug=False, parser='lalr', maybe_placeholders=False)
     transformer = Transformer()
     return partial(parse, parser, transformer)
 
 
-def read_and_parse(content_file: str, grammar_file: str, Transformer: lark.Transformer):
+def read_and_parse(content_file: str, grammar_file: str, Transformer: type[lark.Transformer]):
     """
     Reads a content file and a grammar file and parses the content with the grammar following by
     transforming the parsed output and returning the transformed result.

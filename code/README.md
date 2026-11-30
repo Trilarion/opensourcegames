@@ -46,6 +46,8 @@ A single Qt (PySide6) app with all maintenance actions (`python -m osgl.maintena
 - **`inspirations.py`**: Checks of `inspirations.md` (duplicates, ambiguous names, orphans, media and Wikipedia
   links, consistency with the entries), search and fix of Wikipedia links
 - **`screenshots.py`**: Verify the screenshot files and update their sizes in the screenshots overview
+- **`sync.py`**: External sources: statistics of the GitHub and GitLab repositories with a report, import of the
+  GitHub contributors as developers, repositories not starred yet
 - **`outputs.py`**: Generate README and TOCs, statistics, the repository list and (by calling `osgl.website.generate`)
   the website
 
@@ -57,7 +59,15 @@ A single Qt (PySide6) app with all maintenance actions (`python -m osgl.maintena
 
 ### Synchronization (`src/osgl/sync/`)
 
-Import scripts for external sources (GitHub, GitLab, LibreGameWiki, SourceForge, Codeberg, osgameclones, awesome lists).
+Import and synchronization of external sources (GitHub, GitLab, LibreGameWiki, SourceForge, Codeberg, osgameclones,
+awesome lists).
+
+- **`github_import.py`**, **`gitlab_import.py`**: Repository statistics, GitHub developer import and the repositories
+  not starred yet. Plain functions without a command line interface, used by the maintenance app (`maintenance/sync.py`)
+- **`repositories.py`**: Shared by both: which repositories of an entry are looked at (the first one of the service and
+  all with `@add` in the comment), the statistics notes in the comments (`@archived`, `@created`, `@stars`,
+  `@forks`, all other notes are kept) and the report
+- The other modules are still scripts (legacy, see Running the Maintenance App)
 
 ### Website (`src/osgl/website/`)
 
@@ -76,7 +86,8 @@ Import scripts for external sources (GitHub, GitLab, LibreGameWiki, SourceForge,
 
 - **`backlog.txt`**, **`rejected.txt`**: Curated lists of candidate and rejected games
 - **`archives.json`**, **`archives.git-submodules.json`**: Repositories of the local archive
-- **`github_entries.txt`**: Progress file of the GitHub import
+- **`inconsistencies.txt`**, **`github_report.txt`**, **`gitlab_report.txt`**: Reports written by the maintenance app
+  (inconsistency check, GitHub and GitLab repository statistics)
 
 All paths are defined in `constants.py`. The repository root is found by searching upwards for the `entries` folder
 and `template.md`.
@@ -90,7 +101,7 @@ creation, duplicate check). Some of them need additional dependencies that are n
 
 ### Requirements
 - Does not need to be compatible with older Python versions. Currently runs with Python 3.12+
-- Dependencies listed in `pyproject.toml` (unpinned for flexibility)
+- Dependencies listed in `pyproject.toml` (unpinned for flexibility, minimum versions only where a feature needs them)
 
 ### Install
 During development the package `osgl` is **not installed** in the active Python environment. It is used directly from
@@ -129,7 +140,19 @@ pip install -e .[dev]   # run inside the code/ folder
   | Key              | Used by                                                       | Description                                  |
   |------------------|---------------------------------------------------------------|----------------------------------------------|
   | `archive-folder` | `osgl.archiving.update`, `osgl.archiving.detect_submodules`   | Root folder of the local repository archive. |
-- GitHub/GitLab tokens can be stored in `private.properties` (not tracked in Git)
+- Tokens for GitHub and GitLab are stored in `private.properties` in the project root (not tracked in Git), read by
+  the actions of the group "External sources" of the maintenance app. The file is either JSON
+  (`{"github-token": "...", "gitlab-token": "..."}`) or a Java properties file:
+
+  ```ini
+  github-token = ...
+  gitlab-token = ...
+  ```
+
+  | Key            | Needed for                                                                                   |
+  |----------------|----------------------------------------------------------------------------------------------|
+  | `github-token` | GitHub statistics (the GraphQL API needs a token), developer import, starred repositories   |
+  | `gitlab-token` | Optional for the GitLab statistics (higher rate limits), needed for the starred repositories |
 
 ## Running the Maintenance App
 
@@ -148,7 +171,7 @@ The maintenance app works like this:
   malformed entry makes only the entries unavailable, the problems are shown in the log). Actions whose data is not
   loaded are disabled.
 - **Actions** are grouped by what they work on (Entries, Developers, Inspirations, Screenshots, Online checks,
-  Generate files); the tooltip of a button shows the documentation of the action. Checks only report. Some actions
+  External sources, Generate files); the tooltip of a button shows the documentation of the action. Checks only report. Some actions
   change the loaded data in memory (e.g. "Remove orphans", "Fix Wikipedia redirects", "Check screenshots and update
   sizes"), the status line shows which data has unsaved changes. Some actions write files directly (inconsistency
   report, backlog, rejected list, generated files); actions that read the files on disk or generate files from the
@@ -173,12 +196,34 @@ content did not change keep their previous text (including the "Last updated" da
 With an editable install, the same main tools are also available as commands: `osgl-maintenance`, `osgl-archive`,
 `osgl-website`.
 
-All other modules are run as modules as well:
+New tools do not get a command line interface, they become actions of the maintenance app (see Code Organization).
+The remaining modules with a command line entry point are legacy and are moved to the maintenance app when they are
+reworked; until then they are run as modules, e.g.:
 
 ```bash
 python -m osgl.archiving.git_statistics
-python -m osgl.sync.github_import
+python -m osgl.sync.libregamewiki_import
 ```
+
+### Updating the repository statistics (every three months)
+
+The statistics of the GitHub and GitLab repositories (stars, forks, creation year, archived) are stored as notes in
+the comments of the field "Code repository" and shown on the website. Update them from time to time (e.g. every
+three months) in the maintenance app:
+
+1. Load
+2. "GitHub: update repository statistics" (about 15 GraphQL requests, needs `github-token`) and "GitLab: update
+   repository statistics" (two requests per repository)
+3. Review the reports `github_report.txt` and `gitlab_report.txt`: repositories that are not found or moved (update
+   the URL), archived repositories of active entries, active entries without activity for 3 years (last push on
+   GitHub, any activity on GitLab; set "inactive since"?) and languages not in the entry. Nothing of this is changed
+   automatically.
+4. Save, review the diff of the entries, then regenerate the README/TOCs, statistics and the website
+
+"GitHub: import developers" adds the contributors with at least 5 commits as developers of the entries and to
+`developers.md`. It needs several thousand requests (waits for the reset of the rate limit, can be cancelled; the
+developers imported so far are kept). Developers removed by hand are added again by the next import unless they are
+listed in `ignored_contributors` (or the entry in `ignored_entries`) in `sync/github_import.py`.
 
 ## Data Flow
 
@@ -254,7 +299,10 @@ files in one step is planned.
 - OSG-specific operations in `osg.py` and the other modules of the package
 - Parsing logic isolated in `parse.py` using Lark grammars
 - Constants centralized in `constants.py`, it also acts as the central configuration file (except for credentials and local paths)
-- Runnable modules put their work into a `main()` function, called from `if __name__ == "__main__":`
+- No command line interfaces: maintenance functionality becomes an action of the maintenance app (no `argparse`, no
+  new `if __name__ == "__main__":` blocks or console scripts). The logic goes into plain, testable functions, the
+  action `action(database, task)` into `maintenance/` (see Running the Maintenance App)
+- Legacy runnable modules put their work into a `main()` function, called from `if __name__ == "__main__":`
 
 ### Error Handling & Validation
 - Raise `RuntimeError` for logical errors or validation failures
@@ -320,15 +368,17 @@ files in one step is planned.
 4. Run `pytest` and load the entries in the maintenance app to validate all entries
 
 ### Adding External Data Source
-1. Create new import script in `sync/`
-2. Use existing patterns (GitHub, GitLab, LibreGameWiki)
-3. Ensure data is normalized to internal entry format
-4. Document in this README
+1. Write the import as plain functions in a module in `sync/` (working on the loaded entries in memory)
+2. Add actions for it to `maintenance/sync.py` (group "External sources")
+3. Use existing patterns (GitHub, GitLab), ensure data is normalized to internal entry format
+4. Test the plain functions without network access (fake clients, see `tests/test_github_import.py`)
+5. Document in this README
 
 ## Troubleshooting
 
 - **Import errors** (`No module named 'osgl'`): `code/src` is not on the Python path, set `PYTHONPATH` (see Install);
   for other missing modules, install the dependencies from `pyproject.toml`
 - **Root folder not found**: The package was installed in non-editable mode and is not called from within the repository
-- **API rate limits**: GitHub/GitLab scripts may hit rate limits; credentials can help
+- **API rate limits**: the GitHub GraphQL API needs a token; the GitHub developer import waits for the reset of the
+  rate limit; for GitLab a token gives higher limits (see Configuration)
 - **Encoding issues**: Most scripts handle UTF-8

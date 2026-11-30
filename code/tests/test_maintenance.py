@@ -6,8 +6,8 @@ functions of the developers and screenshots maintenance.
 import pytest
 
 from osgl import osg, utils as u
-from osgl.maintenance import database, developers, entries, inspirations, screenshots
-from osgl.maintenance.task import Task, ENTRIES, DEVELOPERS, INSPIRATIONS
+from osgl.maintenance import database, developers, entries, inspirations, screenshots, sync
+from osgl.maintenance.task import Task, ENTRIES, DEVELOPERS, INSPIRATIONS, DATASETS, GROUPS, GROUP_SYNC
 
 
 class Recorder:
@@ -230,3 +230,30 @@ def test_find_template_leftovers():
     template = '# {NAME}\n\n- Home: {URL}\n\nNotes\n\n## Building\n'
     assert entries.find_template_leftovers(template, '# Game\n\n- Home: https://a.org\n\nSee [Mathematical Notes](x).\n') == []
     assert entries.find_template_leftovers(template, '# Game\n\n- Home: {URL}\n\nNotes\n') == ['- Home: {URL}', 'Notes']
+
+
+def test_sync_actions_registered():
+    """
+    The actions of the external sources are in their own group, use known datasets and have a description.
+    """
+    assert GROUP_SYNC in GROUPS
+    assert len(sync.ACTIONS) == 5
+    for action in sync.ACTIONS:
+        assert action.group == GROUP_SYNC
+        assert set(action.needs + action.modifies + action.needs_saved) <= set(DATASETS)
+        assert action.description
+
+
+def test_read_token(tmp_path, monkeypatch):
+    """
+    Tokens are read from private.properties (JSON or Java properties), a missing file or key gives None.
+    """
+    properties = tmp_path / 'private.properties'
+    monkeypatch.setattr(sync.c, 'private_properties_file', properties)
+    assert sync.read_token(sync.GITHUB_TOKEN) is None
+    u.write_text(properties, '{"github-token": "abc"}')
+    assert sync.read_token(sync.GITHUB_TOKEN) == 'abc'
+    assert sync.read_token(sync.GITLAB_TOKEN) is None
+    u.write_text(properties, '# tokens\n\ngithub-token = def\ngitlab-token=ghi\n')
+    assert sync.read_token(sync.GITHUB_TOKEN) == 'def'
+    assert sync.read_token(sync.GITLAB_TOKEN) == 'ghi'

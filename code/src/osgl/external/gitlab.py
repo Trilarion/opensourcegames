@@ -1,39 +1,95 @@
 """
-Everything specific to the Gitlab API
-See Python GitLab https://python-gitlab.readthedocs.io/en/stable/
+Everything specific to the GitLab API (gitlab.com).
+
+Uses python-gitlab (https://python-gitlab.readthedocs.io/en/stable/). The statistics of the projects are public and
+can be retrieved without a token; listing the starred projects needs a token (read from private.properties by the
+callers).
 """
+
+from collections.abc import Callable
 
 from dateutil import parser
 from gitlab import Gitlab
+from gitlab.exceptions import GitlabGetError
 
-def normalize_repo_name(repo):
+URL = 'https://gitlab.com'
+LANGUAGE_MINIMAL_SHARE = 5  # languages with a smaller share of the code (in percent) are not reported
+
+
+def normalize_repo_name(repo: str) -> str:
     """
-    Bring repo to style xxx/yyy
+    Brings a repository URL to the style namespace/name (removes the GitLab prefix, a trailing slash and the suffix
+    .git). The namespace may contain subgroups (group/subgroup/name). Names that are already in this style are
+    returned unchanged.
     """
-    prefix = 'https://gitlab.com/'
+    prefix = URL + '/'
     if repo.startswith(prefix):
         repo = repo[len(prefix):]
+    repo = repo.rstrip('/')
     suffix = '.git'
     if repo.endswith(suffix):
         repo = repo[:-len(suffix)]
-    return repo
+    return repo.rstrip('/')
 
 
-def retrieve_repo_info(repos, token=None):
+def client(token: str | None = None) -> Gitlab:
     """
-    Get general repo info.
+    Returns a GitLab client for gitlab.com, authenticated with the token if one is given.
     """
-    single_repo = isinstance(repos, str)
-    if single_repo:
-        repos = (repos,)
-    result = []
-    gl = Gitlab('https://gitlab.com')
-    for repo in repos:
-        repo = normalize_repo_name(repo)
-        # get project
-        p = gl.projects.get(repo)
-        e = {'description': p.description, 'created': parser.parse(p.created_at), 'contributors': p.repository_contributors(get_all=True), 'forks': p.forks_count, 'name': p.name, 'last modified': parser.parse(p.last_activity_at), 'stars': p.star_count, 'languages': p.languages(get_all=True)}
-        result.append(e)
-    if single_repo:
-        result = result[0]
+    if token:
+        return Gitlab(URL, private_token=token)
+    return Gitlab(URL)
+
+
+def _statistics_from_project(project, languages: dict[str, float]) -> dict:
+    """
+    Converts a project to the statistics dictionary shared with the GitHub wrapper: name (path with namespace as
+    GitLab knows it now), url, archived, created, last activity (any activity, also issues), stars, forks and
+    languages (with a share of at least LANGUAGE_MINIMAL_SHARE percent, largest first).
+    """
+    shares = sorted(((share, language) for language, share in languages.items()
+                     if share >= LANGUAGE_MINIMAL_SHARE), reverse=True)
+    last_activity = project.last_activity_at
+    return {'name': project.path_with_namespace, 'url': project.web_url, 'archived': project.archived,
+            'created': parser.isoparse(project.created_at),
+            'last activity': parser.isoparse(last_activity) if last_activity else None,
+            'stars': project.star_count, 'forks': project.forks_count,
+            'languages': [language for _, language in shares]}
+
+
+def retrieve_repos_statistics(names: list[str], token: str | None = None,
+                              wants_cancel: Callable[[], bool] | None = None) -> dict[str, dict | None] | None:
+    """
+    Retrieves the statistics of several projects, two requests per project (project and languages).
+
+    names: project names in the style namespace/name
+    token: optional GitLab token (higher rate limits)
+    wants_cancel: checked before every project, if it returns True the retrieval stops
+    Returns the statistics (see _statistics_from_project) by name, None for projects that were not found, or None as
+    a whole if cancelled.
+    """
+    gitlab_client = client(token)
+    result = {}
+    for name in names:
+        if wants_cancel and wants_cancel():
+            return None
+        try:
+            project = gitlab_client.projects.get(name)
+        except GitlabGetError as exception:
+            if exception.response_code == 404:
+                result[name] = None
+                continue
+            raise
+        languages = project.languages()
+        assert isinstance(languages, dict)
+        result[name] = _statistics_from_project(project, languages)
     return result
+
+
+def get_starred_repos(token: str) -> set[str]:
+    """
+    Returns the names (namespace/name) of all projects starred by the owner of the token.
+    """
+    if not token:
+        raise RuntimeError('Listing the starred GitLab projects needs a token (gitlab-token in private.properties)')
+    return {project.path_with_namespace for project in client(token).projects.list(starred=True, iterator=True)}

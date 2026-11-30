@@ -422,7 +422,7 @@
 - **[Double Damnation](../double_damnation.md)** (C#, GPL-3.0, mature, inactive since 2022)
 - **[doukutsu-rs](../doukutsu-rs.md)** (Rust, MIT, beta)
 - **[Dr. Robotnik's Ring Racers](../dr_robotniks_ring_racers.md)** (C, C++, GPL-2.0, mature)
-- **[Dragon History - Dračí Historie](../dragon_history-dra_historie.md)** (Pascal, Script, Pascal, Assembly, GPL-2.0, mature, inactive since 2010)
+- **[Dragon History - Dračí Historie](../dragon_history-draci_historie.md)** (Pascal, Script, Pascal, Assembly, GPL-2.0, mature, inactive since 2010)
 - **[Dragon Hunt](../dragon_hunt.md)** (Python, GPL-2.0, mature, inactive since 2008)
 - **[dRally](../drally.md)** (Assembly, C, MIT, beta)
 - **[DreamChess](../dreamchess.md)** (C, GPL-3.0, beta)

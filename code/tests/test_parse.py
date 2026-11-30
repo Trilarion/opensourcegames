@@ -47,6 +47,25 @@ def test_building_section(parse_entry, sample_entry_text):
     assert dict(entry['Building']) == {'Build system': ['CMake']}
 
 
+def test_whitespace_only_note_is_discarded(parse_entry, sample_entry_text):
+    """
+    A note consisting only of whitespace is removed, the entry has no Note field.
+    """
+    text = sample_entry_text.replace('A short note about the game.\n', '   \n')
+    entry = dict(parse_entry(text))
+    assert 'Note' not in entry
+    assert dict(entry['Building']) == {'Build system': ['CMake']}
+
+
+def test_property_without_values(parse_entry, sample_entry_text):
+    """
+    A property without values gets an empty list of values (no None placeholder).
+    """
+    text = sample_entry_text.replace('- Code license: GPL-2.0\n', '- Code license:\n')
+    entry = dict(parse_entry(text))
+    assert entry['Code license'] == []
+
+
 def test_missing_title_is_rejected(parse_entry, sample_entry_text):
     """
     An entry without the leading title line does not conform to the grammar.

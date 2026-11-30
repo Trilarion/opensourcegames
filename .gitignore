@@ -8,3 +8,7 @@ __pycache__
 *.egg-info
 .pytest_cache
 /private.properties
+# reports written by the maintenance app
+/code/inconsistencies.txt
+/code/github_report.txt
+/code/gitlab_report.txt

@@ -72,10 +72,11 @@ archive lists, import progress) directly in `code/`.
   (`constants.py`), generic helpers (`utils.py`), statistics, rejected entries, archive helpers
 - **Grammars** (`osgl/grammars`): Lark grammars for the entries and the listing files
 - **Maintenance** (`osgl/maintenance`): Single interactive Qt app (`python -m osgl.maintenance`) with all
-  maintenance actions for entries, developers, inspirations, screenshots and the generated files, the loaded data
-  model and the worker thread
+  maintenance actions for entries, developers, inspirations, screenshots, external sources (GitHub/GitLab
+  repository statistics and developer import) and the generated files, the loaded data model and the worker thread
 - **Archiving** (`osgl/archiving`): Clone/update the local repository archive, submodule detection, git statistics
-- **Sync** (`osgl/sync`): Import and synchronization scripts for the external sources
+- **Sync** (`osgl/sync`): Import and synchronization of the external sources; the GitHub and GitLab imports are
+  plain functions used by the maintenance app, the others are still scripts
 - **External** (`osgl/external`): Wrappers around the GitHub, GitLab and Wikipedia APIs
 - **Website** (`osgl/website`): Static website generator with Jinja templates and static assets
 
@@ -91,6 +92,15 @@ archive lists, import progress) directly in `code/`.
 **Before modifying entries**, follow `template.md`, `definitions.md` and `CONTRIBUTING.md`; the format is enforced by
 `code/src/osgl/grammars/entries.lark`.
 
+## Tools: maintenance app instead of command line interfaces
+
+- New maintenance functionality is added as an action (a button) of the maintenance app (`osgl.maintenance`), not as
+  a command line interface: no `argparse`, no new `if __name__ == "__main__":` blocks and no new console scripts.
+- The logic goes into plain functions that can be tested with pytest (in the fitting module of the package, e.g.
+  `osgl/sync`), the action wrapper `action(database, task)` into `osgl/maintenance` (see `code/README.md`).
+- Existing command line entry points (`osgl.archiving`, `osgl.website.generate`, the remaining scripts in `osgl/sync`)
+  are legacy; they are kept for now and moved to the maintenance app when they are reworked.
+
 ## Python execution
 
 Python may be run (e.g. `python`, `pytest`) for verification or maintenance, but only with the currently active
@@ -98,8 +108,9 @@ project environment.
 
 - The package `osgl` is not installed in the active environment during development; it is used directly from within
   the repository. Put `code/src` on the Python path (`PYTHONPATH=src` inside `code/`) and run tools as modules,
-  e.g. `python -m osgl.website.generate`. pytest does this automatically (`pytest.ini`), and so do the VS Code
-  terminals (`.vscode/settings.json`). The `osgl-*` commands are therefore usually not available.
+  e.g. `python -m osgl.website.generate` (a legacy entry point, see Tools). pytest does this automatically
+  (`pytest.ini`), and so do the VS Code terminals (`.vscode/settings.json`). The `osgl-*` commands are therefore
+  usually not available.
 - Tests: run `pytest` inside `code/`; `pytest -m fast` for quick tests, `pytest -m slow` for the tests that process
   the whole database.
 - The maintenance app (`osgl.maintenance`) opens an interactive Qt UI and is meant to be run by the maintainer;

@@ -1,36 +1,33 @@
 """
-Uses the Github API to learn more about the Github projects.
+Uses the GitHub API to learn more about the GitHub repositories of the entries: the statistics (stars, forks,
+creation year, archived state) stored in the comments of the repositories, a report of the findings (moved, missing
+or archived repositories, inactivity, languages), the contributors as developers and the repositories not starred yet.
 
-Updates for example, the starring information.
+There is no command line interface, the functions are used by the maintenance app (osgl.maintenance.sync, group
+"External sources"). They work on the loaded entries and developers in memory, saving is done by the app.
+
+Meant to be run from time to time (e.g. every three months). The statistics need about 15 GraphQL requests, the
+developer import several thousand REST requests (it waits for the reset of the rate limit when needed).
 """
 
-# TODO remove developers again?
-# TODo try to identify main developers (number of commits or change of lines...)
+# TODO try to identify main developers (number of commits or change of lines...)
 
-import json
-from random import sample
-from osgl import constants as c, utils, osg, parse
+from collections.abc import Callable
+
+from github import UnknownObjectException
+
+from osgl import osg
 from osgl.external import github
+from osgl.sync import repositories
 
-gh_entries_file = c.github_entries_file
-prefix = 'https://github.com/'
-MINIMAL_CONTRIBUTIONS = 5
+PREFIX = 'https://github.com/'
+MINIMAL_CONTRIBUTIONS = 5  # contributors with fewer commits are not imported as developers
 
 blog_alias = {'http://k776.tumblr.com/': 'https://k776.tumblr.com/',
               'http://timpetricola.com': 'https://timpetricola.com',
               'http:/code.schwitzer.ca': 'https://code.schwitzer.ca/',
               'http:\\www.vampier.net': 'https://www.vampier.net/'}
 ignored_blogs = ('https://uto.io', r'https://¯\_(°_o)_/¯')
-
-ignored_languages = ('CSS', 'HTML', 'CMake', 'XSLT', 'ShaderLab', 'Shell', 'Roff')
-language_aliases = {'VBA': 'Visual Basic', 'Common Lisp': 'Lisp', 'Game Maker Language': 'Game Maker Script',
-                    'NewLisp': 'Lisp', 'Awk': 'AWK', 'Visual Basic': 'Basic', 'FreeBasic': 'Basic',
-                    'Visual Basic 6.0': 'Visual Basic', 'Vue': 'JavaScript'}
-
-# these gave some errors (but you may try them again or remove them from this list)
-ignored_repos = ('https://github.com/jtc0de/Blitwizard.git',
-                 'https://github.com/KaidemonLP/Open-Fortress-Source.git',
-                 'https://github.com/danielcrenna/TrueCraft.git')
 
 name_aliases = {'Andreas Rosdal': 'Andreas Røsdal', 'davefancella': 'Dave Fancella', 'himiloshpetrov': 'Milosh Petrov',
                 'Jeremy Monin': 'Jeremy D. Monin', 'lennertclaeys': 'Lennert Claeys',
@@ -41,217 +38,173 @@ name_aliases = {'Andreas Rosdal': 'Andreas Røsdal', 'davefancella': 'Dave Fance
                 'edwardlii': 'Edward Lii', 'erik-vos': 'Erik Vos', 'joevenzon': 'Joe Venzon', 'noamgat': 'Noam Gat',
                 'Dr. Martin Brumm': 'Martin Brumm', 'South Bound Apps (Android)': 'South Bound Apps'}
 
+# the developer import skips these entries completely (file names, e.g. general frameworks with many contributors)
+ignored_entries = ()
+# the developer import skips these GitHub logins, for all entries (key '*') or only for an entry (key file name); use
+# it for developers that were removed from an entry by hand, otherwise every import adds them again
+ignored_contributors: dict[str, tuple[str, ...]] = {'*': ()}
 
-def collect_github_entries():
+
+def repo_name(url: str) -> str:
     """
-    Reads the entries of the database and collects all entries with a Github repository. Just for convenience to limit
-    the number of entries to iterate on later.
+    Returns the name (owner/name) of a GitHub repository URL.
     """
-
-    # read entries
-    entries = osg.read_entries()
-    print(f'{len(entries)} entries read')
-
-    # loop over entries
-    filenames = []
-    for entry in entries:
-        urls = [x for x in entry.get('Code repository', []) if x.startswith(prefix)]
-        if urls:
-            filenames.append(entry['File'].name)
-
-    # write to file
-    print(f'{len(filenames)} entries with github repos')
-    utils.write_text(gh_entries_file, json.dumps(filenames, indent=1))
+    return github.normalize_repo_name(url)
 
 
-def github_import():
+def is_repo_url(url: str) -> bool:
     """
-    Import various information from Github repositories (like contributors) or stars for Github repos
-    Github rate limiting limits us to 1000 queries an hour (also with a personal token?)
+    Whether a GitHub URL points to a repository (owner/name) and not e.g. to a user or an organization.
     """
-    private_properties = json.loads(utils.read_text(c.private_properties_file))
-    token = private_properties['github-token']
+    return url.startswith(PREFIX) and len(repo_name(url).split('/')) == 2
 
-    files = json.loads(utils.read_text(gh_entries_file))
 
-    all_developers = osg.read_developers()
-    print(f' {len(all_developers)} developers read')
+def retrieve_statistics(urls: list[str], token: str,
+                        wants_cancel: Callable[[], bool] | None = None) -> dict[str, dict | None] | None:
+    """
+    Retrieves the statistics of the GitHub repositories with GraphQL (see
+    osgl.external.github.retrieve_repos_statistics). URLs that do not point to a repository are not queried.
 
-    # loop over each entry
-    try:
-        for index, file in enumerate(files):
+    Returns the statistics by URL (None if not found), or None if cancelled.
+    """
+    urls = [url for url in urls if is_repo_url(url)]
+    names = list(dict.fromkeys(repo_name(url) for url in urls))
+    by_name = github.retrieve_repos_statistics(names, token, wants_cancel)
+    if by_name is None:
+        return None
+    return {url: by_name[repo_name(url)] for url in urls}
 
-            print(f' process {file} ({index})')
 
-            # read entry
-            entry = osg.read_entry(file)
-            code_repositories = entry['Code repository']
-            repos = [x for x in code_repositories if x.startswith(prefix)]
-            repos[0] += ' @add'
-            repos = [x for x in repos if '@add' in x]
-            repos = [x.split(' ')[0] for x in repos]
-            repos = [x for x in repos if x not in ignored_repos]
-            for repo in repos:
-                print(f'  GH repo {repo}')
+def contributor_name(name: str | None, login: str) -> str:
+    """
+    Returns the developer name for a GitHub contributor: the display name (normalized) or the login if there is no
+    usable display name (e.g. only invisible characters), renamed by name_aliases.
+    """
+    name = osg.normalize_developer_name(name or '')
+    if osg.check_developer_name(name):
+        name = login
+    return name_aliases.get(name, name)
 
-                info = github.retrieve_repo_info(repo, token=token)
-                if info is None:
-                    continue
 
-                new_comments = []
-                # is archived
-                if info['archived']:
-                    if not osg.is_inactive(entry):
-                        print('warning: repo is archived but not inactive state, check state')
-                    # add archive to repo comment
-                    new_comments.append('@archived')
-                # TODO check for repos that aren't archived anymore but are marked as such
+def contributor_blog(blog: str | None, log: Callable[[str], None]) -> str | None:
+    """
+    Returns the homepage of a GitHub contributor from the free text field "blog" or None if it is no plausible URL.
+    """
+    if not blog:
+        return None
+    blog = blog_alias.get(blog, blog)
+    if not blog.startswith('http'):
+        blog = 'https://' + blog
+    blog = blog.replace('\\\\', '//')  # this was needed at least once
+    if blog in ignored_blogs:
+        return None
+    # the blog is free text on GitHub (e.g. "Discord: name#1234"), only keep plausible URLs
+    if not osg.is_url(blog):
+        log(f'  blog "{blog}" is not a valid URL, ignored')
+        return None
+    return blog
 
-                # add created comment
-                new_comments.append(f"@created {info['created'].year}")
 
-                # add stars
-                new_comments.append(f"@stars {info['stars']}")
+def is_ignored_contributor(entry: dict, login: str) -> bool:
+    """
+    Whether a GitHub login is ignored for an entry (see ignored_contributors).
+    """
+    return login in ignored_contributors.get('*', ()) or login in ignored_contributors.get(entry['File'].name, ())
 
-                # add forks
-                new_comments.append(f"@forks {info['forks']}")
 
-                # update comment
-                for idx, r in enumerate(code_repositories):
-                    if r.startswith(repo):
-                        if not isinstance(r, parse.Value):  # if there was no comment yet, make one
-                            r = parse.Value(r)
-                        code_repositories[idx] = r  # need to store it, otherwise changes will be lost
-                        break
+def add_contributor(entry: dict, developers: dict, name: str, login: str, blog: str | None,
+                    log: Callable[[str], None]) -> tuple[bool, bool]:
+    """
+    Adds a contributor as developer to an entry and to the developers (in memory). An existing developer with the same
+    name gets the GitHub contact (login@GH) and the homepage, unless it already has a different GitHub contact (then
+    it is probably a different person, only a warning is logged).
 
-                comments = r.comment
-                if comments:
-                    comments = comments.split(',')
-                    comments = [c.strip() for c in comments]
-                    comments = [c for c in comments if not c.startswith('@')]  # delete old ones
-                    comments += new_comments
-                else:
-                    comments = new_comments
-                r.comment = ', '.join(comments)
+    Returns whether the entry and whether the developers changed.
+    """
+    entry_changed = developers_changed = False
+    title = entry['Title']
+    nickname = f'{login}@GH'
+    if name not in entry.get('Developer', []):
+        log(f'  developer "{name}" added to {entry["File"].name}')
+        entry['Developer'] = entry.get('Developer', []) + [name]
+        entry_changed = True
+    developer = developers.get(name)
+    if developer is None:
+        log(f'  developer "{name}" ({nickname}) added to developers')
+        developer = {'Name': name, 'Contact': [nickname], 'Games': [title]}
+        if blog:
+            developer['Home'] = [blog]
+        developers[name] = developer
+        return entry_changed, True
+    contacts = developer.get('Contact', [])
+    if nickname not in contacts:
+        if any(contact.endswith('@GH') for contact in contacts):
+            log(f'warning: developer "{name}" has a different GitHub contact than {nickname}, not added, check manually')
+        else:
+            log(f'  developer "{name}" got GitHub contact {nickname}')
+            developer['Contact'] = contacts + [nickname]
+            developers_changed = True
+    # compare normalized, so that variants (http/https, www, trailing slash) are not added again
+    homes = developer.get('Home', [])
+    if blog and osg.url_identity(blog) not in {osg.url_identity(url) for url in homes}:
+        developer['Home'] = homes + [blog]
+        developers_changed = True
+    if title not in developer.get('Games', []):
+        developer['Games'] = developer.get('Games', []) + [title]
+        developers_changed = True
+    return entry_changed, developers_changed
 
-                # language in languages
-                language = info['language']
-                language = language_aliases.get(language, language)
-                if language and language not in entry['Code language'] and language not in ignored_languages:
-                    entry['Code language'].append(language)
-                    print(f'  added to languages: {language}')
 
-                # contributors
-                for contributor in info['contributors']:
-                    if contributor.type != 'User':
-                        continue
+def import_developers(entries: list[dict], developers: dict, token: str, log: Callable[[str], None],
+                      wants_cancel: Callable[[], bool]) -> tuple[int, bool]:
+    """
+    Imports the contributors of the GitHub repositories (see repositories.select_repos) with at least
+    MINIMAL_CONTRIBUTIONS commits as developers of the entries and into the developers (in memory, see
+    add_contributor). Skips ignored_entries and ignored_contributors. Waits for the reset of the rate limit when
+    needed, can be cancelled (the changes made so far are kept).
+
+    Returns the number of changed entries and whether the developers changed.
+    """
+    client = github.client(token)
+    changed_entries = 0
+    developers_changed = False
+    for index, entry in enumerate(entries):
+        if entry['File'].name in ignored_entries:
+            continue
+        urls = [url for url in repositories.select_repos(entry, PREFIX) if is_repo_url(url)]
+        entry_changed = False
+        for url in urls:
+            if wants_cancel() or not github.wait_for_rate_limit(client, log, wants_cancel):
+                log('cancelled')
+                return changed_entries + entry_changed, developers_changed
+            log(f'{entry["File"].name} ({index + 1}/{len(entries)}): {url}')
+            try:
+                repository = client.get_repo(repo_name(url))
+                contributors = repository.get_contributors()  # sorted by the number of commits, largest first
+                for contributor in contributors:
                     if contributor.contributions < MINIMAL_CONTRIBUTIONS:
+                        break
+                    if contributor.type != 'User' or is_ignored_contributor(entry, contributor.login):
                         continue
-                    # contributor.login/name/blog
-                    # display names may contain invisible characters only (e.g. a right-to-left override)
-                    name = osg.normalize_developer_name(contributor.name or '')
-                    if osg.check_developer_name(name):
-                        name = contributor.login
-                    name = name_aliases.get(name, name)
-                    nickname = f'{contributor.login}@GH'
-                    blog = contributor.blog
-                    if blog:
-                        blog = blog_alias[blog] if blog in blog_alias else blog
-                        if not blog.startswith('http'):
-                            blog = 'https://' + blog
-                        blog = blog.replace(r'\\', '//')  # this was needed at least once
-                        if blog in ignored_blogs:
-                            blog = None
-                        # the blog is free text on GitHub (e.g. "Discord: name#1234"), only keep plausible URLs
-                        elif not osg.is_url(blog):
-                            print(f'   blog "{blog}" of dev "{name}" is not a valid URL, ignored')
-                            blog = None
-
-                    # look up author in entry developers
-                    if name not in entry.get('Developer', []):
-                        print(f'   dev "{name}" added to entry {file}')
-                        entry['Developer'] = entry.get('Developer', []) + [name]
-
-                    # look up author in developers database
-                    if name in all_developers:
-                        dev = all_developers[name]
-                        if nickname not in dev.get('Contact', []):
-                            # a different GH contact means probably a different person with the same name, do not merge
-                            if any(x.endswith('@GH') for x in dev.get('Contact', [])):
-                                print(f'warning: existing dev "{name}" has a different GH contact than {nickname}, not added, check manually')
-                            else:
-                                print(f' existing dev "{name}" added nickname ({nickname}) to developer database')
-                                dev['Contact'] = dev.get('Contact', []) + [nickname]
-                        # compare normalized, so that variants (http/https, www, trailing slash) are not added again
-                        if blog and osg.url_identity(blog) not in {osg.url_identity(url) for url in dev.get('Home', [])}:
-                            dev['Home'] = dev.get('Home', []) + [blog]
-                        if entry['Title'] not in dev['Games']:
-                            dev['Games'].append(entry['Title'])
-                    else:
-                        print(f'   dev "{name}" ({nickname}) added to developer database')
-                        all_developers[name] = {'Name': name, 'Contact': [nickname], 'Games': [entry['Title']]}
-                        if blog:
-                            all_developers[name]['Home'] = [blog]
-
-            entry['Code repository'] = code_repositories
-            osg.write_entry(entry)
-    except RuntimeError as e:
-        print(f"Error processing repo {file}")
-        raise e
-    finally:
-        # shorten file list
-        utils.write_text(gh_entries_file, json.dumps(files[index:], indent=1))
-
-        osg.write_developers(all_developers)
-        print('developers database updated')
+                    if not github.wait_for_rate_limit(client, log, wants_cancel):
+                        break
+                    # name and blog need an extra request per contributor
+                    name = contributor_name(contributor.name, contributor.login)
+                    blog = contributor_blog(contributor.blog, log)
+                    changes = add_contributor(entry, developers, name, contributor.login, blog, log)
+                    entry_changed |= changes[0]
+                    developers_changed |= changes[1]
+            except UnknownObjectException:
+                log(f'  repository {url} not found')
+        changed_entries += entry_changed
+    return changed_entries, developers_changed
 
 
-def github_starring_synchronization():
+def list_unstarred_repos(entries: list[dict], token: str) -> list[str]:
     """
-    Which Github repositories haven't I starred yet?
+    Returns the GitHub repositories of the entries (see repositories.collect_repos) that the owner of the token has
+    not starred yet.
     """
-    private_properties = json.loads(utils.read_text(c.private_properties_file))
-
-    files = json.loads(utils.read_text(gh_entries_file))
-
-    # loop over each entry and collect list of repos
-    all_repos = []
-    for index, file in enumerate(files):
-        # read entry
-        entry = osg.read_entry(file)
-
-        # get repos
-        code_repositories = entry.get('Code repository', [])
-        repos = [x for x in code_repositories if x.startswith(prefix)]
-        repos[0] += ' @add'
-        repos = [x for x in repos if '@add' in x]
-        repos = [x.split(' ')[0] for x in repos]
-        repos = [x for x in repos if x not in ignored_repos]
-        all_repos.extend(repos)
-    all_repos = set(all_repos)
-    print(f'found {len(all_repos)} Github repos')
-
-    # get my Github user
-    user = github.get_user(private_properties['github-name'], token=private_properties['github-token'])
-
-    # get starred repos
-    starred = user.get_starred()
-    starred = [repo.clone_url for repo in starred]
-    starred = set(starred)
-    print(f'starred {len(starred)} Github repos')
-
-    # and now the difference
-    unstarred = all_repos - starred
-    print(f'not yet starred {len(unstarred)} repos')
-    print('\n'.join(unstarred))
-
-
-if __name__ == "__main__":
-    # collect entries (run this only once)
-    # collect_github_entries()
-
-    # import information from gh
-    github_import()
-
-    # which Github repos have I not starred
-    # github_starring_synchronization()
+    starred = {name.casefold() for name in github.get_starred_repos(token)}
+    return [url for url in repositories.collect_repos(entries, PREFIX)
+            if is_repo_url(url) and repo_name(url).casefold() not in starred]

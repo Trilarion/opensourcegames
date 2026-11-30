@@ -33,7 +33,7 @@ How it works
 
 Adding an action
 1. Write a function action(database, task) in the fitting module (entries, developers, inspirations, screenshots,
-   outputs). Use task.log instead of print, check task.wants_cancel in long loops, call database.mark_changed for
+   sync, outputs). Use task.log instead of print, check task.wants_cancel in long loops, call database.mark_changed for
    every dataset changed in memory and give it a docstring (it becomes the tooltip). Put the actual logic into plain
    functions that can be tested without the database.
 2. Add an task.Action for it to the ACTIONS list of that module (name, group, needed, modified and to be saved
@@ -48,12 +48,13 @@ import traceback
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from osgl import utils, constants as c
-from osgl.maintenance import developers, entries, inspirations, outputs, screenshots
+from osgl.maintenance import developers, entries, inspirations, outputs, screenshots, sync
 from osgl.maintenance.database import Database
 from osgl.maintenance.task import Task, Action, DATASETS, GROUPS, ENTRIES, DEVELOPERS, INSPIRATIONS
 
 # all actions of the app, shown grouped by their group (in this order within a group)
-ACTIONS = entries.ACTIONS + developers.ACTIONS + inspirations.ACTIONS + screenshots.ACTIONS + outputs.ACTIONS
+ACTIONS = (entries.ACTIONS + developers.ACTIONS + inspirations.ACTIONS + screenshots.ACTIONS + sync.ACTIONS
+           + outputs.ACTIONS)
 
 # outcomes of an action (see Worker.finished)
 FINISHED = 'finished'

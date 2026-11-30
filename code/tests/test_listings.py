@@ -89,6 +89,15 @@ def test_listing_grammar_duplicate_key(parse_listing):
         parse_listing(text)
 
 
+def test_listing_grammar_property_without_values(parse_listing):
+    """
+    A property without values gets an empty list of values (no None placeholder).
+    """
+    text = DEVELOPERS.replace('- Home: https://example.org\n', '- Home:\n')
+    entries = parse_listing(text)
+    assert entries[0]['Home'] == []
+
+
 def test_listing_grammar_requires_header(parse_listing):
     """
     The comment line and the header are required.

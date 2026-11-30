@@ -16,7 +16,7 @@
 - **[Deer Portal](../deer_portal.md)** (C++, zlib, beta)
 - **[Der Clou!](../der_clou.md)** (C, Custom, beta, inactive since 2017)
 - **[Digital: A Love Story](../digital_a_love_story.md)** (Ren'Py, Python, CC-BY-NC-SA-3.0, mature)
-- **[Dragon History - Dračí Historie](../dragon_history-dra_historie.md)** (Pascal, Script, Pascal, Assembly, GPL-2.0, mature, inactive since 2010)
+- **[Dragon History - Dračí Historie](../dragon_history-draci_historie.md)** (Pascal, Script, Pascal, Assembly, GPL-2.0, mature, inactive since 2010)
 - **[Dunnet](../dunnet.md)** (Emacs Lisp, GPL-3.0, mature, inactive since 1992)
 - **[eAdventure](../eadventure.md)** (Java, C#, GPL-3.0, mature, inactive since 2014)
 - **[engge](../engge.md)** (C++, MIT, beta)

@@ -360,18 +360,20 @@ def strip_url(url):
 
 def load_properties(filepath, sep='=', comment_char='#'):
     """
-    Read the file as a properties file (in Java).
+    Read the file as a properties file (in Java): one key and value per line separated by sep, empty lines and lines
+    starting with comment_char are skipped.
     """
     properties = {}
     with open(filepath, "rt") as file:
         for line in file:
             line = line.strip()
-            if not line.startswith(comment_char):
-                line = line.split(sep)
-                assert (len(line) == 2)
-                key = line[0].strip()
-                value = line[1].strip()
-                properties[key] = value
+            if not line or line.startswith(comment_char):
+                continue
+            line = line.split(sep, 1)
+            assert (len(line) == 2)
+            key = line[0].strip()
+            value = line[1].strip()
+            properties[key] = value
     return properties
 
 

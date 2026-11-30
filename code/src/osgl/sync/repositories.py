@@ -1,0 +1,160 @@
+"""
+Helpers shared by the GitHub and GitLab imports (osgl.sync.github_import, osgl.sync.gitlab_import): which repositories
+of an entry are looked at, how the statistics are stored in the comment of a repository and the report of the
+findings.
+
+The statistics of a repository are stored as notes in its comment in the field "Code repository" of an entry, e.g.
+"https://github.com/example/game.git (@created 2010, @stars 123, @forks 45)", plus "@archived" for archived
+repositories. Other parts of the comment (e.g. "mirror" or "@add") are kept.
+
+The statistics dictionaries come from the wrappers osgl.external.github and osgl.external.gitlab and have the keys
+name, url, archived, created, last activity, stars, forks and languages.
+"""
+
+import datetime
+from collections.abc import Callable
+
+from osgl import constants as c, osg, parse
+
+STATISTICS_NOTES = ('@archived', '@created', '@stars', '@forks')  # notes in the comment replaced by every update
+INACTIVE_REPORT_YEARS = 3  # active entries whose repository had no activity for this many years are reported
+
+# languages reported by the services that are not suggested for the entries
+IGNORED_LANGUAGES = ('CSS', 'HTML', 'CMake', 'XSLT', 'ShaderLab', 'Shell', 'Roff', 'Makefile', 'Batchfile')
+# names of languages of the services that are named differently in the entries
+LANGUAGE_ALIASES = {'VBA': 'Visual Basic', 'Common Lisp': 'Lisp', 'Game Maker Language': 'Game Maker Script',
+                    'NewLisp': 'Lisp', 'Awk': 'AWK', 'Visual Basic': 'Basic', 'FreeBasic': 'Basic',
+                    'Visual Basic 6.0': 'Visual Basic', 'Vue': 'JavaScript'}
+
+
+def select_repos(entry: dict, prefix: str) -> list[str]:
+    """
+    Returns the repositories of an entry on a service (URLs starting with prefix) that are looked at: the first one
+    and all others marked with "@add" in their comment (the same rule as for the local archive, see
+    osgl.maintenance.outputs).
+    """
+    repos = [repo for repo in entry.get('Code repository', []) if repo.startswith(prefix)]
+    selected = repos[:1] + [repo for repo in repos[1:] if '@add' in (getattr(repo, 'comment', None) or '')]
+    return list(dict.fromkeys(str(repo) for repo in selected))
+
+
+def collect_repos(entries: list[dict], prefix: str) -> list[str]:
+    """
+    Returns the selected repositories (see select_repos) of all entries, sorted and without duplicates.
+    """
+    return sorted({repo for entry in entries for repo in select_repos(entry, prefix)})
+
+
+def statistics_notes(statistics: dict) -> list[str]:
+    """
+    Returns the notes for the comment of a repository from its statistics.
+    """
+    notes = ['@archived'] if statistics['archived'] else []
+    notes += [f"@created {statistics['created'].year}", f"@stars {statistics['stars']}",
+              f"@forks {statistics['forks']}"]
+    return notes
+
+
+def update_repo_comment(comment: str | None, notes: list[str]) -> str:
+    """
+    Replaces the statistics notes (STATISTICS_NOTES) in the comment of a repository by new notes, keeps all other
+    parts of the comment (in their order, before the notes).
+    """
+    parts = [part.strip() for part in (comment or '').split(',')]
+    parts = [part for part in parts if part and part.split(' ')[0] not in STATISTICS_NOTES]
+    return ', '.join(parts + notes)
+
+
+def update_entries(entries: list[dict], prefix: str, statistics: dict[str, dict | None]) -> list[dict]:
+    """
+    Updates the statistics notes of the repositories of the entries (in memory). Repositories without statistics
+    (not found or not queried) stay unchanged.
+
+    statistics: statistics by repository URL
+    Returns the changed entries.
+    """
+    changed = []
+    for entry in entries:
+        repos = entry.get('Code repository', [])
+        entry_changed = False
+        for index, repo in enumerate(repos):
+            repo_statistics = statistics.get(str(repo))
+            if not repo_statistics:
+                continue
+            comment = getattr(repo, 'comment', None)
+            new_comment = update_repo_comment(comment, statistics_notes(repo_statistics))
+            if new_comment != (comment or ''):
+                repos[index] = parse.Value(str(repo), new_comment)
+                entry_changed = True
+        if entry_changed:
+            changed.append(entry)
+    return changed
+
+
+def suggested_languages(entry: dict, languages: list[str]) -> list[str]:
+    """
+    Returns the languages of a repository (as reported by the service) that are known but not yet in the field
+    "Code language" of the entry, after renaming them to the names used in the entries.
+    """
+    suggestions = []
+    for language in languages:
+        language = LANGUAGE_ALIASES.get(language, language)
+        if (language in c.known_languages and language not in IGNORED_LANGUAGES
+                and language not in entry.get('Code language', []) and language not in suggestions):
+            suggestions.append(language)
+    return suggestions
+
+
+def create_report(service: str, entries: list[dict], prefix: str, statistics: dict[str, dict | None],
+                  repo_name: Callable[[str], str], today: datetime.date) -> str:
+    """
+    Creates the report of the findings of a statistics update: repositories that were not queried (not a repository
+    URL) or not found, moved or renamed repositories, archived repositories of active entries, active entries without
+    activity in their repository for INACTIVE_REPORT_YEARS years and languages that are not in the entry.
+
+    service: name of the service (for the title)
+    statistics: statistics by repository URL, None for not found repositories, repositories that were not queried
+        are missing
+    repo_name: gives the name of a repository URL as the service reports it (e.g. owner/name), to detect moves
+    today: date of the report (also the reference for the inactivity)
+    Returns the text of the report.
+    """
+    sections = {'Not a repository URL (not queried)': [], 'Repositories not found': [],
+                'Moved or renamed repositories (update the URL)': [],
+                'Archived repositories of active entries (set "inactive since"?)': [],
+                f'Active entries without activity in their repository for {INACTIVE_REPORT_YEARS} years': [],
+                'Languages of the repository not in the entry': []}
+    keys = list(sections)
+    inactive_limit = today - datetime.timedelta(days=round(365.25 * INACTIVE_REPORT_YEARS))
+    for entry in sorted(entries, key=lambda x: x['File'].name):
+        file = entry['File'].name
+        active = not osg.is_inactive(entry)
+        for repo in select_repos(entry, prefix):
+            if repo not in statistics:
+                sections[keys[0]].append(f'{file}: {repo}')
+                continue
+            repo_statistics = statistics[repo]
+            if repo_statistics is None:
+                sections[keys[1]].append(f'{file}: {repo}')
+                continue
+            if repo_statistics['name'].casefold() != repo_name(repo).casefold():
+                sections[keys[2]].append(f"{file}: {repo} -> {repo_statistics['url']}")
+            if repo_statistics['archived'] and active:
+                sections[keys[3]].append(f'{file}: {repo}')
+            last_activity = repo_statistics['last activity']
+            if active and last_activity and last_activity.date() < inactive_limit:
+                sections[keys[4]].append(f'{file}: {repo} (last activity {last_activity.date().isoformat()}, '
+                                         f'"inactive since {last_activity.year}"?)')
+            languages = suggested_languages(entry, repo_statistics['languages'])
+            if languages:
+                sections[keys[5]].append(f"{file}: {repo} ({', '.join(languages)})")
+    found = sum(1 for value in statistics.values() if value)
+    lines = [f'# {service} repository report {today.isoformat()}', '',
+             f'{len(statistics)} repositories queried, {found} found', '']
+    for title, items in sections.items():
+        lines.append(f'## {title} ({len(items)})')
+        lines.append('')
+        lines.extend(f'- {item}' for item in items)
+        if items:
+            lines.append('')
+    return '\n'.join(lines).rstrip('\n') + '\n'

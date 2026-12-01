@@ -4,7 +4,7 @@
 - Inspiration: Tetris
 - State: mature
 - Keyword: puzzle, content open, remake or clone
-- Code repository: https://github.com/brenns10/tetris.git (@created 2015, @stars 213, @forks 54)
+- Code repository: https://github.com/brenns10/tetris.git (@created 2015, @stars 283, @forks 60)
 - Code language: C
 - Code license: 3-clause BSD
 - Code dependency: ncurses, SDL

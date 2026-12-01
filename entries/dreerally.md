@@ -4,7 +4,7 @@
 - Inspiration: Death Rally
 - State: beta
 - Keyword: game engine, content commercial, original required, remake or clone
-- Code repository: https://github.com/enriquesomolinos/DreeRally.git (@created 2016, @stars 78, @forks 12)
+- Code repository: https://github.com/enriquesomolinos/DreeRally.git (@created 2016, @stars 103, @forks 16)
 - Code language: C, C++
 - Code license: Custom (may only be used with a copy of Death Rally)
 - Code dependency: SDL

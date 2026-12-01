@@ -6,7 +6,7 @@
 - Download: https://github.com/Interkarma/daggerfall-unity/releases
 - Platform: Windows, Linux, macOS
 - Keyword: role playing, content commercial, original required, remake or clone
-- Code repository: https://github.com/Interkarma/daggerfall-unity.git (@created 2015, @stars 2500, @forks 314)
+- Code repository: https://github.com/Interkarma/daggerfall-unity.git (@created 2015, @stars 3596, @forks 440)
 - Code language: C#
 - Code license: MIT
 - Code dependency: Unity

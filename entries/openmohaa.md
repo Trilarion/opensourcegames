@@ -4,7 +4,7 @@
 - Inspiration: Medal of Honor: Allied Assault
 - State: beta
 - Keyword: action, remake or clone, shooter
-- Code repository: https://github.com/openmoh/openmohaa.git (@created 2015, @stars 237, @forks 19)
+- Code repository: https://github.com/openmoh/openmohaa.git (@created 2015, @stars 888, @forks 96)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Developer: pryon, RyBack, smallmodel

@@ -6,7 +6,7 @@
 - Play: https://etg.dek.im/
 - Platform: Web
 - Keyword: cards, remake or clone
-- Code repository: https://github.com/serprex/openEtG.git (@created 2013, @stars 63, @forks 24)
+- Code repository: https://github.com/serprex/openEtG.git (@created 2013, @stars 82, @forks 28)
 - Code language: JavaScript, Rust
 - Code license: MIT
 - Developer: elysiumplain, Philip Dubé, Trevor Sayre, Wesley M. Botello-Smith

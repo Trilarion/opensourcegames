@@ -6,7 +6,7 @@
 - Download: https://sourceforge.net/projects/spacetraderjava/files
 - Platform: Windows, Linux, macOS
 - Keyword: strategy, space, turn-based
-- Code repository: https://github.com/Trilarion/spacetraderjava.git (@created 2018, @stars 2, @forks 1)
+- Code repository: https://github.com/Trilarion/spacetraderjava.git (@created 2020, @stars 3, @forks 0)
 - Code language: Java
 - Code license: GPL-2.0
 - Developer: Aviv Eyal

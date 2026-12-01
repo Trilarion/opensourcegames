@@ -6,7 +6,7 @@
 - Download: https://github.com/Interrupt/systemshock/releases/
 - Platform: Windows, Linux, macOS
 - Keyword: action, role playing, content commercial, original required (game data from System Shock: Enhanced Edition), remake or clone
-- Code repository: https://github.com/Interrupt/systemshock.git (@created 2018, @stars 792, @forks 62)
+- Code repository: https://github.com/Interrupt/systemshock.git (@created 2018, @stars 917, @forks 81)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL2

@@ -6,7 +6,7 @@
 - Download: https://www.luanti.org/downloads/, https://f-droid.org/packages/net.minetest.minetest/
 - Platform: Windows, Linux, macOS, Android
 - Keyword: game engine, simulation, content open, remake or clone, voxel
-- Code repository: https://github.com/luanti-org/luanti.git (@created 2011, @stars 9932, @forks 1935)
+- Code repository: https://github.com/luanti-org/luanti.git (@created 2011, @stars 13917, @forks 2547)
 - Code language: C, C++, Lua
 - Code license: LGPL-2.1
 - Code dependency: Irrlicht Engine

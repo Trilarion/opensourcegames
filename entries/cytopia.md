@@ -5,7 +5,7 @@
 - State: beta
 - Download: https://cytopia.itch.io/cytopia
 - Keyword: simulation, content open, remake or clone
-- Code repository: https://github.com/CytopiaTeam/Cytopia.git (@created 2018, @stars 1871, @forks 97)
+- Code repository: https://github.com/CytopiaTeam/Cytopia.git (@created 2018, @stars 2188, @forks 137)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: SDL2

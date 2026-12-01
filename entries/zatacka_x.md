@@ -4,7 +4,7 @@
 - Inspiration: "Achtung, die Kurve!"
 - State: beta
 - Keyword: action, remake or clone
-- Code repository: https://github.com/simenheg/zatackax.git (@created 2013, @stars 61, @forks 10)
+- Code repository: https://github.com/simenheg/zatackax.git (@created 2013, @stars 70, @forks 16)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL

@@ -4,7 +4,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS
 - Keyword: game engine
-- Code repository: https://github.com/amzeratul/halley.git (@created 2015, @stars 3443, @forks 163)
+- Code repository: https://github.com/amzeratul/halley.git (@created 2015, @stars 3880, @forks 181)
 - Code language: C, C++
 - Code license: Apache-2.0
 - Code dependency: SDL

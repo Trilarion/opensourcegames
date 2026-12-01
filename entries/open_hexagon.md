@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: action, arcade
-- Code repository: https://github.com/SuperV1234/SSVOpenHexagon.git
+- Code repository: https://github.com/SuperV1234/SSVOpenHexagon.git (@created 2012, @stars 657, @forks 76)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: SFML

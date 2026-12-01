@@ -4,7 +4,7 @@
 - Inspiration: Pac-Man
 - State: mature
 - Keyword: puzzle, content open, remake or clone
-- Code repository: https://github.com/indianakernick/EnTT-Pacman.git (@created 2018, @stars 225, @forks 22)
+- Code repository: https://github.com/indianakernick/EnTT-Pacman.git (@created 2018, @stars 318, @forks 40)
 - Code language: C, C++
 - Code license: MIT
 - Code dependency: EnTT, SDL2

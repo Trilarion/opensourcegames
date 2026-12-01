@@ -4,7 +4,7 @@
 - Inspiration: Dungeon Keeper 2
 - State: beta
 - Keyword: game engine, simulation, content commercial, original required, remake or clone
-- Code repository: https://github.com/tonihele/OpenKeeper.git (@created 2014, @stars 420, @forks 43)
+- Code repository: https://github.com/tonihele/OpenKeeper.git (@created 2014, @stars 519, @forks 60)
 - Code language: Java
 - Code license: GPL-3.0
 - Code dependency: jMonkeyEngine

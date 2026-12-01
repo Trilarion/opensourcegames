@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Linux
 - Keyword: action, content commercial, original required, remake or clone
-- Code repository: https://github.com/codenamecpp/carnage3d.git (@created 2019, @stars 453, @forks 38)
+- Code repository: https://github.com/codenamecpp/carnage3d.git (@created 2019, @stars 591, @forks 61)
 - Code language: C++, C
 - Code license: MIT
 - Developer: Marcin Michalski, me, neuromancer

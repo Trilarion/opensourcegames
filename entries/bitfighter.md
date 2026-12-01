@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: action, content open, space
-- Code repository: https://github.com/bitfighter/bitfighter.git (@created 2015, @stars 63, @forks 24)
+- Code repository: https://github.com/bitfighter/bitfighter.git (@created 2015, @stars 88, @forks 29)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Code dependency: SDL2

@@ -3,7 +3,7 @@
 - Home: https://www.vgc.io/
 - State: beta
 - Keyword: tool
-- Code repository: https://github.com/vgc/vgc.git (@created 2017, @stars 284, @forks 28)
+- Code repository: https://github.com/vgc/vgc.git (@created 2017, @stars 339, @forks 31)
 - Code language: C++
 - Code license: Apache-2.0
 - Code dependency: Qt

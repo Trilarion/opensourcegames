@@ -6,7 +6,7 @@
 - Download: https://blockattack.net/download/
 - Platform: Windows, Linux
 - Keyword: puzzle, match 3, remake or clone, sliding blocks
-- Code repository: https://github.com/blockattack/blockattack-game.git (@created 2015, @stars 33, @forks 7)
+- Code repository: https://github.com/blockattack/blockattack-game.git (@created 2015, @stars 41, @forks 8)
 - Code language: C++
 - Code license: GPL-2.0
 - Code dependency: SDL2

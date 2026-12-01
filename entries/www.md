@@ -5,7 +5,7 @@
 - State: beta, inactive since 2014
 - Platform: Web
 - Keyword: platform, puzzle, 2D, remake or clone
-- Code repository: https://github.com/alexdantas/www.git (@created 2014, @stars 58, @forks 15)
+- Code repository: https://github.com/alexdantas/www.git (@created 2014, @stars 59, @forks 17)
 - Code language: JavaScript
 - Code license: GPL-3.0
 - Developer: Alexandre Dantas

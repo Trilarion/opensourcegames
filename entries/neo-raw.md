@@ -4,7 +4,7 @@
 - Inspiration: Another World
 - State: mature, inactive since 2020
 - Keyword: action, content commercial, engine, original required, remake or clone
-- Code repository: https://github.com/fabiensanglard/Another-World-Bytecode-Interpreter.git (@created 2011, @stars 836, @forks 85)
+- Code repository: https://github.com/fabiensanglard/Another-World-Bytecode-Interpreter.git (@created 2011, @stars 919, @forks 98)
 - Code language: C++
 - Code license: GPL-2.0
 - Code dependency: SDL2

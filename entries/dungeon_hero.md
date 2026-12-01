@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Android
 - Keyword: role playing, setting fantasy
-- Code repository: https://github.com/guillaume-gouchon/dungeonhero.git (@created 2014, @stars 2, @forks 0)
+- Code repository: https://github.com/guillaume-gouchon/dungeonhero.git (@created 2014, @stars 3, @forks 0)
 - Code language: Java
 - Code license: MIT
 - Developer: Guillaume

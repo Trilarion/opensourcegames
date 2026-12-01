@@ -5,7 +5,7 @@
 - Download: https://reshade.me/releases
 - Platform: Windows
 - Keyword: tool
-- Code repository: https://github.com/crosire/reshade.git (@created 2016, @stars 3706, @forks 520)
+- Code repository: https://github.com/crosire/reshade.git (@created 2016, @stars 5716, @forks 746)
 - Code language: C++
 - Code license: 3-clause BSD
 - Developer: BarricadeMKXX, cot6, crosire, Frans Bouma, kingeric1992, Seri, Thalixte

@@ -300,3 +300,11 @@ def test_subprocess_run_raises_on_timeout():
     """
     with pytest.raises(u.SubprocessTimeoutError):
         u.subprocess_run([sys.executable, '-c', 'import time; time.sleep(30)'], display=False, timeout=1)
+
+
+@pytest.mark.parametrize('count, expected', [(0, 0), (1, 0), (2, 1), (4, 6)])
+def test_number_of_pairs(count, expected):
+    """
+    Every element is paired with every other element once.
+    """
+    assert u.number_of_pairs(count) == expected

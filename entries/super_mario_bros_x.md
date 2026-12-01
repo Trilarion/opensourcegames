@@ -4,7 +4,7 @@
 - Inspiration: Super Mario
 - State: mature, inactive since 2020
 - Keyword: arcade, content commercial, multiplayer Competitive + Local + Split-screen, remake or clone
-- Code repository: https://github.com/smbx/smbx-legacy-source.git (@archived, @created 2020, @stars 92, @forks 30)
+- Code repository: https://github.com/smbx/smbx-legacy-source.git (@archived, @created 2020, @stars 141, @forks 38)
 - Code language: Visual Basic
 - Code license: MIT
 

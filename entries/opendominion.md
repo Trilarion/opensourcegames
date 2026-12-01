@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Web
 - Keyword: strategy, content open, multiplayer online, remake or clone, text-based
-- Code repository: https://github.com/OpenDominion/OpenDominion.git (@created 2015, @stars 206, @forks 83)
+- Code repository: https://github.com/OpenDominion/OpenDominion.git (@created 2015, @stars 266, @forks 99)
 - Code language: PHP
 - Code license: AGPL-3.0
 - Code dependency: Laravel

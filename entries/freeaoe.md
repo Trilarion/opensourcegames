@@ -4,7 +4,7 @@
 - Inspiration: Age of Empires II
 - State: beta
 - Keyword: strategy, content commercial, original required, real-time, remake or clone
-- Code repository: https://github.com/sandsmark/freeaoe.git (@created 2019, @stars 202, @forks 20)
+- Code repository: https://github.com/sandsmark/freeaoe.git (@created 2019, @stars 244, @forks 26)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: SFML

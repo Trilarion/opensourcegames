@@ -6,7 +6,7 @@
 - Play: https://basicallydan.github.io/skifree.js/
 - Platform: Web
 - Keyword: arcade, sports, remake or clone
-- Code repository: https://github.com/basicallydan/skifree.js.git (@created 2012, @stars 502, @forks 130)
+- Code repository: https://github.com/basicallydan/skifree.js.git (@created 2012, @stars 552, @forks 143)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Anders Evenrud, Daniel Hough

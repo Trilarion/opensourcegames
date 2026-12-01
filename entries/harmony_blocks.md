@@ -4,7 +4,7 @@
 - Inspiration: Tetris
 - State: beta
 - Keyword: arcade, browser, non-violent, relaxing, single-player
-- Code repository: https://github.com/C-Jeril/harmonyblocks.git, https://github.com/tg12/harmonyblocks.git (@add)
+- Code repository: https://github.com/C-Jeril/harmonyblocks.git (@created 2024, @stars 1, @forks 0), https://github.com/tg12/harmonyblocks.git (@add, @created 2024, @stars 2, @forks 1)
 - Code language: TypeScript, JavaScript, Python
 - Code license: MIT
 

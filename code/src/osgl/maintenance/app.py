@@ -28,14 +28,18 @@ How it works
   everything that is printed (e.g. by the website generator) still goes to the console.
 - Cancel sets Task.wants_cancel. Long running actions check it regularly and stop early; actions that cannot be
   interrupted (e.g. the website generation) simply run to the end.
+- The progress bar on the right side of the status bar is shown while an action runs. It is busy (moving, no
+  percentage) until the action reports its progress with Task.progress(done, total), which emits the signal
+  Worker.progress; actions that do not report their progress (short ones, the website generation) stay busy.
 - When the action is done, Worker.finished tells the GUI the outcome (finished, cancelled or failed), and the GUI
   enables the buttons again and updates the status line.
 
 Adding an action
 1. Write a function action(database, task) in the fitting module (entries, developers, inspirations, screenshots,
-   sync, outputs). Use task.log instead of print, check task.wants_cancel in long loops, call database.mark_changed for
-   every dataset changed in memory and give it a docstring (it becomes the tooltip). Put the actual logic into plain
-   functions that can be tested without the database.
+   sync, outputs). Use task.log instead of print, check task.wants_cancel and call task.progress(done, total) in long
+   loops (or pass task.cancel_requested and task.progress to the library functions that take them), call
+   database.mark_changed for every dataset changed in memory and give it a docstring (it becomes the tooltip). Put the
+   actual logic into plain functions that can be tested without the database.
 2. Add an task.Action for it to the ACTIONS list of that module (name, group, needed, modified and to be saved
    datasets, optional confirmation question). It is collected below and appears in the app.
 """
@@ -78,10 +82,12 @@ class Worker(QtCore.QObject):
 
     Signals:
     log_line(text): a line of output of the running action (Task.log emits it)
+    progress(done, total): the progress of the running action (Task.progress emits it)
     finished(name, outcome, seconds): the action is done, outcome is FINISHED, CANCELLED or FAILED
     """
 
     log_line = QtCore.Signal(str)
+    progress = QtCore.Signal(int, int)
     finished = QtCore.Signal(str, str, float)
 
     def __init__(self, database: Database) -> None:
@@ -246,6 +252,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.worker.moveToThread(self.worker_thread)
         self.start_action.connect(self.worker.run)
         self.worker.log_line.connect(self.append_log)
+        self.worker.progress.connect(self.show_progress)
         self.worker.finished.connect(self.action_finished)
         self.worker_thread.start()
 
@@ -317,6 +324,13 @@ class MainWindow(QtWidgets.QMainWindow):
         layout.addWidget(splitter, 1)
         self.setCentralWidget(central)
 
+        # status bar: progress bar of the running action on the right side (hidden while idle)
+        self.progress_bar = QtWidgets.QProgressBar()
+        self.progress_bar.setFixedWidth(300)
+        self.progress_bar.setFormat('%v / %m (%p%)')
+        self.progress_bar.setVisible(False)
+        self.statusBar().addPermanentWidget(self.progress_bar)
+
         self.update_state()
 
     @QtCore.Slot(str)
@@ -325,6 +339,17 @@ class MainWindow(QtWidgets.QMainWindow):
         Appends a line to the log window (connected to Worker.log_line, runs in the GUI thread).
         """
         self.log.appendPlainText(text)
+
+    @QtCore.Slot(int, int)
+    def show_progress(self, done: int, total: int) -> None:
+        """
+        Shows the progress of the running action in the progress bar (connected to Worker.progress, runs in the GUI
+        thread). A progress arriving after the action has finished is ignored.
+        """
+        if self.running_task is None:
+            return
+        self.progress_bar.setRange(0, max(total, 0))
+        self.progress_bar.setValue(max(0, min(done, total)))
 
     def update_state(self) -> None:
         """
@@ -350,9 +375,11 @@ class MainWindow(QtWidgets.QMainWindow):
         """
         Hands an action to the worker thread and disables the buttons until it is done.
         """
-        task = Task(self.worker.log_line.emit)
+        task = Task(self.worker.log_line.emit, self.worker.progress.emit)
         self.running_task = task
         self.running_action = action
+        self.progress_bar.setRange(0, 0)  # busy until the action reports its progress
+        self.progress_bar.setVisible(True)
         self.append_log(f'[{datetime.datetime.now():%H:%M:%S}] {action.name} started')
         self.update_state()
         self.start_action.emit(action, task)
@@ -422,6 +449,8 @@ class MainWindow(QtWidgets.QMainWindow):
         """
         self.running_task = None
         self.running_action = None
+        self.progress_bar.setVisible(False)
+        self.progress_bar.reset()
         text = f'[{datetime.datetime.now():%H:%M:%S}] {name} {outcome} ({seconds:.1f}s)'
         if outcome == FAILED:
             text += ' - see the console for the error'

@@ -6,7 +6,7 @@
 - Download: https://github.com/cricri-pingouin/SliJewel/releases
 - Platform: Windows
 - Keyword: puzzle, content free, remake or clone
-- Code repository: https://github.com/cricri-pingouin/SliJewel.git (@created 2020, @stars 2, @forks 2)
+- Code repository: https://github.com/cricri-pingouin/SliJewel.git (@created 2020, @stars 5, @forks 3)
 - Code language: Pascal
 - Code license: GPL-3.0
 

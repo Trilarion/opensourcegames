@@ -6,7 +6,7 @@
 - Download: https://secretchronicles.org/en/download/
 - Platform: Windows, Linux
 - Keyword: platform, 2D, remake or clone, scrolling
-- Code repository: https://github.com/secretchronicles/TSC.git (@created 2012, @stars 201, @forks 50)
+- Code repository: https://github.com/secretchronicles/TSC.git (@created 2012, @stars 224, @forks 53)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: SDL

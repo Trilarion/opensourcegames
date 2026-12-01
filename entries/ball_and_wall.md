@@ -5,7 +5,7 @@
 - State: mature, inactive since 2015
 - Platform: Web
 - Keyword: action, remake or clone
-- Code repository: https://github.com/budnix/ball-and-wall.git (@created 2015, @stars 38, @forks 32)
+- Code repository: https://github.com/budnix/ball-and-wall.git (@created 2015, @stars 51, @forks 42)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Krzysztof Budnik

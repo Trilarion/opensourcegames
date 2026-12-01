@@ -5,7 +5,7 @@
 - Inspiration: Call to Power II
 - State: mature
 - Keyword: strategy, remake or clone, turn-based
-- Code repository: https://github.com/civctp2/civctp2.git (@created 2018, @stars 66, @forks 24)
+- Code repository: https://github.com/civctp2/civctp2.git (@created 2018, @stars 117, @forks 39)
 - Code language: C, C++
 - Code license: Custom (Activision CTP2 source EULA)
 - Developer: Andrii Kmit, Andriy B. Kmit', Andriy Kmit', civctp2, henshall828, LynxAbraxas, Mariusz, Martin Gühmann, ptitSeb, William Deurwaarder

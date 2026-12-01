@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Web
 - Keyword: framework, content commercial, original required, remake or clone
-- Code repository: https://github.com/Project-F/F.LF.git (@created 2015, @stars 277, @forks 42)
+- Code repository: https://github.com/Project-F/F.LF.git (@created 2015, @stars 337, @forks 61)
 - Code language: JavaScript
 - Code license: CC-BY-NC-SA-3.0 (http://project-f.github.io/license.html)
 - Assets license: Proprietary (https://github.com/Project-F/LF2_19)

@@ -4,7 +4,7 @@
 - Inspiration: BYOND
 - State: beta
 - Keyword: game engine
-- Code repository: https://github.com/OpenDreamProject/OpenDream.git
+- Code repository: https://github.com/OpenDreamProject/OpenDream.git (@created 2020, @stars 282, @forks 147)
 - Code language: C#
 - Code license: MIT
 - Code dependency: RobustToolbox

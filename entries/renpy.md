@@ -6,7 +6,7 @@
 - Download: https://www.renpy.org/latest.html
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: game engine, visual novel, interactive fiction
-- Code repository: https://github.com/renpy/renpy.git (@created 2012, @stars 4442, @forks 639), https://github.com/renpy/pygame_sdl2.git (@add, @created 2014, @stars 312, @forks 63), https://github.com/renpy/renpy-deps.git (@add, @archived, @created 2013, @stars 8, @forks 8), https://github.com/renpy/python-for-android.git (@add, @created 2014, @stars 34, @forks 23), https://github.com/renpy/rapt.git (@add, @archived, @created 2013, @stars 53, @forks 22), https://github.com/renpy/renios.git (@add, @archived, @created 2014, @stars 14, @forks 6)
+- Code repository: https://github.com/renpy/renpy.git (@created 2012, @stars 7095, @forks 973), https://github.com/renpy/pygame_sdl2.git (@add, @archived, @created 2014, @stars 346, @forks 78), https://github.com/renpy/renpy-deps.git (@add, @archived, @created 2013, @stars 11, @forks 7), https://github.com/renpy/python-for-android.git (@add, @archived, @created 2014, @stars 48, @forks 32), https://github.com/renpy/rapt.git (@add, @archived, @created 2013, @stars 59, @forks 28), https://github.com/renpy/renios.git (@add, @archived, @created 2014, @stars 16, @forks 7)
 - Code language: C, Python, Ren'Py
 - Code license: LGPL-2.1 (most code under MIT)
 - Code dependency: pygame, SDL2

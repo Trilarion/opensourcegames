@@ -4,7 +4,7 @@
 - State: mature, inactive since 2013
 - Platform: Web
 - Keyword: arcade, physics, pool
-- Code repository: https://github.com/thinkpixellab/agent8ball.git
+- Code repository: https://github.com/thinkpixellab/agent8ball.git (@archived, @created 2010, @stars 316, @forks 183)
 - Code language: JavaScript
 - Code license: MIT
 

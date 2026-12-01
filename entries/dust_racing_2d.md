@@ -6,7 +6,7 @@
 - Download: https://github.com/juzzlin/DustRacing2D/releases
 - Platform: Windows, Linux
 - Keyword: sports, 2D, content open, multiplayer split-screen, racing, remake or clone
-- Code repository: https://github.com/juzzlin/DustRacing2D.git (@created 2015, @stars 289, @forks 64)
+- Code repository: https://github.com/juzzlin/DustRacing2D.git (@created 2015, @stars 343, @forks 85)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Code dependency: OpenGL, Qt

@@ -6,7 +6,7 @@
 - Play: http://openroadsgame.com/
 - Platform: Web
 - Keyword: arcade, remake or clone
-- Code repository: https://github.com/anprogrammer/OpenRoads.git (@created 2014, @stars 121, @forks 10)
+- Code repository: https://github.com/anprogrammer/OpenRoads.git (@created 2014, @stars 131, @forks 10)
 - Code language: TypeScript, JavaScript
 - Code license: MIT
 - Code dependency: WebGL

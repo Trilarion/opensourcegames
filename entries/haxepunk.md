@@ -5,7 +5,7 @@
 - Download: https://github.com/HaxePunk/HaxePunk/releases
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: framework, 2D
-- Code repository: https://github.com/HaxePunk/HaxePunk.git (@created 2011, @stars 479, @forks 146)
+- Code repository: https://github.com/HaxePunk/HaxePunk.git (@created 2011, @stars 499, @forks 123)
 - Code language: Haxe
 - Code license: MIT
 - Code dependency: FlashPunk

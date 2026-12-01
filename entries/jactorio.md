@@ -4,7 +4,7 @@
 - Inspiration: Factorio
 - State: beta
 - Keyword: simulation, content commercial, remake or clone
-- Code repository: https://github.com/jaihysc/Jactorio.git (@created 2019, @stars 62, @forks 1)
+- Code repository: https://github.com/jaihysc/Jactorio.git (@created 2019, @stars 104, @forks 0)
 - Code language: C++
 - Code license: MIT
 - Code dependency: SDL2

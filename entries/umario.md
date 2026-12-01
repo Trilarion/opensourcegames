@@ -4,7 +4,7 @@
 - Inspiration: Super Mario
 - State: beta, inactive since 2016
 - Keyword: platform, remake or clone
-- Code repository: https://github.com/jakowskidev/uMario_Jakowski.git (@created 2015, @stars 765, @forks 243)
+- Code repository: https://github.com/jakowskidev/uMario_Jakowski.git (@created 2015, @stars 803, @forks 250)
 - Code language: C++
 - Code license: GPL-2.0
 - Code dependency: SDL2

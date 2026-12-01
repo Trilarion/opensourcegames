@@ -5,7 +5,7 @@
 - Download: https://github.com/godotengine/tps-demo/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, shooter, third-person
-- Code repository: https://github.com/godotengine/tps-demo.git
+- Code repository: https://github.com/godotengine/tps-demo.git (@created 2018, @stars 1406, @forks 260)
 - Code language: GDScript
 - Code license: MIT
 - Assets license: MIT

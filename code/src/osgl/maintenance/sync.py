@@ -49,16 +49,17 @@ def _update_statistics(database: Database, task: Task, service: str, module: Mod
     """
     urls = repositories.collect_repos(database.entries, module.PREFIX)
     task.log(f'{len(urls)} {service} repositories')
-    statistics = module.retrieve_statistics(urls, token, task.cancel_requested)
+    statistics = module.retrieve_statistics(urls, token, task.cancel_requested, task.progress)
     if statistics is None:
         task.log('cancelled, nothing changed')
         return
+    # the report is created before the update, it needs the previous notes (archived repositories already marked)
+    report = repositories.create_report(service, database.entries, module.PREFIX, statistics, module.repo_name,
+                                        datetime.date.today())
     changed = repositories.update_entries(database.entries, module.PREFIX, statistics)
     if changed:
         database.mark_changed(ENTRIES)
     task.log(f'statistics of {len(changed)} entries updated (in memory, save to keep them)')
-    report = repositories.create_report(service, database.entries, module.PREFIX, statistics, module.repo_name,
-                                        datetime.date.today())
     utils.write_text(report_file, report)
     task.log(f'report written to {report_file}')
 
@@ -99,7 +100,7 @@ def import_github_developers(database: Database, task: Task) -> None:
         task.log(f'{GITHUB_TOKEN} missing in {c.private_properties_file}')
         return
     changed_entries, developers_changed = github_import.import_developers(
-        database.entries, database.developers, token, task.log, task.cancel_requested)
+        database.entries, database.developers, token, task.log, task.cancel_requested, task.progress)
     if changed_entries:
         database.mark_changed(ENTRIES)
     if developers_changed:

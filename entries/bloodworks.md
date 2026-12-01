@@ -4,7 +4,7 @@
 - Inspiration: Crimsonland
 - State: mature, inactive since 2018
 - Keyword: action, content open, remake or clone, survival, top-down
-- Code repository: https://github.com/shultays/bloodworks/.git
+- Code repository: https://github.com/shultays/bloodworks/.git (@created 2016, @stars 15, @forks 2)
 - Code language: C, C++, C#
 - Code license: GPL-3.0
 

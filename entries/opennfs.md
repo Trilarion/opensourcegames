@@ -4,7 +4,7 @@
 - Inspiration: Need For Speed III: Hot Pursuit
 - State: beta
 - Keyword: game engine, cars, content commercial, original required, racing, remake or clone
-- Code repository: https://github.com/OpenNFS/OpenNFS.git (@created 2015, @stars 508, @forks 26)
+- Code repository: https://github.com/OpenNFS/OpenNFS.git (@created 2015, @stars 875, @forks 51)
 - Code language: C, C++
 - Code license: MIT
 - Code dependency: Bullet3, OpenGL

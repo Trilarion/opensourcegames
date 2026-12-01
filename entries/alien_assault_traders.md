@@ -6,7 +6,7 @@
 - Download: https://sourceforge.net/projects/aatrade/files/
 - Platform: Web
 - Keyword: strategy, online, space, turn-based
-- Code repository: https://github.com/tarnus/aatraders.git (@created 2013, @stars 6, @forks 5), https://codeberg.org/osgames/aatraders.git (@add)
+- Code repository: https://github.com/tarnus/aatraders.git (@created 2013, @stars 6, @forks 6), https://codeberg.org/osgames/aatraders.git (@add)
 - Code language: PHP
 - Code license: GPL-2.0
 - Developer: Mark Dickenson, Rick Thomson, tarnus

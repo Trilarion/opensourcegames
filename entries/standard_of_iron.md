@@ -5,7 +5,7 @@
 - Download: https://github.com/djeada/Standard-of-Iron/releases
 - Platform: Windows, Linux, macOS
 - Keyword: strategy, content open, real-time, single-player
-- Code repository: https://github.com/djeada/Standard-of-Iron.git
+- Code repository: https://github.com/djeada/Standard-of-Iron.git (@created 2025, @stars 81, @forks 22)
 - Code language: C++
 - Code license: MIT
 - Code dependency: Qt, OpenGL

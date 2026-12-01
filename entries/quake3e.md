@@ -4,7 +4,7 @@
 - Inspiration: Quake III Arena
 - State: beta
 - Keyword: action, content commercial, multiplayer Competitive + Local + LAN, remake or clone, shooter
-- Code repository: https://github.com/ec-/Quake3e.git (@created 2016, @stars 1093, @forks 137)
+- Code repository: https://github.com/ec-/Quake3e.git (@created 2016, @stars 1581, @forks 231)
 - Code language: C
 - Code license: GPL-2.0
 - Code dependency: OpenGL, Vulkan

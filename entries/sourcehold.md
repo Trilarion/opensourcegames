@@ -4,7 +4,7 @@
 - Inspiration: Stronghold
 - State: beta
 - Keyword: strategy, content commercial, original required, remake or clone
-- Code repository: https://github.com/sourcehold/Sourcehold.git (@created 2019, @stars 240, @forks 23)
+- Code repository: https://github.com/sourcehold/Sourcehold.git (@created 2019, @stars 285, @forks 27)
 - Code language: C++
 - Code license: MIT
 - Code dependency: OpenAL, SDL2

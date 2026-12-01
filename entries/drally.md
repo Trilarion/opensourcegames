@@ -4,7 +4,7 @@
 - Inspiration: Death Rally
 - State: beta
 - Keyword: action, content commercial, racing, remake or clone
-- Code repository: https://github.com/urxp/drally.git (@created 2019, @stars 57, @forks 10)
+- Code repository: https://github.com/urxp/drally.git (@created 2019, @stars 79, @forks 19)
 - Code language: Assembly, C
 - Code license: MIT
 - Code dependency: SDL2

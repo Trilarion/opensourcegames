@@ -6,7 +6,7 @@
 - Download: https://github.com/mapron/FreeHeroes/releases
 - Platform: Windows
 - Keyword: strategy, content commercial, original required, remake or clone
-- Code repository: https://github.com/mapron/FreeHeroes.git (@created 2020, @stars 61, @forks 6)
+- Code repository: https://github.com/mapron/FreeHeroes.git (@created 2020, @stars 76, @forks 6)
 - Code language: C++
 - Code license: MIT
 - Code dependency: Qt

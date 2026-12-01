@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://github.com/freeserf/freeserf/releases
 - Keyword: strategy, content commercial, original required (Settlers 1), remake or clone
-- Code repository: https://github.com/freeserf/freeserf.git (@created 2011, @stars 303, @forks 50)
+- Code repository: https://github.com/freeserf/freeserf.git (@created 2011, @stars 348, @forks 61)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Developer: Jon Lund Steffensen, Thomas Zeugner, Yury Klushin

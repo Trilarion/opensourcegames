@@ -5,7 +5,7 @@
 - Play: https://bashfighter.com
 - Platform: Web
 - Keyword: action, platform, content open, fighting game, multiplayer online
-- Code repository: https://github.com/Bash-Entertainment/bash-fighter.git
+- Code repository: https://github.com/Bash-Entertainment/bash-fighter.git (@created 2026, @stars 5, @forks 6)
 - Code language: TypeScript
 - Code license: AGPL-3.0
 - Code dependency: PixiJS

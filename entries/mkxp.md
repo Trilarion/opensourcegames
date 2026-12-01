@@ -4,7 +4,7 @@
 - Inspiration: RPG Maker
 - State: mature
 - Keyword: game engine, role playing, remake or clone
-- Code repository: https://github.com/Ancurio/mkxp.git (@created 2013, @stars 493, @forks 124)
+- Code repository: https://github.com/Ancurio/mkxp.git (@created 2013, @stars 599, @forks 281)
 - Code language: C++, C
 - Code license: GPL-2.0
 - Developer: Amaryllis Kulla, Ancurio, cremno, David Salvisberg, Edward Rudd, Jonas Kulla

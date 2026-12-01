@@ -4,7 +4,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS
 - Keyword: educational, hacking, platformer
-- Code repository: https://github.com/Squalr/Squally.git
+- Code repository: https://github.com/Squalr/Squally.git (@created 2017, @stars 489, @forks 58)
 - Code language: C++
 - Code license: MPL-2.0
 - Code dependency: cocos2d-x

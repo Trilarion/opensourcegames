@@ -4,7 +4,7 @@
 - Inspiration: Super ZZT, ZZT
 - State: beta, inactive since 2019
 - Keyword: adventure, puzzle, remake or clone
-- Code repository: https://github.com/SaxxonPike/roton.git (@created 2015, @stars 21, @forks 0)
+- Code repository: https://github.com/SaxxonPike/roton.git (@created 2015, @stars 24, @forks 0)
 - Code language: C#
 - Code license: ISC
 - Developer: Ian Burgmyer, Tony Konzel

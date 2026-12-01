@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Android
 - Keyword: cards, strategy
-- Code repository: https://github.com/TobiasBielefeld/Simple-Solitaire.git (@archived, @created 2016, @stars 0, @forks 0)
+- Code repository: https://github.com/TobiasBielefeld/Simple-Solitaire.git (@archived, @created 2016, @stars 35, @forks 19)
 - Code language: Java
 - Code license: GPL-3.0
 - Developer: Cyril C., Jari Winberg, Maurizio Petrarota, Romain Hennuyer, Taco, Tobias Bielefeld, Todor Balabanov

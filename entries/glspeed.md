@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://github.com/jval1972/Speed#downloads
 - Keyword: simulation, content commercial, original required, racing, remake or clone
-- Code repository: https://github.com/jval1972/Speed.git (@created 2020, @stars 20, @forks 4)
+- Code repository: https://github.com/jval1972/Speed.git (@created 2020, @stars 35, @forks 4)
 - Code language: Pascal, C
 - Code license: GPL-2.0
 - Code dependency: OpenGL, DOOM

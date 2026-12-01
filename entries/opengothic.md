@@ -6,7 +6,7 @@
 - Download: https://github.com/Try/OpenGothic/releases
 - Platform: Windows
 - Keyword: game engine, role playing, content commercial, original required, remake or clone
-- Code repository: https://github.com/Try/OpenGothic.git (@created 2019, @stars 1032, @forks 75)
+- Code repository: https://github.com/Try/OpenGothic.git (@created 2019, @stars 1689, @forks 163)
 - Code language: C++
 - Code license: MIT
 - Developer: ErrorFlexXx, fhanrath, Luis Michaelis, Newbyte, Nindaleth, thokkat, Try, Álvaro "da3m0n"

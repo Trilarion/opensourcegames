@@ -6,7 +6,7 @@
 - Download: https://stabyourself.net/notpacman/#download
 - Platform: Windows, Linux, macOS
 - Keyword: action, content open
-- Code repository: https://github.com/Stabyourself/notpacman.git
+- Code repository: https://github.com/Stabyourself/notpacman.git (@created 2016, @stars 24, @forks 5)
 - Code language: Lua
 - Code license: WTFPL
 - Code dependency: LÖVE

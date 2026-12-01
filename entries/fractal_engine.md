@@ -4,7 +4,7 @@
 - State: mature
 - Download: https://github.com/kacperks/Fractal_Engine/releases
 - Keyword: game engine, 3D
-- Code repository: https://github.com/kacperks/Fractal_Engine.git (@created 2021, @stars 174, @forks 14)
+- Code repository: https://github.com/kacperks/Fractal_Engine.git (@created 2021, @stars 192, @forks 20)
 - Code language: C++
 - Code license: MIT
 - Developer: BoomerDev, Kacper Kostka, KacperKostka08, MCL Software, MCLx86, Tuncay Yavuz Büyükadalı

@@ -444,7 +444,7 @@ def check_external_links(database: Database, task: Task) -> None:
     The request and report logic is shared with the developer homepage check (osgl.links), here the links are only
     collected from the entry files on disk and adapted to URLs that can be requested (see collect_external_links).
     """
-    links.check_urls(collect_external_links(), 'external links', task.log, task.cancel_requested)
+    links.check_urls(collect_external_links(), 'external links', task.log, task.cancel_requested, task.progress)
 
 
 def check_wikipedia_links(database: Database, task: Task) -> None:
@@ -454,7 +454,7 @@ def check_wikipedia_links(database: Database, task: Task) -> None:
     sections. Only reports, the entries need to be changed by hand. Can be cancelled.
     """
     wikipedia.report(links.collect_urls(database.entries, 'Media', name_field='Title'), task.log,
-                     task.cancel_requested)
+                     task.cancel_requested, task.progress)
     task.log('Wikipedia links checked')
 
 

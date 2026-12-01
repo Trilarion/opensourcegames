@@ -33,16 +33,18 @@ def is_repo_url(url: str) -> bool:
 
 
 def retrieve_statistics(urls: list[str], token: str | None = None,
-                        wants_cancel: Callable[[], bool] | None = None) -> dict[str, dict | None] | None:
+                        wants_cancel: Callable[[], bool] | None = None,
+                        progress: Callable[[int, int], None] | None = None) -> dict[str, dict | None] | None:
     """
     Retrieves the statistics of the GitLab repositories (see osgl.external.gitlab.retrieve_repos_statistics). URLs
     that do not point to a repository are not queried.
 
+    wants_cancel, progress: passed on to osgl.external.gitlab.retrieve_repos_statistics
     Returns the statistics by URL (None if not found), or None if cancelled.
     """
     urls = [url for url in urls if is_repo_url(url)]
     names = list(dict.fromkeys(repo_name(url) for url in urls))
-    by_name = gitlab.retrieve_repos_statistics(names, token, wants_cancel)
+    by_name = gitlab.retrieve_repos_statistics(names, token, wants_cancel, progress=progress)
     if by_name is None:
         return None
     return {url: by_name[repo_name(url)] for url in urls}

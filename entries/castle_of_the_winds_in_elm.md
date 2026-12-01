@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Web
 - Keyword: role playing, remake or clone
-- Code repository: https://github.com/mordrax/cotwelm.git (@created 2016, @stars 103, @forks 11)
+- Code repository: https://github.com/mordrax/cotwelm.git (@created 2016, @stars 109, @forks 12)
 - Code language: Elm, JavaScript
 - Code license: MIT
 - Developer: Dušan Juretić, Joseph Ni

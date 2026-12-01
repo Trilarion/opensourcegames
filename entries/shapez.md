@@ -6,7 +6,7 @@
 - Play: https://shapez.io/
 - Platform: Windows, Linux, macOS, Web
 - Keyword: puzzle, simulation, strategy, 2D, factory
-- Code repository: https://github.com/tobspr-games/shapez-community-edition.git, https://github.com/tobspr-games/shapez.io.git (@add, @old, @stars 6900, @forks 1300)
+- Code repository: https://github.com/tobspr-games/shapez-community-edition.git (@created 2022, @stars 207, @forks 51), https://github.com/tobspr-games/shapez.io.git (@add, @old, @created 2020, @stars 7016, @forks 1317)
 - Code language: JavaScript
 - Code license: GPL-3.0
 

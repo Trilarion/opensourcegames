@@ -5,7 +5,7 @@
 - State: mature, inactive since 2012
 - Platform: Windows, Linux, macOS
 - Keyword: action, content commercial, first-person, official, original required, shooter
-- Code repository: https://github.com/id-Software/wolf3d.git
+- Code repository: https://github.com/id-Software/wolf3d.git (@created 2012, @stars 2577, @forks 538)
 - Code language: C
 - Code license: GPL-2.0
 

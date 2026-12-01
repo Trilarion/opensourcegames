@@ -5,7 +5,7 @@
 - Download: https://locomalito.com/files/abbaye-des-morts.zip
 - Platform: Windows, Linux
 - Keyword: adventure, platform, 2D, content open, side-scrolling
-- Code repository: https://github.com/nevat/abbayedesmorts-gpl.git (@created 2015, @stars 65, @forks 15)
+- Code repository: https://github.com/nevat/abbayedesmorts-gpl.git (@created 2015, @stars 110, @forks 23)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL

@@ -4,9 +4,11 @@ Action (description of an action for the maintenance app).
 
 An action is a plain function action(database, task) that works on the loaded data (see database.Database) and
 reports through task.log instead of print. Long running actions check task.wants_cancel regularly and stop early if
-it is set. The functions do not depend on Qt, they can also be called from tests or scripts with a Task that prints.
+it is set, and report their progress with task.progress(done, total) (the progress bar of the app). The functions do
+not depend on Qt, they can also be called from tests or scripts with a Task that prints.
 """
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -30,24 +32,42 @@ GROUPS = (GROUP_ENTRIES, GROUP_DEVELOPERS, GROUP_INSPIRATIONS, GROUP_SCREENSHOTS
           GROUP_GENERATE)
 
 
+# minimal time in seconds between two progress reports passed on by Task.progress (at most 20 per second)
+PROGRESS_INTERVAL = 0.05
+
+
+def _ignore_progress(done: int, total: int) -> None:
+    """
+    Default progress function of a Task outside of the app: ignores the progress.
+    """
+
+
 class Task:
     """
-    A running action: where its output goes to and whether it should stop early.
+    A running action: where its output and its progress go to and whether it should stop early.
 
-    The maintenance app creates a Task for every action with a log function that sends the text to the log window (a
-    Qt signal, so it can be called from the worker thread) and sets wants_cancel from the GUI thread when Cancel is
-    pressed. Setting and reading a bool attribute is atomic in Python, so no lock is needed.
+    The maintenance app creates a Task for every action with a log function that sends the text to the log window and
+    a progress function that updates the progress bar (both Qt signals, so they can be called from the worker thread)
+    and sets wants_cancel from the GUI thread when Cancel is pressed. Setting and reading a bool attribute is atomic
+    in Python, so no lock is needed.
 
-    Outside of the app (tests, scripts) Task() simply prints.
+    Outside of the app (tests, scripts) Task() simply prints and ignores the progress.
     """
 
-    def __init__(self, log: Callable[[str], None] = print) -> None:
+    def __init__(self, log: Callable[[str], None] = print,
+                 progress: Callable[[int, int], None] = _ignore_progress,
+                 clock: Callable[[], float] = time.monotonic) -> None:
         """
         Creates a task that is not cancelled.
 
         log: receives every line of output of the action
+        progress: receives the progress as (done, total), see Task.progress
+        clock: the time in seconds used to limit the number of progress reports (replaceable in tests)
         """
         self._log = log
+        self._progress = progress
+        self._clock = clock
+        self._last_progress_time: float | None = None
         self.wants_cancel = False
 
     def log(self, text: str) -> None:
@@ -62,6 +82,20 @@ class Task:
         functions that check it regularly (osgl.links.check_urls, osgl.external.wikipedia.report).
         """
         return self.wants_cancel
+
+    def progress(self, done: int, total: int) -> None:
+        """
+        Reports the progress of the action: done of total steps (in the app: updates the progress bar). Can be called
+        for every step, it passes on at most one report per PROGRESS_INTERVAL, but always the first and the last
+        (done >= total) one, so that the bar does not flood the GUI and still ends full. Meant to be passed as
+        callback (progress=task.progress) to the library functions that report their progress.
+        """
+        now = self._clock()
+        if (done < total and self._last_progress_time is not None
+                and now - self._last_progress_time < PROGRESS_INTERVAL):
+            return
+        self._last_progress_time = now
+        self._progress(done, total)
 
 
 @dataclass(frozen=True)

@@ -148,8 +148,11 @@ def test_check_urls_log_and_cancel(fake_requests):
         calls.append(1)
         return len(calls) > 1
 
-    links.check_urls({'https://a.org/': {'A'}, 'https://b.org/': {'B'}}, 'links', lines.append, wants_cancel)
+    reports = []
+    links.check_urls({'https://a.org/': {'A'}, 'https://b.org/': {'B'}}, 'links', lines.append, wants_cancel,
+                     lambda done, total: reports.append((done, total)))
     assert [call[1] for call in fake_requests['calls']] == ['https://a.org/']
+    assert reports == [(1, 2)]
     assert lines[-1] == 'check of links cancelled after 1 of 2 URLs'
 
 

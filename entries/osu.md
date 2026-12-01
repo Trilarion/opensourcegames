@@ -6,7 +6,7 @@
 - Download: https://osu.ppy.sh/home/download, https://github.com/ppy/osu/releases
 - Platform: Windows, macOS, Android, iOS
 - Keyword: music, content open, remake or clone
-- Code repository: https://github.com/ppy/osu.git (@created 2014, @stars 14066, @forks 2094)
+- Code repository: https://github.com/ppy/osu.git (@created 2014, @stars 19612, @forks 2934)
 - Code language: C#
 - Code license: MIT
 - Code dependency: .NET

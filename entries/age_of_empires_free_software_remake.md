@@ -4,7 +4,7 @@
 - Inspiration: Age of Empires
 - State: beta
 - Keyword: strategy, content commercial + original required, real-time, remake or clone
-- Code repository: https://github.com/FolkertVanVerseveld/aoe.git
+- Code repository: https://github.com/FolkertVanVerseveld/aoe.git (@created 2016, @stars 136, @forks 21)
 - Code language: C++, C
 - Code license: Apache-2.0
 

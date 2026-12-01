@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Linux
 - Keyword: puzzle, content open, remake or clone
-- Code repository: https://github.com/mdodis/OpenSolomonsKey.git (@created 2019, @stars 21, @forks 3)
+- Code repository: https://github.com/mdodis/OpenSolomonsKey.git (@created 2019, @stars 29, @forks 4)
 - Code language: C++
 - Code license: Unlicense
 - Developer: immortalx74, John Dodis, Michael Dodis

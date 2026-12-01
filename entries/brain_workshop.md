@@ -5,7 +5,7 @@
 - Download: https://github.com/brain-workshop/brainworkshop/releases
 - Platform: Windows, Linux, macOS
 - Keyword: puzzle
-- Code repository: https://github.com/brain-workshop/brainworkshop.git (@created 2017, @stars 212, @forks 38)
+- Code repository: https://github.com/brain-workshop/brainworkshop.git (@created 2017, @stars 360, @forks 60)
 - Code language: Python
 - Code license: GPL-2.0
 - Code dependency: pyglet

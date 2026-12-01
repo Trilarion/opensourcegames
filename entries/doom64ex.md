@@ -6,7 +6,7 @@
 - Download: https://doom64ex.wordpress.com/downloads/
 - Platform: Windows, macOS
 - Keyword: action, content commercial, original required, remake or clone
-- Code repository: https://github.com/svkaiser/Doom64EX.git (@created 2014, @stars 228, @forks 48)
+- Code repository: https://github.com/svkaiser/Doom64EX.git (@created 2014, @stars 276, @forks 50)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Code dependency: SDL2

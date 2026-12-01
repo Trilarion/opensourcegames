@@ -171,20 +171,30 @@ def _api_query(endpoint: str, params: dict) -> dict:
     raise AssertionError('not reached')
 
 
-def query_titles(language: str, titles, wants_cancel: Callable[[], bool] = lambda: False) -> dict[str, WikipediaResult]:
+def number_of_batches(titles) -> int:
+    """
+    Returns the number of API requests query_titles needs for these titles (duplicates are queried once).
+    """
+    return -(-len(set(titles)) // API_BATCH_SIZE)  # rounded up
+
+
+def query_titles(language: str, titles, wants_cancel: Callable[[], bool] = lambda: False,
+                 progress: Callable[[int, int], None] | None = None) -> dict[str, WikipediaResult]:
     """
     Checks article titles of one language Wikipedia with the MediaWiki API, in batches of API_BATCH_SIZE titles with
     a pause between the requests.
 
     wants_cancel: called before every batch, if it returns True the check stops early and only the titles checked so
         far are in the result (the maintenance app passes the cancel flag of the running task)
+    progress: called as progress(done, total) with the number of batches (requests) done after every batch
     Returns a dict mapping each (checked) title to its result (see classify_query).
     Raises RuntimeError if the API reports an error.
     """
     endpoint = f'https://{language}.wikipedia.org/w/api.php'
     titles = sorted(set(titles))
     results = {}
-    for start in range(0, len(titles), API_BATCH_SIZE):
+    batches = number_of_batches(titles)
+    for number, start in enumerate(range(0, len(titles), API_BATCH_SIZE)):
         if wants_cancel():
             break
         if start > 0:
@@ -193,16 +203,20 @@ def query_titles(language: str, titles, wants_cancel: Callable[[], bool] = lambd
         params = {'action': 'query', 'format': 'json', 'formatversion': 2, 'redirects': 1, 'prop': 'pageprops',
                   'ppprop': 'disambiguation', 'maxlag': 5, 'titles': '|'.join(batch)}
         results.update(classify_query(batch, _api_query(endpoint, params)))
+        if progress:
+            progress(number + 1, batches)
     return results
 
 
-def check_urls(urls, wants_cancel: Callable[[], bool] = lambda: False) -> dict[str, tuple[str, WikipediaResult]]:
+def check_urls(urls, wants_cancel: Callable[[], bool] = lambda: False,
+               progress: Callable[[int, int], None] | None = None) -> dict[str, tuple[str, WikipediaResult]]:
     """
     Checks Wikipedia article URLs with the MediaWiki API (grouped by language). URLs that are no Wikipedia article
     URLs (see title_from_url) are left out.
 
     urls: the URLs to check
     wants_cancel: see query_titles, after a cancel only the URLs checked so far are in the result
+    progress: called as progress(done, total) with the number of requests done over all languages after every request
     Returns a dict mapping each checked URL to (language, result).
     """
     by_language = {}
@@ -211,8 +225,18 @@ def check_urls(urls, wants_cancel: Callable[[], bool] = lambda: False) -> dict[s
         if language_title:
             by_language.setdefault(language_title[0], {})[url] = language_title[1]
     checked = {}
+    total = sum(number_of_batches(url_titles.values()) for url_titles in by_language.values())
+    offset = 0
     for language, url_titles in by_language.items():
-        results = query_titles(language, url_titles.values(), wants_cancel)
+        language_progress = None
+        if progress:
+            def language_progress(done: int, _: int, offset: int = offset) -> None:
+                """
+                Reports the progress of one language as progress over all languages.
+                """
+                progress(offset + done, total)
+        results = query_titles(language, url_titles.values(), wants_cancel, language_progress)
+        offset += number_of_batches(url_titles.values())
         for url, title in url_titles.items():
             if title in results:
                 checked[url] = (language, results[title])
@@ -246,16 +270,18 @@ def format_result(url: str, names, language: str, result: WikipediaResult) -> li
 
 
 def report(urls: dict, log: Callable[[str], None] = print,
-           wants_cancel: Callable[[], bool] = lambda: False) -> dict[str, tuple[str, WikipediaResult]]:
+           wants_cancel: Callable[[], bool] = lambda: False,
+           progress: Callable[[int, int], None] | None = None) -> dict[str, tuple[str, WikipediaResult]]:
     """
     Checks the Wikipedia URLs online and reports the problems (grouped by status). Takes a few seconds per 50 titles.
 
     urls: maps each URL to the collection of names (entries, inspirations) it belongs to, other URLs are left out
     log: receives the report lines, print by default (the maintenance app passes its log)
     wants_cancel: see query_titles, after a cancel only the URLs checked so far are reported and returned
+    progress: see check_urls
     Returns the results of check_urls.
     """
-    checked = check_urls(urls, wants_cancel)
+    checked = check_urls(urls, wants_cancel, progress)
     if wants_cancel():
         log('check of the Wikipedia links cancelled, only the links checked so far are reported')
     log(f'checked {len(checked)} Wikipedia links')

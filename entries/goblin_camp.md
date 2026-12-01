@@ -4,7 +4,7 @@
 - Inspiration: Anno 1404, Dungeon Keeper, Dwarf Fortress
 - State: beta, inactive since 2012
 - Keyword: strategy, city, roguelike
-- Code repository: https://codeberg.org/osgames/goblin-camp.git, https://github.com/y2s82/goblin_camp.git (@add, @created 2018, @stars 35, @forks 12)
+- Code repository: https://codeberg.org/osgames/goblin-camp.git, https://github.com/y2s82/goblin_camp.git (@add, @created 2018, @stars 38, @forks 11)
 - Code language: C++, Python
 - Code license: GPL-3.0
 - Developer: Cat Plus Plus, Dan Smythe, David Humphrey, gencontain, Noel Maersk, rdittrich97, y2s82

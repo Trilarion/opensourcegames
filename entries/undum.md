@@ -4,7 +4,7 @@
 - State: mature, inactive since 2018
 - Platform: Web
 - Keyword: game engine, interactive fiction, text-based
-- Code repository: https://github.com/idmillington/undum.git (@created 2010, @stars 332, @forks 83)
+- Code repository: https://github.com/idmillington/undum.git (@created 2010, @stars 349, @forks 78)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Alexander Yakovlev, Bruno Dias, David Eyk, Ian Millington, Juhana Leinonen

@@ -6,7 +6,7 @@
 - Download: https://github.com/Cirrus-Minor/witchblast/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, roguelike, shooter
-- Code repository: https://github.com/Cirrus-Minor/witchblast.git
+- Code repository: https://github.com/Cirrus-Minor/witchblast.git (@created 2014, @stars 229, @forks 35)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: SFML

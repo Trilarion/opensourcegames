@@ -6,7 +6,7 @@
 - Download: https://github.com/antrad/Abuse_1996/releases
 - Platform: Windows
 - Keyword: action, platform, content open, remake or clone
-- Code repository: https://github.com/antrad/Abuse_1996.git (@created 2016, @stars 128, @forks 24)
+- Code repository: https://github.com/antrad/Abuse_1996.git (@created 2016, @stars 158, @forks 26)
 - Code language: C++, Lisp
 - Code license: Custom, Public domain, GPL-2.0, WTFPL
 - Code dependency: SDL2

@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Web
 - Keyword: adventure, content commercial, first-person, original required, remake or clone
-- Code repository: https://github.com/soap-bubble/web.git (@created 2017, @stars 6, @forks 0)
+- Code repository: https://github.com/soap-bubble/web.git (@created 2017, @stars 9, @forks 1)
 - Code language: JavaScript, TypeScript
 - Code license: MIT
 - Code dependency: React, Redux, Rx.js, Three.js

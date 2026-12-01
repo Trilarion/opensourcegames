@@ -6,7 +6,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS
 - Keyword: strategy, content commercial, original required, remake or clone
-- Code repository: https://github.com/IceReaper/OpenKrush.git (@created 2018, @stars 91, @forks 6)
+- Code repository: https://github.com/IceReaper/OpenKrush.git (@created 2018, @stars 130, @forks 14)
 - Code language: C#
 - Code license: GPL-3.0
 - Code dependency: OpenRA

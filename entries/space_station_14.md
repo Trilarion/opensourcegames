@@ -6,7 +6,7 @@
 - Download: https://spacestation14.com/about/download/
 - Platform: Windows, Linux, macOS
 - Keyword: action, role playing, simulation, online, real-time, space
-- Code repository: https://github.com/space-wizards/space-station-14.git
+- Code repository: https://github.com/space-wizards/space-station-14.git (@created 2017, @stars 3920, @forks 5909)
 - Code language: C#
 - Code license: MIT
 - Code dependency: RobustToolbox

@@ -4,7 +4,7 @@
 - State: beta, inactive since 2012
 - Platform: Windows, Linux
 - Keyword: platform, 2D, content open
-- Code repository: https://github.com/jbradish/nikwi.git
+- Code repository: https://github.com/jbradish/nikwi.git (@created 2014, @stars 5, @forks 3)
 - Code language: C++
 - Code license: GPL-2.0
 - Assets license: GPL

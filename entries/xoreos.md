@@ -5,7 +5,7 @@
 - State: beta
 - Download: https://xoreos.org/downloads/index.html
 - Keyword: framework, content commercial, engine recreation, original required, remake or clone
-- Code repository: https://github.com/xoreos/xoreos.git (@created 2010, @stars 1063, @forks 118)
+- Code repository: https://github.com/xoreos/xoreos.git (@created 2010, @stars 1200, @forks 141)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: OpenGL, SDL2

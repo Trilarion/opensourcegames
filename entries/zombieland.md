@@ -4,7 +4,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS
 - Keyword: action, multiplayer online, shooter, survival, zombie
-- Code repository: https://github.com/andreamonaco/zombieland.git
+- Code repository: https://github.com/andreamonaco/zombieland.git (@created 2025, @stars 18, @forks 0)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL-2

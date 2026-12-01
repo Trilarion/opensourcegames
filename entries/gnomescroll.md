@@ -4,7 +4,7 @@
 - Inspiration: Minecraft
 - State: beta, inactive since 2013
 - Keyword: simulation, remake or clone, voxel
-- Code repository: https://github.com/Gnomescroll/Gnomescroll.git (@created 2013, @stars 30, @forks 13)
+- Code repository: https://github.com/Gnomescroll/Gnomescroll.git (@created 2013, @stars 32, @forks 11)
 - Code language: C, C++, Python
 - Code license: GPL-3.0
 - Developer: A. F. Dudley, corpusc, haltingstate, Steve Leonard

@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Linux
 - Keyword: game engine, role playing, simulation, content commercial, original required, remake or clone, space
-- Code repository: https://github.com/laanwj/sundog.git (@created 2017, @stars 67, @forks 20)
+- Code repository: https://github.com/laanwj/sundog.git (@created 2017, @stars 101, @forks 18)
 - Code language: C, C++, Python
 - Code license: MIT
 - Code dependency: SDL

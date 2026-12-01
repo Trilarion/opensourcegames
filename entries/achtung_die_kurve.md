@@ -6,7 +6,7 @@
 - Play: https://kurve.se/
 - Platform: Web
 - Keyword: arcade, content open, multiplayer local, remake or clone, skill
-- Code repository: https://github.com/SimonAlling/kurve.git (@created 2016, @stars 40, @forks 6)
+- Code repository: https://github.com/SimonAlling/kurve.git (@created 2016, @stars 46, @forks 8)
 - Code language: JavaScript, Elm
 - Code license: AGPL-3.0
 - Developer: Simon Alling, Simon Lydell

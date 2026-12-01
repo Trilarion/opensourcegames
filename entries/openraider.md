@@ -6,7 +6,7 @@
 - Download: https://github.com/xythobuz/OpenRaider/releases
 - Platform: macOS
 - Keyword: action, content commercial, original required (?), remake or clone
-- Code repository: https://github.com/xythobuz/OpenRaider.git (@created 2013, @stars 80, @forks 13), http://openraider.cvs.sourceforge.net (cvs)
+- Code repository: https://github.com/xythobuz/OpenRaider.git (@created 2013, @stars 86, @forks 14), http://openraider.cvs.sourceforge.net (cvs)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Code dependency: OpenAL, OpenGL, SDL2

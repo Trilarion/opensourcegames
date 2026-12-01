@@ -5,7 +5,7 @@
 - Download: https://tintin.mudhalla.net/download.php
 - Platform: Windows, Linux, macOS, Android
 - Keyword: role playing, client, MUD
-- Code repository: https://github.com/scandum/tintin.git (@created 2019, @stars 184, @forks 55)
+- Code repository: https://github.com/scandum/tintin.git (@created 2019, @stars 261, @forks 81)
 - Code language: C
 - Code license: GPL-3.0
 - Developer: Igor van den Hoven, Scandum, scandum

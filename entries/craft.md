@@ -6,7 +6,7 @@
 - Download: https://www.michaelfogleman.com/projects/craft/
 - Platform: Windows, Linux, macOS
 - Keyword: puzzle, content open, multiplayer online, remake or clone, sandbox, voxel
-- Code repository: https://github.com/fogleman/Craft.git (@created 2013, @stars 10131, @forks 1359)
+- Code repository: https://github.com/fogleman/Craft.git (@created 2013, @stars 11158, @forks 1462)
 - Code language: C, Python
 - Code license: MIT
 - Code dependency: OpenGL

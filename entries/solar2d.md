@@ -6,7 +6,7 @@
 - Download: https://solar2d.com/#download
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: framework, 2D
-- Code repository: https://github.com/coronalabs/corona.git (@created 2018, @stars 2372, @forks 252)
+- Code repository: https://github.com/coronalabs/corona.git (@created 2018, @stars 2903, @forks 316)
 - Code language: C++
 - Code license: MIT
 - Developer: Jeremy, pouwelsjochem, Scott Harrison, Serkan Aksit, Steven Johnson, vitaly, Vlad Svoka, Volodymyr Shcherban

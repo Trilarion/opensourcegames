@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS, Android
 - Keyword: strategy, content open, isometric, multiplayer hotseat + online, remake or clone, turn-based
-- Code repository: https://github.com/w84death/Tanks-of-Freedom.git (@created 2015, @stars 1095, @forks 148)
+- Code repository: https://github.com/w84death/Tanks-of-Freedom.git (@created 2015, @stars 1217, @forks 163)
 - Code language: GDScript
 - Code license: MIT
 - Code dependency: Godot

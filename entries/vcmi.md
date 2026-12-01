@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS, Android
 - Keyword: strategy, content commercial, original required, remake or clone
-- Code repository: https://github.com/vcmi/vcmi.git (@created 2014, @stars 3825, @forks 422), https://svn.code.sf.net/p/vcmi/code (svn)
+- Code repository: https://github.com/vcmi/vcmi.git (@created 2014, @stars 6057, @forks 789), https://svn.code.sf.net/p/vcmi/code (svn)
 - Code language: C++
 - Code license: GPL-2.0
 - Code dependency: SDL

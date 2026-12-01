@@ -6,7 +6,7 @@
 - Download: https://github.com/stuffbymax/Bash-Theft-Auto/releases
 - Platform: Linux
 - Keyword: adventure, text-based
-- Code repository: https://github.com/stuffbymax/Bash-Theft-Auto.git
+- Code repository: https://github.com/stuffbymax/Bash-Theft-Auto.git (@created 2024, @stars 18, @forks 0)
 - Code language: Script
 - Code license: MIT
 - Code dependency: Bash, mpg123

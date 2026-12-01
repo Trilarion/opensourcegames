@@ -5,7 +5,7 @@
 - Inspiration: Starshatter
 - State: beta, inactive since 2015
 - Keyword: action, remake or clone, space
-- Code repository: https://github.com/Luomu/starshatter-open.git (@created 2015, @stars 5, @forks 4)
+- Code repository: https://github.com/Luomu/starshatter-open.git (@created 2015, @stars 8, @forks 4)
 - Code language: C++
 - Code license: 3-clause BSD
 

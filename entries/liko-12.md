@@ -5,7 +5,7 @@
 - Download: https://github.com/LIKO-12/LIKO-12/releases
 - Platform: Windows, Linux, macOS, Android
 - Keyword: framework
-- Code repository: https://github.com/LIKO-12/LIKO-12.git (@archived, @created 2016, @stars 1121, @forks 72)
+- Code repository: https://github.com/LIKO-12/LIKO-12.git (@archived, @created 2016, @stars 1180, @forks 72)
 - Code language: Lua, Rust
 - Code license: MIT
 - Code dependency: LÖVE

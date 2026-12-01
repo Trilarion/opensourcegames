@@ -4,7 +4,7 @@
 - Inspiration: Star Wars Jedi Knight II: Jedi Outcast
 - State: mature
 - Keyword: game engine, content commercial, first-person, original required, remake or clone, shooter
-- Code repository: https://github.com/xLAva/JediOutcastLinux.git (@created 2013, @stars 247, @forks 53)
+- Code repository: https://github.com/xLAva/JediOutcastLinux.git (@archived, @created 2013, @stars 249, @forks 55)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Code dependency: SDL2

@@ -4,7 +4,7 @@
 - Inspiration: Prince of Persia
 - State: mature
 - Keyword: action, remake or clone
-- Code repository: https://github.com/NagyD/SDLPoP.git (@created 2015, @stars 1045, @forks 136)
+- Code repository: https://github.com/NagyD/SDLPoP.git (@created 2015, @stars 1324, @forks 183)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL

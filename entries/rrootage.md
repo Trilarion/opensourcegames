@@ -5,7 +5,7 @@
 - Download: https://sourceforge.net/projects/rrootage/files/
 - Platform: Windows, Linux
 - Keyword: game engine, fight, shooter
-- Code repository: https://github.com/abagames/rrootage.git
+- Code repository: https://github.com/abagames/rrootage.git (@created 2018, @stars 82, @forks 17)
 - Code language: C, C++
 - Code license: 2-clause BSD
 - Code dependency: SDL

@@ -66,7 +66,8 @@ awesome lists).
   not starred yet. Plain functions without a command line interface, used by the maintenance app (`maintenance/sync.py`)
 - **`repositories.py`**: Shared by both: which repositories of an entry are looked at (the first one of the service and
   all with `@add` in the comment), the statistics notes in the comments (`@archived`, `@created`, `@stars`,
-  `@forks`, all other notes are kept) and the report
+  `@forks`, all other notes are kept) and the report (archived and inactive per entry: main repository = first
+  "Code repository" if it is on the service and not a mirror, activity = latest of the entry's repositories there)
 - The other modules are still scripts (legacy, see Running the Maintenance App)
 
 ### Website (`src/osgl/website/`)
@@ -185,6 +186,10 @@ The maintenance app works like this:
   on the console.
 - **Cancel** stops long running actions (online checks, duplicate checks, Wikipedia search) soon; other actions run
   to the end. Only one action runs at a time, in a single worker thread, so the window stays responsive.
+- **Progress bar** on the right side of the status bar shows the progress of the running action (requests, URLs,
+  entries or compared names done). Actions that do not report their progress (short ones, the website generation)
+  show a busy bar. Long loops report with `task.progress(done, total)` or pass `task.progress` to the library
+  functions that take a `progress` callback.
 
 To add an action, write a function `action(database, task)` in the fitting module of `maintenance/` and add an
 `Action` for it to the `ACTIONS` list of that module (details in the docstring of `maintenance/app.py`).
@@ -215,9 +220,11 @@ three months) in the maintenance app:
 2. "GitHub: update repository statistics" (about 15 GraphQL requests, needs `github-token`) and "GitLab: update
    repository statistics" (two requests per repository)
 3. Review the reports `github_report.txt` and `gitlab_report.txt`: repositories that are not found or moved (update
-   the URL), archived repositories of active entries, active entries without activity for 3 years (last push on
-   GitHub, any activity on GitLab; set "inactive since"?) and languages not in the entry. Nothing of this is changed
-   automatically.
+   the URL), repositories used by several entries (duplicates?), active entries with an archived main repository
+   (marked if `@archived` was already noted), active entries without activity in their repositories for 3 years
+   (last push on GitHub, any activity on GitLab; set "inactive since"?), inactive entries with activity in these 3
+   years (reactivated?) and languages not in the entry. Mirrors and secondary repositories do not make an entry
+   archived or inactive. Nothing of this is changed automatically.
 4. Save, review the diff of the entries, then regenerate the README/TOCs, statistics and the website
 
 "GitHub: import developers" adds the contributors with at least 5 commits as developers of the entries and to

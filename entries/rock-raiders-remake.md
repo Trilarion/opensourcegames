@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Web
 - Keyword: action, content commercial, original required, remake or clone
-- Code repository: https://github.com/rystills/rock-raiders-remake.git (@created 2015, @stars 56, @forks 5)
+- Code repository: https://github.com/rystills/rock-raiders-remake.git (@created 2015, @stars 58, @forks 5)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Ryan Stillings, Scarabol

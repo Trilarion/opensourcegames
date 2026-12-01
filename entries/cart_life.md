@@ -6,7 +6,7 @@
 - Download: https://sourceforge.net/projects/cartlife/files/OpenSores_0.1/
 - Platform: Windows, Linux
 - Keyword: simulation
-- Code repository: https://github.com/gondur/cartlife_src.git (@created 2015, @stars 85, @forks 18)
+- Code repository: https://github.com/gondur/cartlife_src.git (@created 2015, @stars 106, @forks 28)
 - Code language: AGS Script
 - Code license: Custom (permissive)
 - Code dependency: Adventure Game Studio

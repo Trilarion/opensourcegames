@@ -4,7 +4,7 @@
 - Inspiration: Magic: The Gathering Online
 - State: mature
 - Keyword: cards, strategy, content open, remake or clone
-- Code repository: https://github.com/Card-Forge/forge.git (@created 2022, @stars 738, @forks 401)
+- Code repository: https://github.com/Card-Forge/forge.git (@created 2022, @stars 2945, @forks 1298)
 - Code language: Java
 - Code license: GPL-3.0
 - Code dependency: libGDX

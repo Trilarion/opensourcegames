@@ -5,7 +5,7 @@
 - Download: https://tabletopclub.net/downloads/
 - Platform: Windows, Linux, macOS
 - Keyword: cards, game engine
-- Code repository: https://github.com/drwhut/tabletop-club.git (@created 2020, @stars 1218, @forks 44)
+- Code repository: https://github.com/drwhut/tabletop-club.git (@created 2020, @stars 1475, @forks 70)
 - Code language: GDScript
 - Code license: MIT
 - Code dependency: Godot

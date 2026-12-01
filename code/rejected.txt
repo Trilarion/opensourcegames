@@ -398,3 +398,4 @@ zedragon (https://github.com/charlierobson/zedragon.git): License not found, Ass
 zombie apocalypse html5 (https://github.com/andymason/zombie-apocalypse-html5.git): No license information, abandoned, early development
 zSILENCER (https://github.com/zsilencer/zSILENCER.git, http://zsilencer.com/): No license information, opened issue about it, looks promising
 “The Great Escape” Ported to C (https://github.com/dpt/The-Great-Escape-in-C.git): Not open source in our sense, all rights reserved, decompilation
+Alimer (https://github.com/amerkoleci/alimer.git): Renamed to Vortice

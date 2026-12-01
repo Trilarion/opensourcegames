@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: role playing, content commercial, remake or clone, roguelike
-- Code repository: https://github.com/elonafoobar/elonafoobar.git (@archived, @created 2018, @stars 153, @forks 35)
+- Code repository: https://github.com/elonafoobar/elonafoobar.git (@archived, @created 2018, @stars 166, @forks 37)
 - Code language: C++, Lua
 - Code license: MIT
 - Code dependency: SDL2

@@ -4,7 +4,7 @@
 - Inspiration: Micro Machines
 - State: beta
 - Keyword: game engine, 3D, content open, multiplayer online + local, racing, remake or clone
-- Code repository: https://github.com/cflavio/yorg.git (@created 2016, @stars 164, @forks 34)
+- Code repository: https://github.com/cflavio/yorg.git (@created 2016, @stars 188, @forks 41)
 - Code language: Python
 - Code license: GPL-3.0
 - Code dependency: Panda3D

@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://github.com/Feneric/Minima/releases
 - Keyword: role playing, remake or clone
-- Code repository: https://github.com/Feneric/Minima.git (@created 2018, @stars 88, @forks 9)
+- Code repository: https://github.com/Feneric/Minima.git (@created 2018, @stars 102, @forks 8)
 - Code language: Lua
 - Code license: GPL-3.0
 - Code dependency: PICO-8

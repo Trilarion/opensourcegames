@@ -3,7 +3,7 @@
 - Home: https://github.com/discosultan/penumbra
 - State: mature
 - Keyword: library, 2D
-- Code repository: https://github.com/discosultan/penumbra.git (@created 2015, @stars 304, @forks 31)
+- Code repository: https://github.com/discosultan/penumbra.git (@created 2015, @stars 353, @forks 37)
 - Code language: C#
 - Code license: MIT
 - Code dependency: MonoGame

@@ -4,7 +4,7 @@
 - Inspiration: Duke Nukem 3D
 - State: beta, inactive since 2016
 - Keyword: action, content commercial, original required, remake or clone
-- Code repository: https://github.com/fabiensanglard/chocolate_duke3D.git (@archived, @created 2012, @stars 591, @forks 89)
+- Code repository: https://github.com/fabiensanglard/chocolate_duke3D.git (@archived, @created 2012, @stars 618, @forks 97)
 - Code language: C
 - Code license: GPL-2.0, Custom
 - Code dependency: SDL

@@ -111,7 +111,8 @@ def format_result(url: str, names, result: LinkResult) -> list[str]:
 
 
 def check_urls(urls: dict, label: str, log: Callable[[str], None] = print,
-               wants_cancel: Callable[[], bool] = lambda: False) -> None:
+               wants_cancel: Callable[[], bool] = lambda: False,
+               progress: Callable[[int, int], None] | None = None) -> None:
     """
     Checks all URLs online and reports those with non OK HTTP responses, redirects or exceptions. Takes a while.
 
@@ -120,6 +121,8 @@ def check_urls(urls: dict, label: str, log: Callable[[str], None] = print,
     log: receives the progress messages and the report lines, print by default (the maintenance app passes its log)
     wants_cancel: called before every URL, if it returns True the check stops early (the maintenance app passes the
         cancel flag of the running task)
+    progress: called as progress(done, total) with the number of URLs checked after every URL (the maintenance app
+        passes the progress function of the running task)
     """
     urllib3.disable_warnings()  # otherwise the URLs with SSL errors cannot be checked without getting warnings
     log(f'found {len(urls)} unique {label}')
@@ -133,4 +136,6 @@ def check_urls(urls: dict, label: str, log: Callable[[str], None] = print,
             names = names[0]
         for line in format_result(url, names, check_url(url)):
             log(line)
+        if progress:
+            progress(number + 1, len(urls))
     log(f'{label} checked')

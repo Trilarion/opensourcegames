@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Windows, Linux
 - Keyword: library
-- Code repository: https://github.com/RonenNess/GeonBit.UI.git (@created 2016, @stars 450, @forks 63)
+- Code repository: https://github.com/RonenNess/GeonBit.UI.git (@created 2016, @stars 509, @forks 65)
 - Code language: C#
 - Code license: MIT
 - Code dependency: MonoGame

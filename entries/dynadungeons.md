@@ -4,7 +4,7 @@
 - Inspiration: Bomberman
 - State: beta, inactive since 2018
 - Keyword: action, content open, multiplayer competitive, remake or clone
-- Code repository: https://github.com/akien-mga/dynadungeons.git (@created 2015, @stars 204, @forks 33)
+- Code repository: https://github.com/akien-mga/dynadungeons.git (@created 2015, @stars 247, @forks 45)
 - Code language: GDScript
 - Code license: GPL-3.0
 - Code dependency: Godot

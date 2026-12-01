@@ -4,7 +4,7 @@
 - Inspiration: Age of Empires
 - State: beta, inactive since 218
 - Keyword: strategy, content commercial, real-time, remake or clone
-- Code repository: https://github.com/ChariotEngine/Chariot.git (@created 2016, @stars 380, @forks 44)
+- Code repository: https://github.com/ChariotEngine/Chariot.git (@created 2016, @stars 429, @forks 47)
 - Code language: Rust
 - Code license: MIT
 - Code dependency: SDL2

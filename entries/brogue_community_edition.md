@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: role playing, roguelike
-- Code repository: https://github.com/tmewett/BrogueCE.git
+- Code repository: https://github.com/tmewett/BrogueCE.git (@created 2019, @stars 1544, @forks 212)
 - Code language: C
 - Code license: AGPL-3.0
 

@@ -6,7 +6,7 @@
 - Download: https://f-droid.org//packages/de.mwvb.blockpuzzle/
 - Platform: Android
 - Keyword: strategy
-- Code repository: https://github.com/SoltauFintel/blockpuzzle.git (@created 2020, @stars 36, @forks 12)
+- Code repository: https://github.com/SoltauFintel/blockpuzzle.git (@created 2020, @stars 48, @forks 14)
 - Code language: Java
 - Code license: MIT
 - Developer: SoltauFintel

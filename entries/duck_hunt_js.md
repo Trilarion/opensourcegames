@@ -6,7 +6,7 @@
 - Play: https://duckhuntjs.com/
 - Platform: Web
 - Keyword: arcade, content free, remake or clone, skill
-- Code repository: https://github.com/MattSurabian/DuckHunt-JS.git (@created 2011, @stars 560, @forks 239)
+- Code repository: https://github.com/MattSurabian/DuckHunt-JS.git (@created 2011, @stars 640, @forks 290)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Matthew Surabian

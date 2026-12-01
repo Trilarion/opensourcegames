@@ -5,7 +5,7 @@
 - Play: http://www.dougmcinnes.com/html-5-asteroids/
 - Platform: Web
 - Keyword: arcade, shooter, space
-- Code repository: https://github.com/dmcinnes/HTML5-Asteroids.git
+- Code repository: https://github.com/dmcinnes/HTML5-Asteroids.git (@created 2010, @stars 355, @forks 335)
 - Code language: JavaScript
 - Code license: MIT
 - Code dependency: jQuery

@@ -5,7 +5,7 @@
 - Download: https://sourceforge.net/projects/smashbattle/files/
 - Platform: Windows, Linux
 - Keyword: action, platform, 2D, shooter
-- Code repository: https://github.com/DemonTPx/smashbattle.git (@created 2014, @stars 7, @forks 7), https://github.com/DemonTPx/smashbattle-leveleditor.git (@add)
+- Code repository: https://github.com/DemonTPx/smashbattle.git (@created 2014, @stars 8, @forks 8), https://github.com/DemonTPx/smashbattle-leveleditor.git (@add, @created 2014, @stars 2, @forks 1)
 - Code language: C++
 - Code license: GPL-2.0
 - Developer: Bert Hekman, Jeroen Groeneweg, Jordy Moos, Ray Burgemeestre

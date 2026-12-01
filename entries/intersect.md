@@ -5,7 +5,7 @@
 - Download: https://www.freemmorpgmaker.com/downloads/
 - Platform: Windows, Linux, macOS
 - Keyword: game engine, role playing, 2D, multiplayer massive
-- Code repository: https://github.com/AscensionGameDev/Intersect-Engine.git (@created 2020, @stars 199, @forks 341)
+- Code repository: https://github.com/AscensionGameDev/Intersect-Engine.git (@created 2020, @stars 295, @forks 399)
 - Code language: C#
 - Code license: MIT, GPL-2.0
 - Code dependency: MonoGame

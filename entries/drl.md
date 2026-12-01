@@ -7,7 +7,7 @@
 - Download: https://drl.chaosforge.org/downloads
 - Platform: Windows, Linux, macOS
 - Keyword: role playing, roguelike
-- Code repository: https://github.com/chaosforgeorg/drl.git (@created 2016, @stars 1029, @forks 133)
+- Code repository: https://github.com/chaosforgeorg/drl.git (@created 2016, @stars 1193, @forks 145)
 - Code language: Lua, Pascal
 - Code license: GPL-2.0
 - Developer: Kornel Kisielewicz

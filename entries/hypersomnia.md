@@ -6,7 +6,7 @@
 - Download: https://hypersomnia.io/
 - Platform: Windows, Linux, macOS
 - Keyword: action, pixelart, shooter, top-down
-- Code repository: https://github.com/TeamHypersomnia/Hypersomnia.git (@created 2013, @stars 857, @forks 38)
+- Code repository: https://github.com/TeamHypersomnia/Hypersomnia.git (@created 2013, @stars 1736, @forks 130)
 - Code language: C++
 - Code license: AGPL-3.0
 - Developer: Adam Piekarczyk, Data, DeathByDenim, Patryk Czachurski

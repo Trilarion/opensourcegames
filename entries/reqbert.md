@@ -6,7 +6,7 @@
 - State: beta
 - Platform: Web
 - Keyword: puzzle, remake or clone
-- Code repository: https://github.com/leonicolas/ReQbert.git (@created 2011, @stars 14, @forks 5)
+- Code repository: https://github.com/leonicolas/ReQbert.git (@created 2011, @stars 14, @forks 6)
 - Code language: JavaScript, TypeScript
 - Code license: GPL-3.0
 - Developer: Leonardo Berardino, Leonardo Nicolas

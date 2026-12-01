@@ -6,7 +6,7 @@
 - Download: https://github.com/orx/orx/releases
 - Platform: Windows, Linux, macOS, Android
 - Keyword: game engine, 2D
-- Code repository: https://github.com/orx/orx.git (@created 2015, @stars 1295, @forks 98)
+- Code repository: https://github.com/orx/orx.git (@created 2015, @stars 1789, @forks 127)
 - Code language: C
 - Code license: zlib
 - Developer: Andrew, Andrey, Geoffrey Clark, iarwain, Jonas Öhrn, Philippe Simons, Sausage Johnson, znakeeye, Zor

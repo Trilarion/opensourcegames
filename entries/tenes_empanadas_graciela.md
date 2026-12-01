@@ -6,7 +6,7 @@
 - State: beta, inactive since 2015
 - Platform: Linux
 - Keyword: strategy, remake or clone
-- Code repository: https://github.com/wfx/teg.git (@created 2014, @stars 46, @forks 12)
+- Code repository: https://github.com/wfx/teg.git (@created 2014, @stars 66, @forks 18)
 - Code language: C, JavaScript, Perl, C++
 - Code license: GPL-2.0
 - Developer: ranft, Ricardo Quesada, Rüdiger Ranft-Driscoll, Wolfgang Morawetz

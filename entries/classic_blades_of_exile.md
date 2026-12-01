@@ -4,7 +4,7 @@
 - Media: https://en.wikipedia.org/wiki/Exile_(1995_video_game_series)#Blades_of_Exile
 - State: mature
 - Keyword: role playing
-- Code repository: https://github.com/calref/cboe.git (@created 2013, @stars 160, @forks 41)
+- Code repository: https://github.com/calref/cboe.git (@archived, @created 2013, @stars 205, @forks 51)
 - Code language: C++
 - Code license: GPL-2.0
 - Developer: Ben Scott, C.W. Betts, Celtic Minstrel, fosnola, Jeff Vogel, Keira Dueck, Mark Clark, Menshin, MisfitMaid, Nat Quayle Nelson, Rémi Verschelde

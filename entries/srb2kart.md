@@ -6,7 +6,7 @@
 - Download: https://github.com/STJr/Kart-Public/releases
 - Platform: Windows, Linux, macOS
 - Keyword: arcade, content free, multiplayer Competitive + Online, racing, remake or clone
-- Code repository: https://github.com/STJr/Kart-Public.git (@created 2019, @stars 318, @forks 63)
+- Code repository: https://github.com/STJr/Kart-Public.git (@created 2019, @stars 427, @forks 77)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Developer: AJ Martinez, Alam Arias, Ashnal, DilithiumNitrate, Eidolon, GoldenTails, Hannu_Hanhi, James R., JugadorXEI, Kaito Sinclaire, Lach, Lactozilla, LJSonik, lune, mazmazz, Michael T. DeGuzis, MonsterIestyn, Nevur, Offline, PrisimaTheFox, RedEnchilada, Rex James, Sally Cochenour, Sean Ryder, SeventhSentinel, spaddlewit, SteelT, toasterone, wolfs, Yukita Mayako

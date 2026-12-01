@@ -19,7 +19,7 @@ ACTIONS for the maintenance app (osgl.maintenance.app).
 import re
 import time
 from urllib.parse import unquote
-from osgl import osg, links
+from osgl import osg, links, utils
 from osgl.external import wikipedia
 from osgl.maintenance.database import Database
 from osgl.maintenance.task import Task, Action, ENTRIES, INSPIRATIONS, GROUP_INSPIRATIONS, GROUP_ONLINE
@@ -124,9 +124,12 @@ def check_for_duplicates(database: Database, task: Task) -> None:
     """
     start_time = time.process_time()
     inspiration_names = list(database.inspirations.keys())
+    # progress in compared pairs, the first names are compared with more other names than the last ones
+    total = utils.number_of_pairs(len(inspiration_names))
     for index, name in enumerate(inspiration_names):
         if task.wants_cancel:
             return
+        task.progress(total - utils.number_of_pairs(len(inspiration_names) - index), total)
         for other_name in inspiration_names[index + 1:]:
             if any((name.startswith(x) and other_name.startswith(x) for x in valid_duplicates)):
                 continue
@@ -189,7 +192,7 @@ def check_media_online(database: Database, task: Task) -> None:
     missing articles are found for Wikipedia links.
     """
     links.check_urls(links.collect_urls(database.inspirations.values(), 'Media'), 'inspiration media links', task.log,
-                     task.cancel_requested)
+                     task.cancel_requested, task.progress)
 
 
 def check_wikipedia_links_online(database: Database, task: Task) -> None:
@@ -200,7 +203,7 @@ def check_wikipedia_links_online(database: Database, task: Task) -> None:
     then only the links checked so far are kept.
     """
     urls = links.collect_urls(database.inspirations.values(), 'Media')
-    database.wikipedia_results = wikipedia.report(urls, task.log, task.cancel_requested)
+    database.wikipedia_results = wikipedia.report(urls, task.log, task.cancel_requested, task.progress)
     task.log('Wikipedia links checked')
 
 
@@ -232,9 +235,10 @@ def search_wikipedia_links(database: Database, task: Task) -> None:
     """
     entry_titles = {entry['Title'] for entry in database.entries}
     added = 0
-    for inspiration in database.inspirations.values():
+    for index, inspiration in enumerate(database.inspirations.values()):
         if task.wants_cancel:
             break
+        task.progress(index, len(database.inspirations))
         if osg.is_included_inspiration(inspiration, entry_titles):
             continue
         if 'Media' in inspiration and any(('https://en.wikipedia.org/wiki/' in x for x in inspiration['Media'])):

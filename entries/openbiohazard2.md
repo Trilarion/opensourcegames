@@ -4,7 +4,7 @@
 - Inspiration: Resident Evil 2
 - State: beta
 - Keyword: action, content commercial, remake or clone
-- Code repository: https://github.com/OpenBiohazard2/OpenBiohazard2.git (@created 2020, @stars 216, @forks 13)
+- Code repository: https://github.com/OpenBiohazard2/OpenBiohazard2.git (@created 2020, @stars 304, @forks 18)
 - Code language: Go
 - Code license: MIT
 - Developer: Samuel Yuan

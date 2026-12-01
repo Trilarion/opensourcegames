@@ -6,7 +6,7 @@
 - Download: https://divverent.github.io/aaaaxy, https://github.com/divVerent/aaaaxy/releases
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: platform, puzzle, 2D
-- Code repository: https://github.com/divVerent/aaaaxy.git
+- Code repository: https://github.com/divVerent/aaaaxy.git (@created 2020, @stars 306, @forks 17)
 - Code language: Go
 - Code license: Apache-2.0
 - Developer: divverent

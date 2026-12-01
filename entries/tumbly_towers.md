@@ -6,7 +6,7 @@
 - Download: https://github.com/SteveSmith16384/TumblyTowers/releases
 - Platform: Windows, Linux
 - Keyword: puzzle, content open, multiplayer, remake or clone, skill
-- Code repository: https://github.com/SteveSmith16384/TumblyTowers.git (@created 2019, @stars 4, @forks 1)
+- Code repository: https://github.com/SteveSmith16384/TumblyTowers.git (@created 2019, @stars 5, @forks 3)
 - Code language: Java
 - Code license: MIT
 - Code dependency: JBox2D

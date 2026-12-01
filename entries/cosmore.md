@@ -4,7 +4,7 @@
 - Inspiration: Cosmo's Cosmic Adventure
 - State: mature
 - Keyword: platform, content commercial, original required, remake or clone
-- Code repository: https://github.com/smitelli/cosmore.git (@created 2020, @stars 89, @forks 6)
+- Code repository: https://github.com/smitelli/cosmore.git (@created 2020, @stars 147, @forks 11)
 - Code language: C, Assembly
 - Code license: MIT
 - Developer: Scott Smitelli

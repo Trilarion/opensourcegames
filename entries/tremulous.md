@@ -7,7 +7,7 @@
 - Download: https://web.archive.org/web/20200114115222/http://tremulous.net/files/
 - Platform: Windows, Linux, macOS
 - Keyword: action, first-person, real-time, remake or clone, shooter, team-based
-- Code repository: https://github.com/darklegion/tremulous.git (@created 2013, @stars 99, @forks 41), http://tremulous.cvs.sourceforge.net (cvs)
+- Code repository: https://github.com/darklegion/tremulous.git (@created 2026, @stars 4, @forks 4), http://tremulous.cvs.sourceforge.net (cvs)
 - Code language: C
 - Code license: GPL-2.0
 - Code dependency: SDL

@@ -5,7 +5,7 @@
 - Play: https://anaseto.codeberg.page/games/harmonist/play-wasm/
 - Platform: Windows, Linux, macOS, Web
 - Keyword: role playing, content open, roguelike, text-based
-- Code repository: https://codeberg.org/anaseto/harmonist.git, https://github.com/anaseto/harmonist.git (@archive)
+- Code repository: https://codeberg.org/anaseto/harmonist.git, https://github.com/anaseto/harmonist.git (@archive, @archived, @created 2019, @stars 90, @forks 10)
 - Code language: Go
 - Code license: ISC
 - Assets license: ISC

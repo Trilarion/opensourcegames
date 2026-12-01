@@ -6,7 +6,7 @@
 - Download: https://cataclysmdda.org/releases/
 - Platform: Windows, Linux, macOS
 - Keyword: role playing, remake or clone, roguelike, turn-based
-- Code repository: https://github.com/CleverRaven/Cataclysm-DDA.git (@created 2012, @stars 9419, @forks 3969)
+- Code repository: https://github.com/CleverRaven/Cataclysm-DDA.git (@created 2012, @stars 13604, @forks 4757)
 - Code language: C++
 - Code license: CC-BY-SA-3.0
 - Code dependency: ncurses

@@ -84,8 +84,11 @@ def test_retrieve_repos_statistics(fake_requester):
     """
     Repositories are queried in batches, the partial data of failing batches is used, missing repositories are None.
     """
-    result = github.retrieve_repos_statistics(['a/a', 'x/one', 'b/b', 'x/two', 'old/c'], 'token', batch_size=2)
+    reports = []
+    result = github.retrieve_repos_statistics(['a/a', 'x/one', 'b/b', 'x/two', 'old/c'], 'token', batch_size=2,
+                                              progress=lambda done, total: reports.append((done, total)))
     assert len(fake_requester.queries) == 3
+    assert reports == [(1, 3), (2, 3), (3, 3)]
     assert result['x/one'] is None and result['x/two'] is None
     assert result['a/a']['created'].year == 2010
     assert result['a/a']['last activity'].year == 2025

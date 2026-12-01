@@ -5,7 +5,7 @@
 - Play: https://david-peter.de/cube-composer/
 - Platform: Web
 - Keyword: puzzle, programming
-- Code repository: https://github.com/sharkdp/cube-composer.git
+- Code repository: https://github.com/sharkdp/cube-composer.git (@created 2015, @stars 2057, @forks 85)
 - Code language: JavaScript, PureScript
 - Code license: MIT
 

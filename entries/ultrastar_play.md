@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS, Android
 - Keyword: music, karaoke, remake or clone
-- Code repository: https://github.com/UltraStar-Deluxe/Play.git (@created 2017, @stars 355, @forks 63)
+- Code repository: https://github.com/UltraStar-Deluxe/Play.git (@created 2017, @stars 515, @forks 97)
 - Code language: C#
 - Code license: MIT
 - Code dependency: Unity

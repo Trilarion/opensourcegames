@@ -6,7 +6,7 @@
 - Download: https://github.com/jorio/Nanosaur2/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, content free, multiplayer Local, remake or clone, shooter
-- Code repository: https://github.com/jorio/Nanosaur2.git
+- Code repository: https://github.com/jorio/Nanosaur2.git (@created 2022, @stars 109, @forks 14)
 - Code language: C, C++
 - Code license: CC-BY-NC-SA-4.0
 - Code dependency: SDL2

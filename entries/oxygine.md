@@ -5,7 +5,7 @@
 - Download: https://oxygine.org/download.php
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: framework, game engine, 2D
-- Code repository: https://github.com/oxygine/oxygine-framework.git
+- Code repository: https://github.com/oxygine/oxygine-framework.git (@created 2013, @stars 816, @forks 173)
 - Code language: C++, C
 - Code license: MIT
 - Developer: Oxygine

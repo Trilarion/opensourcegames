@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: puzzle, content open (?), remake or clone
-- Code repository: https://github.com/sergiou87/open-supaplex.git (@created 2020, @stars 221, @forks 38)
+- Code repository: https://github.com/sergiou87/open-supaplex.git (@created 2020, @stars 317, @forks 58)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL2

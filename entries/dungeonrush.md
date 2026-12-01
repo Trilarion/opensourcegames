@@ -5,7 +5,7 @@
 - Download: https://github.com/yujqiao/DungeonRush/releases
 - Platform: Windows, Linux, macOS, Android
 - Keyword: action, arcade, fantasy, multiplayer local, snake
-- Code repository: https://github.com/rapiz1/DungeonRush.git
+- Code repository: https://github.com/rapiz1/DungeonRush.git (@created 2020, @stars 2179, @forks 300)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL2

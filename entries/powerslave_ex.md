@@ -6,7 +6,7 @@
 - State: beta, inactive since 2017
 - Platform: Windows, Linux, macOS
 - Keyword: action, content commercial (?), remake or clone
-- Code repository: https://github.com/svkaiser/PowerslaveEX.git (@created 2017, @stars 161, @forks 28)
+- Code repository: https://github.com/svkaiser/PowerslaveEX.git (@created 2017, @stars 184, @forks 34)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Code dependency: SDL2

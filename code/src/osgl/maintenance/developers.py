@@ -21,7 +21,7 @@ information from stored Git repositories.
 
 import time
 
-from osgl import osg, links
+from osgl import osg, links, utils
 from osgl.maintenance.database import Database
 from osgl.maintenance.task import Task, Action, ENTRIES, DEVELOPERS, GROUP_DEVELOPERS, GROUP_ONLINE
 
@@ -75,9 +75,12 @@ def check_for_duplicates(database: Database, task: Task) -> None:
     """
     start_time = time.process_time()
     developer_names = list(database.developers.keys())
+    # progress in compared pairs, the first names are compared with more other names than the last ones
+    total = utils.number_of_pairs(len(developer_names))
     for index, name in enumerate(developer_names):
         if task.wants_cancel:
             return
+        task.progress(total - utils.number_of_pairs(len(developer_names) - index), total)
         for other_name in developer_names[index + 1:]:
             if osg.name_similarity(str.casefold(name), str.casefold(other_name)) > SIMILARITY_THRESHOLD:
                 task.log(f' {name} - {other_name} is similar')
@@ -115,7 +118,7 @@ def check_homepages_online(database: Database, task: Task) -> None:
     while (can be cancelled), does only need to be run from time to time.
     """
     links.check_urls(links.collect_urls(database.developers.values(), 'Home'), 'developer homepages', task.log,
-                     task.cancel_requested)
+                     task.cancel_requested, task.progress)
 
 
 def remove_orphans(database: Database, task: Task) -> None:

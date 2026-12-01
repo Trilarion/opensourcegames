@@ -61,6 +61,23 @@ def test_task_log_and_cancel():
     assert task.cancel_requested()
 
 
+def test_task_progress():
+    """
+    A task passes the first and the last progress report on, the ones in between only if at least PROGRESS_INTERVAL
+    has passed since the last one passed on. Without a progress function the progress is ignored.
+    """
+    reports = []
+    now = [0.0]
+    task = Task(Recorder(), lambda done, total: reports.append((done, total)), clock=lambda: now[0])
+    task.progress(0, 10)
+    task.progress(1, 10)  # too early
+    now[0] += 0.1
+    task.progress(2, 10)
+    task.progress(10, 10)  # the last one always
+    assert reports == [(0, 10), (2, 10), (10, 10)]
+    Task(Recorder()).progress(1, 2)
+
+
 def test_update_developers_from_entries():
     """
     The games of the developers are rebuilt from the entries, unknown developers are added, orphans are kept.

@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: puzzle, sudoku
-- Code repository: https://github.com/gottcode/simsu.git
+- Code repository: https://github.com/gottcode/simsu.git (@created 2010, @stars 16, @forks 3)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: Qt

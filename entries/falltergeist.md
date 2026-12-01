@@ -6,7 +6,7 @@
 - Download: https://github.com/falltergeist/falltergeist/releases
 - Platform: Windows, Linux
 - Keyword: game engine, role playing, content commercial, original required, remake or clone
-- Code repository: https://github.com/falltergeist/falltergeist.git (@created 2012, @stars 845, @forks 95)
+- Code repository: https://github.com/falltergeist/falltergeist.git (@created 2012, @stars 883, @forks 90)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: GLEW, SDL2

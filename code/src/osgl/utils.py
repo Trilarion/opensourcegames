@@ -392,3 +392,11 @@ def unique_elements_and_occurrences(elements):
     unique_elements.sort(key=lambda x: -x[1])
     unique_elements = [f'{k}({v})' for k, v in unique_elements]
     return unique_elements
+
+
+def number_of_pairs(count: int) -> int:
+    """
+    Returns the number of unordered pairs of count elements (count * (count - 1) / 2), e.g. the number of comparisons
+    when every element is compared with every other element once.
+    """
+    return count * (count - 1) // 2

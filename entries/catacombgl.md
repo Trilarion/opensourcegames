@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows
 - Keyword: action, content commercial, remake or clone
-- Code repository: https://github.com/ArnoAnsems/CatacombGL.git (@created 2018, @stars 132, @forks 12)
+- Code repository: https://github.com/ArnoAnsems/CatacombGL.git (@created 2018, @stars 203, @forks 22)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: OpenGL

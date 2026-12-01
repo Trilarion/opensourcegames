@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Android
 - Keyword: action, content commercial, remake or clone, shooter
-- Code repository: https://github.com/h4mu/rott94.git (@created 2014, @stars 32, @forks 0)
+- Code repository: https://github.com/h4mu/rott94.git (@created 2014, @stars 40, @forks 1)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Code dependency: SDL2

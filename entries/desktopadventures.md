@@ -4,7 +4,7 @@
 - Inspiration: Indiana Jones and his Desktop Adventures, Star Wars: Yoda Stories
 - State: beta
 - Keyword: game engine, content commercial, remake or clone
-- Code repository: https://github.com/shinyquagsire23/DesktopAdventures.git (@created 2015, @stars 46, @forks 4)
+- Code repository: https://github.com/shinyquagsire23/DesktopAdventures.git (@created 2015, @stars 50, @forks 3)
 - Code language: C
 - Code license: LGPL-2.1
 - Developer: Max Thomas

@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Web
 - Keyword: framework, game engine, 3D, web
-- Code repository: https://github.com/playcanvas/engine.git
+- Code repository: https://github.com/playcanvas/engine.git (@created 2014, @stars 17412, @forks 2080)
 - Code language: JavaScript
 - Code license: MIT
 

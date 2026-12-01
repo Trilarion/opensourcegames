@@ -4,7 +4,7 @@
 - Inspiration: Super ZZT
 - State: mature
 - Keyword: adventure, remake or clone
-- Code repository: https://github.com/asiekierka/reconstruction-of-super-zzt.git (@created 2020, @stars 33, @forks 3)
+- Code repository: https://github.com/asiekierka/reconstruction-of-super-zzt.git (@created 2020, @stars 47, @forks 5)
 - Code language: Pascal
 - Code license: MIT
 - Developer: Adrian Siekierka

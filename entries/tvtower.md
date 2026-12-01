@@ -5,7 +5,7 @@
 - Inspiration: Mad TV
 - State: mature
 - Keyword: strategy, remake or clone
-- Code repository: https://github.com/TVTower/TVTower.git (@created 2014, @stars 103, @forks 35)
+- Code repository: https://github.com/TVTower/TVTower.git (@created 2014, @stars 135, @forks 42)
 - Code language: BlitzMax, Lua
 - Code license: Custom (similar to MIT, Apache)
 - Developer: Alexander Nittka, Brucey, Manuel Vögele, Ronny Otto, scr0llbaer9000, Sjaele, STARSCrazy, XtrmPrgrmmr

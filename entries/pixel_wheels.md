@@ -5,7 +5,7 @@
 - Download: https://agateau.itch.io/pixelwheels
 - Platform: Windows, Linux, macOS, Android
 - Keyword: arcade, 2D, content open, racing, top-down
-- Code repository: https://github.com/agateau/pixelwheels.git (@created 2015, @stars 385, @forks 56)
+- Code repository: https://github.com/agateau/pixelwheels.git (@created 2015, @stars 461, @forks 81)
 - Code language: Java
 - Code license: GPL-3.0
 - Code dependency: libGDX

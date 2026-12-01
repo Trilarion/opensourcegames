@@ -5,7 +5,7 @@
 - State: beta
 - Download: http://opensimulator.org/wiki/Download
 - Keyword: simulation, content open
-- Code repository: https://github.com/opensim/opensim.git (@created 2009, @stars 229, @forks 145)
+- Code repository: https://github.com/opensim/opensim.git (@created 2009, @stars 296, @forks 203)
 - Code language: C#
 - Code license: 3-clause BSD
 - Code dependency: MonoGame

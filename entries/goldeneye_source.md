@@ -5,7 +5,7 @@
 - State: mature, inactive since 2018
 - Download: https://www.geshl2.com/download/
 - Keyword: action, content open, first-person, multiplayer competitive + online, original required (Half-Life 2 as engine), remake or clone, shooter
-- Code repository: https://github.com/goldeneye-source/ges-code.git (@created 2014, @stars 199, @forks 28)
+- Code repository: https://github.com/goldeneye-source/ges-code.git (@archived, @created 2014, @stars 204, @forks 33)
 - Code language: C++, C
 - Code license: GPL-3.0
 - Code dependency: Source SDK

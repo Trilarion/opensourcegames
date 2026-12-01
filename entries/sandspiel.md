@@ -6,7 +6,7 @@
 - Play: https://sandspiel.club/
 - Platform: Web
 - Keyword: simulation, content open, remake or clone
-- Code repository: https://github.com/maxbittker/sandspiel.git (@created 2018, @stars 2875, @forks 193)
+- Code repository: https://github.com/maxbittker/sandspiel.git (@created 2018, @stars 3238, @forks 240)
 - Code language: Rust, JavaScript, TypeScript
 - Code license: MIT
 - Code dependency: WebGL

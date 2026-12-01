@@ -5,7 +5,7 @@
 - Download: https://github.com/Tape-Worm/Gorgon/releases
 - Platform: Windows
 - Keyword: library
-- Code repository: https://github.com/Tape-Worm/Gorgon.git (@created 2014, @stars 66, @forks 9)
+- Code repository: https://github.com/Tape-Worm/Gorgon.git (@created 2014, @stars 105, @forks 10)
 - Code language: C#
 - Code license: MIT
 - Developer: Michael Winsor

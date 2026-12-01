@@ -5,7 +5,7 @@
 - State: beta, inactive since 2014
 - Download: https://sourceforge.net/projects/opentitus/files/opentitus/
 - Keyword: platform, content commercial, original required, remake or clone
-- Code repository: https://github.com/stople/OpenTitus.git (uptodate?, @created 2012, @stars 25, @forks 12)
+- Code repository: https://github.com/stople/OpenTitus.git (uptodate?, @created 2012, @stars 35, @forks 16)
 - Code language: C
 - Code license: GPL-3.0
 - Code dependency: SDL

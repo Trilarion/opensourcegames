@@ -5,7 +5,7 @@
 - State: mature, inactive since 2005
 - Download: https://laser-tank.com/game.html
 - Keyword: puzzle, content free, official
-- Code repository: https://github.com/tobiasvl/lasertank.git
+- Code repository: https://github.com/tobiasvl/lasertank.git (@archived, @created 2018, @stars 5, @forks 0)
 - Code language: C
 - Code license: Public domain
 - Developer: Jim Kindley

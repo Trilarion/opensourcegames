@@ -5,7 +5,7 @@
 - Download: https://github.com/Martenfur/Monofoxe/releases
 - Platform: Windows
 - Keyword: game engine
-- Code repository: https://github.com/Martenfur/Monofoxe.git (@created 2019, @stars 373, @forks 23)
+- Code repository: https://github.com/Martenfur/Monofoxe.git (@created 2019, @stars 449, @forks 28)
 - Code language: C#
 - Code license: MIT
 - Code dependency: MonoGame

@@ -5,7 +5,7 @@
 - Inspiration: Gish
 - State: beta, inactive since 2017
 - Keyword: arcade, platform, content open, remake or clone, side-scrolling
-- Code repository: https://github.com/freegish/freegish.git (@created 2014, @stars 67, @forks 20)
+- Code repository: https://github.com/freegish/freegish.git (@created 2014, @stars 91, @forks 22)
 - Code language: C
 - Code license: GPL-2.0
 - Code dependency: SDL

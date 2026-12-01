@@ -6,7 +6,7 @@
 - Download: http://zxstudio.org/blog/open-horizon-downloads/
 - Platform: Windows, Linux, macOS
 - Keyword: simulation, content commercial, flight, original required, remake or clone
-- Code repository: https://github.com/undefined-darkness/open-horizon.git (@created 2014, @stars 152, @forks 14)
+- Code repository: https://github.com/undefined-darkness/open-horizon.git (@created 2014, @stars 179, @forks 18)
 - Code language: C++
 - Code license: MIT
 - Code dependency: nya-engine

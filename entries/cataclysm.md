@@ -3,7 +3,7 @@
 - Home: http://cataclysmrl.blogspot.com/
 - State: beta, inactive since 2012
 - Keyword: role playing, roguelike
-- Code repository: https://github.com/Whales/Cataclysm.git (@created 2010, @stars 316, @forks 89)
+- Code repository: https://github.com/Whales/Cataclysm.git (@created 2010, @stars 394, @forks 102)
 - Code language: C++
 - Code license: CC-BY-SA-3.0
 - Developer: Alien-AV, Daniel Dengler, Whales

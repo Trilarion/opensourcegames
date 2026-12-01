@@ -5,7 +5,7 @@
 - State: mature
 - Download: http://crawl.develz.org/download.htm
 - Keyword: role playing, roguelike
-- Code repository: https://github.com/crawl/crawl.git (@created 2014, @stars 2180, @forks 1222)
+- Code repository: https://github.com/crawl/crawl.git (@created 2014, @stars 3093, @forks 1766)
 - Code language: C++, Lua
 - Code license: GPL-2.0
 - Code dependency: SDL

@@ -4,7 +4,7 @@
 - Inspiration: Worms Series
 - State: beta, inactive since 2018
 - Keyword: platform, artillery, remake or clone
-- Code repository: https://github.com/yeKcim/warmux.git (see trunk directory, @created 2016, @stars 130, @forks 16)
+- Code repository: https://github.com/yeKcim/warmux.git (see trunk directory, @created 2016, @stars 153, @forks 22)
 - Code language: C++
 - Code license: GPL-2.0
 - Developer: yeKcim

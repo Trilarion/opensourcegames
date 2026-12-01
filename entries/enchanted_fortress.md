@@ -5,7 +5,7 @@
 - Download: https://f-droid.org//packages/hr.kravarscan.enchantedfortress/
 - Platform: Android
 - Keyword: strategy
-- Code repository: https://github.com/subchannel13/EnchantedFortress.git (@created 2017, @stars 57, @forks 10)
+- Code repository: https://github.com/subchannel13/EnchantedFortress.git (@created 2017, @stars 62, @forks 11)
 - Code language: Java
 - Code license: LGPL-3.0
 - Developer: Hteo90, Ivan, Ivan Kravarščan, mueller-ma, xin

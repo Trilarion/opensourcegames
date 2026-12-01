@@ -7,7 +7,7 @@
 - Download: https://sourceforge.net/projects/stepmania/files/
 - Platform: Windows
 - Keyword: music, remake or clone
-- Code repository: https://github.com/stepmania/stepmania.git (@created 2013, @stars 1789, @forks 443)
+- Code repository: https://github.com/stepmania/stepmania.git (@created 2013, @stars 2134, @forks 482)
 - Code language: C, C++, Lua
 - Code license: MIT
 - Assets license: CC-BY-NC

@@ -124,7 +124,10 @@ def test_query_titles_batches(fake_api):
     Titles are queried in batches of API_BATCH_SIZE (duplicates only once) at the endpoint of the language.
     """
     titles = [f'Game {i}' for i in range(wikipedia.API_BATCH_SIZE + 10)] + ['Game 0']
-    results = wikipedia.query_titles('de', titles)
+    reports = []
+    results = wikipedia.query_titles('de', titles, progress=lambda done, total: reports.append((done, total)))
+    assert reports == [(1, 2), (2, 2)]
+    assert wikipedia.number_of_batches(titles) == 2
     assert len(results) == wikipedia.API_BATCH_SIZE + 10
     assert all(result == WikipediaResult('ok') for result in results.values())
     assert [len(params['titles'].split('|')) for _, params in fake_api['calls']] == [wikipedia.API_BATCH_SIZE, 10]
@@ -182,9 +185,11 @@ def test_check_urls_groups_by_language(fake_api):
     """
     urls = ['https://en.wikipedia.org/wiki/Pong', 'https://en.wikipedia.org/wiki/Pong#History',
             'https://de.wikipedia.org/wiki/Pong', 'https://www.mobygames.com/game/pong']
-    checked = wikipedia.check_urls(urls)
+    reports = []
+    checked = wikipedia.check_urls(urls, progress=lambda done, total: reports.append((done, total)))
     assert checked == {url: (url[8:10], WikipediaResult('ok')) for url in urls[:3]}
     assert len(fake_api['calls']) == 2
+    assert reports == [(1, 2), (2, 2)]  # one request per language, counted over all languages
 
 
 def test_fixed_url():

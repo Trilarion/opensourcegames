@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Web
 - Keyword: tool
-- Code repository: https://github.com/Azgaar/Fantasy-Map-Generator.git (@created 2017, @stars 4203, @forks 608)
+- Code repository: https://github.com/Azgaar/Fantasy-Map-Generator.git (@created 2017, @stars 6263, @forks 1084)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Azgaar, evolvedexperiment, "Gergely Mészáros, Ph.D.", Klāvs Priedītis, Ángel Montero Lamas

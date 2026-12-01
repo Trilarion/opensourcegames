@@ -4,7 +4,7 @@
 - Inspiration: Eye of the Beholder II: The Legend of Darkmoon
 - State: beta, inactive since 2016
 - Keyword: role playing, remake or clone
-- Code repository: https://github.com/iliak/dungeoneye.git (@created 2015, @stars 49, @forks 8)
+- Code repository: https://github.com/iliak/dungeoneye.git (@created 2015, @stars 52, @forks 9)
 - Code language: C#
 - Code license: GPL-3.0
 - Developer: Iliak

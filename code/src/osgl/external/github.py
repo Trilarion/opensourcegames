@@ -110,7 +110,8 @@ def _graphql(requester, query: str, variables: dict) -> tuple[dict, list[dict]]:
 
 def retrieve_repos_statistics(names: list[str], token: str,
                               wants_cancel: Callable[[], bool] | None = None,
-                              batch_size: int = GRAPHQL_BATCH_SIZE) -> dict[str, dict | None] | None:
+                              batch_size: int = GRAPHQL_BATCH_SIZE,
+                              progress: Callable[[int, int], None] | None = None) -> dict[str, dict | None] | None:
     """
     Retrieves the statistics of many repositories with GraphQL, batch_size repositories per query (so about 15
     queries for all repositories of the database).
@@ -118,6 +119,7 @@ def retrieve_repos_statistics(names: list[str], token: str,
     names: repository names in the style owner/name
     token: GitHub personal access token (required, GraphQL does not work anonymously)
     wants_cancel: checked before every query, if it returns True the retrieval stops
+    progress: called as progress(done, total) with the number of queries done after every query
     Returns the statistics (see _statistics_from_node) by name, None for repositories that were not found (or are
     not accessible), or None as a whole if cancelled.
     """
@@ -125,7 +127,8 @@ def retrieve_repos_statistics(names: list[str], token: str,
         raise RuntimeError('The GitHub GraphQL API needs a token (github-token in private.properties)')
     requester = client(token).requester
     result = {}
-    for start in range(0, len(names), batch_size):
+    queries = -(-len(names) // batch_size)  # rounded up
+    for number, start in enumerate(range(0, len(names), batch_size)):
         if wants_cancel and wants_cancel():
             return None
         batch = names[start:start + batch_size]
@@ -134,6 +137,8 @@ def retrieve_repos_statistics(names: list[str], token: str,
         for index, name in enumerate(batch):
             node = data.get(f'r{index}')
             result[name] = _statistics_from_node(node) if node else None
+        if progress:
+            progress(number + 1, queries)
     return result
 
 

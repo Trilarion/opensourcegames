@@ -5,7 +5,7 @@
 - State: beta, inactive since 2017
 - Platform: Web
 - Keyword: arcade
-- Code repository: https://github.com/Aerolab/blockrain.js.git (@created 2015, @stars 942, @forks 380)
+- Code repository: https://github.com/Aerolab/blockrain.js.git (@created 2015, @stars 992, @forks 397)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Juani Ruiz Echazu, miki, Roberto Gonzalez

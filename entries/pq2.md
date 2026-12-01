@@ -5,7 +5,7 @@
 - Inspiration: Progress Quest
 - State: mature
 - Keyword: simulation, remake or clone
-- Code repository: https://github.com/nbollom/pq2.git (@created 2016, @stars 12, @forks 3)
+- Code repository: https://github.com/nbollom/pq2.git (@created 2016, @stars 14, @forks 3)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: ncurses, Qt

@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS
 - Keyword: action, game engine, content commercial, original required, remake or clone
-- Code repository: https://github.com/rwengine/openrw.git (@created 2015, @stars 1701, @forks 159)
+- Code repository: https://github.com/rwengine/openrw.git (@created 2015, @stars 2282, @forks 217)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Code dependency: SDL2

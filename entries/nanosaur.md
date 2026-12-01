@@ -6,7 +6,7 @@
 - Download: https://github.com/jorio/Nanosaur/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, content commercial, remake or clone, shooter
-- Code repository: https://github.com/jorio/Nanosaur.git (@created 2020, @stars 345, @forks 22)
+- Code repository: https://github.com/jorio/Nanosaur.git (@created 2020, @stars 479, @forks 34)
 - Code language: C
 - Code license: CC-BY-NC-SA-4.0
 - Code dependency: OpenGL, SDL2

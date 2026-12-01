@@ -6,7 +6,7 @@
 - Download: https://github.com/Keriew/augustus/releases
 - Platform: Windows, Linux, macOS
 - Keyword: simulation, content commercial, engine recreation, fork Julius, remake or clone
-- Code repository: https://github.com/Keriew/augustus.git (@created 2020, @stars 1351, @forks 105)
+- Code repository: https://github.com/Keriew/augustus.git (@created 2020, @stars 2163, @forks 198)
 - Code language: C, C++
 - Code license: AGPL-3.0
 - Code dependency: SDL2

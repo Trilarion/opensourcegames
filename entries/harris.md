@@ -3,7 +3,7 @@
 - Home: https://github.com/ec429/harris
 - State: beta
 - Keyword: strategy
-- Code repository: https://github.com/ec429/harris.git (@created 2012, @stars 23, @forks 7)
+- Code repository: https://github.com/ec429/harris.git (@created 2012, @stars 29, @forks 8)
 - Code language: C, Python
 - Code license: GPL-3.0
 - Code dependency: SDL

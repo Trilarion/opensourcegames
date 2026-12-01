@@ -4,7 +4,7 @@
 - Inspiration: Gods
 - State: mature, inactive since 2020
 - Keyword: platform, content free, remake or clone
-- Code repository: https://github.com/jotd666/gods-deluxe.git (@created 2020, @stars 32, @forks 3)
+- Code repository: https://github.com/jotd666/gods-deluxe.git (@created 2020, @stars 51, @forks 4)
 - Code language: Java
 - Code license: MIT
 - Developer: Jean-François Fabre, Massi aka Ergosum

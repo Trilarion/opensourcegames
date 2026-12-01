@@ -6,7 +6,7 @@
 - Download: https://www.teeworlds.com/?page=downloads
 - Platform: Windows, Linux, macOS
 - Keyword: platform, 2D, content open, online, shooter
-- Code repository: https://github.com/teeworlds/teeworlds.git (@created 2010, @stars 2261, @forks 611)
+- Code repository: https://github.com/teeworlds/teeworlds.git (@created 2010, @stars 2659, @forks 657)
 - Code language: C, C++
 - Code license: zlib (src/engine/external partly under BSD)
 - Code dependency: SDL

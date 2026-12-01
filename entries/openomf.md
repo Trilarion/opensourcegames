@@ -7,7 +7,7 @@
 - Download: https://github.com/omf2097/openomf/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, content commercial (or open ?), original required, remake or clone
-- Code repository: https://github.com/omf2097/openomf.git (@created 2013, @stars 339, @forks 34)
+- Code repository: https://github.com/omf2097/openomf.git (@created 2013, @stars 511, @forks 63)
 - Code language: C, C++
 - Code license: MIT
 - Developer: Alexander Weps, Andreas Gnau, Andrew Thompson, animehunter, Giuseppe Deda, Martti Rannanjärvi, Snafulator, TheOnlyJoey, Tuomas Virtanen

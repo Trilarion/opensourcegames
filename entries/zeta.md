@@ -4,7 +4,7 @@
 - Inspiration: Super ZZT, ZZT
 - State: beta
 - Keyword: tool
-- Code repository: https://github.com/asiekierka/zeta.git (@created 2020, @stars 56, @forks 3)
+- Code repository: https://github.com/asiekierka/zeta.git (@created 2020, @stars 71, @forks 3)
 - Code language: C
 - Code license: MIT
 - Code dependency: SDL2

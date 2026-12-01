@@ -9,9 +9,17 @@ repositories. Other parts of the comment (e.g. "mirror" or "@add") are kept.
 
 The statistics dictionaries come from the wrappers osgl.external.github and osgl.external.gitlab and have the keys
 name, url, archived, created, last activity, stars, forks and languages.
+
+The report judges the activity per entry, not per repository: an entry is reported as archived only if its main
+repository (the first one of the field "Code repository", on this service and not a mirror) is archived, and as
+inactive or reactivated by the latest activity of all its looked at repositories on the service (without mirrors,
+only if the main repository is on the service).
+Secondary repositories, mirrors and entries whose main repository is on another host therefore do not cause these
+findings.
 """
 
 import datetime
+import re
 from collections.abc import Callable
 
 from osgl import constants as c, osg, parse
@@ -36,6 +44,53 @@ def select_repos(entry: dict, prefix: str) -> list[str]:
     repos = [repo for repo in entry.get('Code repository', []) if repo.startswith(prefix)]
     selected = repos[:1] + [repo for repo in repos[1:] if '@add' in (getattr(repo, 'comment', None) or '')]
     return list(dict.fromkeys(str(repo) for repo in selected))
+
+
+def repo_comments(entry: dict) -> dict[str, str]:
+    """
+    Returns the comments of the repositories of an entry by repository URL (an empty string for repositories without
+    a comment).
+    """
+    return {str(repo): getattr(repo, 'comment', None) or '' for repo in entry.get('Code repository', [])}
+
+
+def is_mirror(comment: str | None) -> bool:
+    """
+    Returns whether the comment of a repository marks it as a mirror (contains the word "mirror").
+    """
+    return re.search(r'\bmirror\b', comment or '', re.IGNORECASE) is not None
+
+
+def main_repo(entry: dict, prefix: str) -> str | None:
+    """
+    Returns the main repository of an entry if it is on the service (URL starts with prefix) and not a mirror,
+    otherwise None. The main repository is the first one of the field "Code repository", on any host.
+    """
+    repos = entry.get('Code repository', [])
+    if not repos:
+        return None
+    first = repos[0]
+    if not str(first).startswith(prefix) or is_mirror(getattr(first, 'comment', None)):
+        return None
+    return str(first)
+
+
+def latest_activity(entry: dict, prefix: str,
+                    statistics: dict[str, dict | None]) -> tuple[datetime.datetime, str] | None:
+    """
+    Returns the latest activity of the looked at repositories (see select_repos) of an entry on the service, without
+    mirrors, and the repository with this activity, or None if none of them has a known activity.
+
+    statistics: statistics by repository URL
+    """
+    comments = repo_comments(entry)
+    activities = []
+    for repo in select_repos(entry, prefix):
+        repo_statistics = statistics.get(repo)
+        if is_mirror(comments.get(repo)) or not repo_statistics or not repo_statistics['last activity']:
+            continue
+        activities.append((repo_statistics['last activity'], repo))
+    return max(activities, default=None)
 
 
 def collect_repos(entries: list[dict], prefix: str) -> list[str]:
@@ -109,8 +164,11 @@ def create_report(service: str, entries: list[dict], prefix: str, statistics: di
                   repo_name: Callable[[str], str], today: datetime.date) -> str:
     """
     Creates the report of the findings of a statistics update: repositories that were not queried (not a repository
-    URL) or not found, moved or renamed repositories, archived repositories of active entries, active entries without
-    activity in their repository for INACTIVE_REPORT_YEARS years and languages that are not in the entry.
+    URL) or not found, moved or renamed repositories, repositories used by several entries, active entries with an
+    archived main repository (see main_repo; "already marked" if its comment contains "@archived", so the report must
+    be created before the statistics notes are updated), active entries without activity for INACTIVE_REPORT_YEARS
+    years, inactive entries with activity in these years and after their year of inactivity (both see
+    latest_activity) and languages that are not in the entry (without mirrors).
 
     service: name of the service (for the title)
     statistics: statistics by repository URL, None for not found repositories, repositories that were not queried
@@ -121,15 +179,20 @@ def create_report(service: str, entries: list[dict], prefix: str, statistics: di
     """
     sections = {'Not a repository URL (not queried)': [], 'Repositories not found': [],
                 'Moved or renamed repositories (update the URL)': [],
-                'Archived repositories of active entries (set "inactive since"?)': [],
-                f'Active entries without activity in their repository for {INACTIVE_REPORT_YEARS} years': [],
+                'Repositories in several entries (duplicate entries?)': [],
+                'Active entries with an archived main repository (set "inactive since"?)': [],
+                f'Active entries without activity in their repositories for {INACTIVE_REPORT_YEARS} years': [],
+                f'Inactive entries with activity in the last {INACTIVE_REPORT_YEARS} years (reactivated?)': [],
                 'Languages of the repository not in the entry': []}
     keys = list(sections)
     inactive_limit = today - datetime.timedelta(days=round(365.25 * INACTIVE_REPORT_YEARS))
+    entries_by_repo = {}
     for entry in sorted(entries, key=lambda x: x['File'].name):
         file = entry['File'].name
         active = not osg.is_inactive(entry)
+        comments = repo_comments(entry)
         for repo in select_repos(entry, prefix):
+            entries_by_repo.setdefault(repo, []).append(file)
             if repo not in statistics:
                 sections[keys[0]].append(f'{file}: {repo}')
                 continue
@@ -139,18 +202,31 @@ def create_report(service: str, entries: list[dict], prefix: str, statistics: di
                 continue
             if repo_statistics['name'].casefold() != repo_name(repo).casefold():
                 sections[keys[2]].append(f"{file}: {repo} -> {repo_statistics['url']}")
-            if repo_statistics['archived'] and active:
-                sections[keys[3]].append(f'{file}: {repo}')
-            last_activity = repo_statistics['last activity']
-            if active and last_activity and last_activity.date() < inactive_limit:
-                sections[keys[4]].append(f'{file}: {repo} (last activity {last_activity.date().isoformat()}, '
+            if not is_mirror(comments.get(repo)):
+                languages = suggested_languages(entry, repo_statistics['languages'])
+                if languages:
+                    sections[keys[7]].append(f"{file}: {repo} ({', '.join(languages)})")
+        main = main_repo(entry, prefix)
+        main_statistics = statistics.get(main) if main else None
+        if active and main_statistics and main_statistics['archived']:
+            marked = ' (already marked)' if '@archived' in comments[main] else ''
+            sections[keys[4]].append(f'{file}: {main}{marked}')
+        activity = latest_activity(entry, prefix, statistics) if main else None
+        if activity:
+            last_activity, repo = activity
+            if active and last_activity.date() < inactive_limit:
+                sections[keys[5]].append(f'{file}: {repo} (last activity {last_activity.date().isoformat()}, '
                                          f'"inactive since {last_activity.year}"?)')
-            languages = suggested_languages(entry, repo_statistics['languages'])
-            if languages:
-                sections[keys[5]].append(f"{file}: {repo} ({', '.join(languages)})")
+            inactive_year = osg.extract_inactive_year(entry)
+            if inactive_year and last_activity.year > inactive_year and last_activity.date() >= inactive_limit:
+                sections[keys[6]].append(f'{file}: {repo} (inactive since {inactive_year}, last activity '
+                                         f'{last_activity.date().isoformat()})')
+    sections[keys[3]] = [f"{repo}: {', '.join(files)}" for repo, files in sorted(entries_by_repo.items())
+                         if len(files) > 1]
     found = sum(1 for value in statistics.values() if value)
+    not_found = sum(1 for value in statistics.values() if value is None)
     lines = [f'# {service} repository report {today.isoformat()}', '',
-             f'{len(statistics)} repositories queried, {found} found', '']
+             f'{len(statistics)} repositories queried, {found} found, {not_found} not found', '']
     for title, items in sections.items():
         lines.append(f'## {title} ({len(items)})')
         lines.append('')

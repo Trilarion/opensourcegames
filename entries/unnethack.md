@@ -6,7 +6,7 @@
 - State: mature
 - Download: https://sourceforge.net/projects/unnethack/files/unnethack/
 - Keyword: role playing, roguelike
-- Code repository: https://github.com/unnethack/unnethack.git (@created 2014, @stars 100, @forks 28), https://git.code.sf.net/p/unnethack/git, https://svn.code.sf.net/p/unnethack/code (svn old)
+- Code repository: https://github.com/unnethack/unnethack.git (@created 2014, @stars 124, @forks 35), https://git.code.sf.net/p/unnethack/git, https://svn.code.sf.net/p/unnethack/code (svn old)
 - Code language: C
 - Code license: Custom (NetHack license)
 - Developer: aaxelb, copperwater, David Haft, Fredrik Ljungdahl, Guanpeng Xu, Guest41, guest41, gurr, Karl Garrison, kdgarris, Keith Simpson, Michael Meyer, Mikko Juola, NHTangles, Pasi Kallinen, Patric Mueller, Raz, tedav, Tung Nguyen, xororand

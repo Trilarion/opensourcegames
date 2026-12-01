@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows
 - Keyword: tool
-- Code repository: https://github.com/raysan5/rfxgen.git (@created 2017, @stars 389, @forks 28)
+- Code repository: https://github.com/raysan5/rfxgen.git (@created 2017, @stars 529, @forks 42)
 - Code language: C
 - Code license: zlib
 - Developer: Ray, Rob Loach

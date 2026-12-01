@@ -6,7 +6,7 @@
 - Play: http://ajxs.github.io/jsFO/
 - Platform: Web
 - Keyword: role playing, content commercial, original required, remake or clone
-- Code repository: https://github.com/ajxs/jsFO.git (@created 2015, @stars 37, @forks 9)
+- Code repository: https://github.com/ajxs/jsFO.git (@created 2015, @stars 48, @forks 18)
 - Code language: JavaScript, Python
 - Code license: Apache-2.0
 - Developer: Anthony

@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://gemrb.org/Install.html
 - Keyword: game engine, role playing, 2D, content commercial, isometric, original required, remake or clone
-- Code repository: https://github.com/gemrb/gemrb.git (@created 2012, @stars 899, @forks 176)
+- Code repository: https://github.com/gemrb/gemrb.git (@created 2012, @stars 1277, @forks 239)
 - Code language: C++, Python
 - Code license: GPL-2.0
 - Code dependency: OpenAL, SDL2, Twisted

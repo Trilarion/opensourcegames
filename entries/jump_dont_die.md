@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: platform
-- Code repository: https://github.com/danirod/jumpdontdie.git (@created 2015, @stars 52, @forks 34)
+- Code repository: https://github.com/danirod/jumpdontdie.git (@created 2015, @stars 57, @forks 33)
 - Code language: Java
 - Code license: GPL-3.0
 - Code dependency: libGDX, Scene2D, Box2D

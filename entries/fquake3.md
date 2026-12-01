@@ -4,7 +4,7 @@
 - Inspiration: Quake III Arena
 - State: beta, inactive since 2014
 - Keyword: action, content commercial, original required, remake or clone, shooter
-- Code repository: https://github.com/TIHan/FQuake3.git (@created 2013, @stars 90, @forks 7)
+- Code repository: https://github.com/TIHan/FQuake3.git (@created 2013, @stars 90, @forks 6)
 - Code language: F#, C
 - Code license: GPL-2.0
 - Code dependency: MonoGame

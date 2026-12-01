@@ -4,7 +4,7 @@
 - Inspiration: Ace of Spades
 - State: beta, inactive since 2017
 - Keyword: action, content open, remake or clone
-- Code repository: https://github.com/iamgreaser/iceball.git (@created 2012, @stars 111, @forks 32)
+- Code repository: https://github.com/iamgreaser/iceball.git (@created 2012, @stars 118, @forks 34)
 - Code language: C, Lua
 - Code license: GPL-3.0
 - Assets license: CC-BY-SA

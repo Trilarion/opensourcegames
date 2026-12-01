@@ -6,7 +6,7 @@
 - Download: https://github.com/dhewm/dhewm3/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, content commercial, original required, remake or clone, shooter
-- Code repository: https://github.com/dhewm/dhewm3.git (@created 2012, @stars 1672, @forks 325)
+- Code repository: https://github.com/dhewm/dhewm3.git (@created 2012, @stars 2212, @forks 437)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Code dependency: OpenGL

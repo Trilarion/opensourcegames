@@ -5,7 +5,7 @@
 - Download: https://github.com/CruiserOne/Daedalus/releases
 - Platform: Windows
 - Keyword: puzzle, maze
-- Code repository: https://github.com/CruiserOne/Daedalus.git
+- Code repository: https://github.com/CruiserOne/Daedalus.git (@created 2020, @stars 81, @forks 9)
 - Code language: C++
 - Code license: GPL-2.0
 

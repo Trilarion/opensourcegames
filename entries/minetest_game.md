@@ -4,7 +4,7 @@
 - Inspiration: Minetest
 - State: mature
 - Keyword: simulation, content open, sandbox
-- Code repository: https://github.com/luanti-org/minetest_game.git (@created 2012, @stars 1391, @forks 565)
+- Code repository: https://github.com/luanti-org/minetest_game.git (@created 2012, @stars 1577, @forks 619)
 - Code language: Lua
 - Code license: LGPL-2.1
 - Code dependency: Luanti

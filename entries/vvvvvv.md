@@ -4,7 +4,7 @@
 - Inspiration: VVVVVV
 - State: mature
 - Keyword: platform, content commercial, original required, remake or clone
-- Code repository: https://github.com/TerryCavanagh/vvvvvv.git (@created 2015, @stars 6790, @forks 548)
+- Code repository: https://github.com/TerryCavanagh/vvvvvv.git (@created 2015, @stars 8063, @forks 607)
 - Code language: ActionScript, C++
 - Code license: Custom
 - Code dependency: Adobe Air, SDL2

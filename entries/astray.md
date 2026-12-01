@@ -5,7 +5,7 @@
 - Play: https://wwwtyro.github.io/Astray/
 - Platform: Web
 - Keyword: puzzle, 3D, maze
-- Code repository: https://github.com/wwwtyro/Astray.git
+- Code repository: https://github.com/wwwtyro/Astray.git (@created 2012, @stars 612, @forks 374)
 - Code language: JavaScript
 - Code license: Unlicense
 - Code dependency: Three.js, jQuery

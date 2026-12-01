@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Android
 - Keyword: puzzle, for kids, memory
-- Code repository: https://github.com/sromku/memory-game.git (@archived, @created 2014, @stars 584, @forks 408)
+- Code repository: https://github.com/sromku/memory-game.git (@created 2014, @stars 594, @forks 426)
 - Code language: Java
 - Code license: Apache-2.0
 - Developer: Dimitris Stavrou, Roman Kushnarenko, South Bound Apps

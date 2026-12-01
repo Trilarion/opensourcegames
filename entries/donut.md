@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Linux
 - Keyword: action, content commercial, original required, remake or clone
-- Code repository: https://github.com/plowteam/donut.git (@created 2019, @stars 384, @forks 26)
+- Code repository: https://github.com/plowteam/donut.git (@created 2019, @stars 489, @forks 35)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Developer: Layla, Matt Stevens

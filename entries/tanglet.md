@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: educational, puzzle
-- Code repository: https://github.com/gottcode/tanglet.git
+- Code repository: https://github.com/gottcode/tanglet.git (@created 2010, @stars 28, @forks 9)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: Qt

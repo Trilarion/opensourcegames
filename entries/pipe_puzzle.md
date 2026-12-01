@@ -6,7 +6,7 @@
 - Play: https://rainey.tech/game/pipe-puzzle
 - Platform: Web
 - Keyword: puzzle, content open, remake or clone
-- Code repository: https://github.com/tassaron/pipe-puzzle.git
+- Code repository: https://github.com/tassaron/pipe-puzzle.git (@created 2022, @stars 2, @forks 0)
 - Code language: JavaScript
 - Code license: MIT
 - Code dependency: PixiJS

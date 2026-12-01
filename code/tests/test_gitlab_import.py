@@ -58,7 +58,10 @@ def test_retrieve_repos_statistics(fake_projects):
     """
     Known projects give statistics (languages with at least 5 percent, largest first), missing ones None.
     """
-    result = gitlab.retrieve_repos_statistics(['a/a', 'x/missing', 'group/sub/old'])
+    reports = []
+    result = gitlab.retrieve_repos_statistics(['a/a', 'x/missing', 'group/sub/old'],
+                                              progress=lambda done, total: reports.append((done, total)))
+    assert reports == [(1, 3), (2, 3), (3, 3)]  # missing projects count as well
     assert result['x/missing'] is None
     statistics = result['a/a']
     assert statistics['archived'] and statistics['created'].year == 2015 and statistics['stars'] == 4

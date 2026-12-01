@@ -6,7 +6,7 @@
 - Download: https://sourceforge.net/projects/tuxmath/files/
 - Platform: Linux
 - Keyword: educational, for kids, tux
-- Code repository: https://github.com/tux4kids/tuxmath.git
+- Code repository: https://github.com/tux4kids/tuxmath.git (@created 2016, @stars 54, @forks 34)
 - Code language: C
 - Code license: GPL-3.0
 - Developer: David Bruce, Richard June, Samuel N. Hart, William Kendrick

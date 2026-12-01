@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://github.com/CorsixTH/CorsixTH/releases
 - Keyword: simulation, strategy, content commercial, original required, remake or clone
-- Code repository: https://github.com/CorsixTH/CorsixTH.git (@created 2013, @stars 3759, @forks 344)
+- Code repository: https://github.com/CorsixTH/CorsixTH.git (@created 2013, @stars 4763, @forks 469)
 - Code language: Lua, C++
 - Code license: MIT
 - Code dependency: SDL2

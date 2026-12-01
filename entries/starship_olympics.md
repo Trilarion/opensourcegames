@@ -4,7 +4,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS
 - Keyword: arcade, 2D, multiplayer local, top-down
-- Code repository: https://github.com/notapixelstudio/starship-olympics.git (@created 2018, @stars 486, @forks 39)
+- Code repository: https://github.com/notapixelstudio/starship-olympics.git (@created 2018, @stars 528, @forks 55)
 - Code language: GDScript
 - Code license: MIT
 - Code dependency: Godot

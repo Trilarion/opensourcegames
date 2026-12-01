@@ -7,7 +7,7 @@
 - Download: https://www.ganggarrison.com/downloads.html
 - Platform: Windows
 - Keyword: action, content open, demake, multiplayer online, remake or clone
-- Code repository: https://github.com/Gang-Garrison-2/Gang-Garrison-2.git (@created 2014, @stars 75, @forks 45)
+- Code repository: https://github.com/Gang-Garrison-2/Gang-Garrison-2.git (@created 2014, @stars 121, @forks 50)
 - Code language: GameMaker Language
 - Code license: MPL-2.0
 - Code dependency: GameMaker

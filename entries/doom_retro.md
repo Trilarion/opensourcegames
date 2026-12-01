@@ -6,7 +6,7 @@
 - Download: https://github.com/bradharding/doomretro/releases
 - Platform: Windows
 - Keyword: action, content commercial, original required, remake or clone
-- Code repository: https://github.com/bradharding/doomretro.git (@created 2013, @stars 613, @forks 77)
+- Code repository: https://github.com/bradharding/doomretro.git (@created 2013, @stars 785, @forks 95)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Code dependency: SDL2

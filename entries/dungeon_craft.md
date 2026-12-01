@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://sourceforge.net/projects/uaf/files/
 - Keyword: role playing, remake or clone
-- Code repository: https://github.com/grannypron/uaf.git, https://codeberg.org/osgames/uaf.git (import of cvs)
+- Code repository: https://github.com/grannypron/uaf.git (@created 2020, @stars 32, @forks 9), https://codeberg.org/osgames/uaf.git (import of cvs)
 - Code language: C++
 - Code license: GPL-2.0
 - Developer: LurchBrick, manikus, nologgie, Paul R. Stevens, Paul Stevens, Richard Turner, Tarlanon

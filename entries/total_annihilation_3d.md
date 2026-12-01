@@ -6,7 +6,7 @@
 - State: beta, inactive since 2017
 - Platform: Windows, Linux, macOS
 - Keyword: strategy, content commercial, original required (?), real-time, remake or clone
-- Code repository: https://github.com/zuzuf/TA3D.git (@created 2017, @stars 52, @forks 7)
+- Code repository: https://github.com/zuzuf/TA3D.git (@created 2017, @stars 65, @forks 8)
 - Code language: C++, C, Lua
 - Code license: GPL-2.0
 - Developer: Damien GERARD, zuzuf

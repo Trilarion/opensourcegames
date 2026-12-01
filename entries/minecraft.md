@@ -4,7 +4,7 @@
 - Inspiration: Minecraft
 - State: beta
 - Keyword: simulation, content free, remake or clone, voxel
-- Code repository: https://github.com/benkyd/Minecraft.git (@created 2019, @stars 51, @forks 7)
+- Code repository: https://github.com/benkyd/Minecraft.git (@created 2019, @stars 62, @forks 10)
 - Code language: C++, C
 - Code license: MIT
 - Developer: Benjamin Kyd

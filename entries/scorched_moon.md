@@ -4,7 +4,7 @@
 - Inspiration: Moonbase Commander
 - State: beta
 - Keyword: strategy, remake or clone
-- Code repository: https://github.com/Scorched-Moon/server.git (@created 2015, @stars 7, @forks 1), https://github.com/Scorched-Moon/client.git (@add, @created 2015, @stars 9, @forks 2)
+- Code repository: https://github.com/Scorched-Moon/server.git (@created 2015, @stars 7, @forks 2), https://github.com/Scorched-Moon/client.git (@add, @created 2015, @stars 10, @forks 3)
 - Code language: Python
 - Code license: GPL-3.0
 - Code dependency: PGU, pygame

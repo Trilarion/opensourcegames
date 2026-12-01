@@ -5,7 +5,7 @@
 - State: beta, inactive since 2023
 - Platform: Windows, Linux, macOS
 - Keyword: action, adventure, role playing, 2D, multiplayer
-- Code repository: https://github.com/loudsmilestudios/TetraForce.git
+- Code repository: https://github.com/loudsmilestudios/TetraForce.git (@created 2019, @stars 673, @forks 71)
 - Code language: GDScript
 - Code license: MIT
 - Code dependency: Godot

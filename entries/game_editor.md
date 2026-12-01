@@ -5,7 +5,7 @@
 - Download: http://game-editor.com/static/Download.html
 - Platform: Windows, Linux, macOS, iOS
 - Keyword: game engine, 2D, editor
-- Code repository: https://github.com/game-editor/game-editor.git (@created 2013, @stars 28, @forks 18)
+- Code repository: https://github.com/game-editor/game-editor.git (@created 2013, @stars 40, @forks 19)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Developer: Leland Dawson, skydereign

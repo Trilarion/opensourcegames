@@ -6,7 +6,7 @@
 - Download: https://github.com/aarcangeli/Serious-Sam-Android/releases
 - Platform: Android
 - Keyword: adventure, content commercial, original required, remake or clone
-- Code repository: https://github.com/aarcangeli/Serious-Sam-Android.git (@created 2019, @stars 65, @forks 22)
+- Code repository: https://github.com/aarcangeli/Serious-Sam-Android.git (@created 2019, @stars 91, @forks 33)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Developer: Alessandro Arcangeli, Robert MacGregor, Skyrimus, SLAwww, Zi

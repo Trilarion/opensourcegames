@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Web
 - Keyword: simulation, remake or clone
-- Code repository: https://github.com/graememcc/micropolisJS.git (@created 2013, @stars 619, @forks 92)
+- Code repository: https://github.com/graememcc/micropolisJS.git (@created 2013, @stars 739, @forks 127)
 - Code language: JavaScript
 - Code license: GPL-3.0
 - Developer: Graeme McCutcheon

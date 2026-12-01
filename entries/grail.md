@@ -4,7 +4,7 @@
 - State: beta, inactive since 2013
 - Platform: Linux
 - Keyword: adventure, game engine, 2D, point & click
-- Code repository: https://github.com/Droggelbecher/Grail.git (@created 2010, @stars 32, @forks 4)
+- Code repository: https://github.com/Droggelbecher/Grail.git (@created 2010, @stars 33, @forks 4)
 - Code language: C++, Lua
 - Code license: GPL-3.0
 - Code dependency: SDL

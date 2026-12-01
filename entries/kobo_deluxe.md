@@ -6,7 +6,7 @@
 - Download: http://olofson.net/kobodl/download.html
 - Platform: Windows, Linux, macOS
 - Keyword: action, 2D, content open, scrolling, shooter, space
-- Code repository: https://github.com/olofson/kobodeluxe.git
+- Code repository: https://github.com/olofson/kobodeluxe.git (@created 2020, @stars 22, @forks 8)
 - Code language: C, C++
 - Code license: GPL-2.0 (LGPL?)
 - Code dependency: SDL

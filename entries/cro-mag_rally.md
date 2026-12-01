@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: arcade, content open, multiplayer competitive + split-screen, racing, remake or clone
-- Code repository: https://github.com/jorio/CroMagRally.git
+- Code repository: https://github.com/jorio/CroMagRally.git (@created 2022, @stars 179, @forks 26)
 - Code language: C
 - Code license: CC-BY-SA-4.0
 

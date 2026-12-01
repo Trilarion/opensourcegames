@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://colobot.info/download-colobot-gold/
 - Keyword: strategy, content open, programming, real-time, remake or clone
-- Code repository: https://github.com/colobot/colobot.git (@created 2012, @stars 1073, @forks 187)
+- Code repository: https://github.com/colobot/colobot.git (@created 2012, @stars 1267, @forks 215)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: SDL2

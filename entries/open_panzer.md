@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Web
 - Keyword: strategy, online, remake or clone, tiles, turn-based
-- Code repository: https://github.com/nicupavel/openpanzer.git (@created 2012, @stars 151, @forks 39)
+- Code repository: https://github.com/nicupavel/openpanzer.git (@created 2012, @stars 194, @forks 51)
 - Code language: JavaScript
 - Code license: GPL-2.0
 - Developer: Iulian Luca, Nicu Pavel

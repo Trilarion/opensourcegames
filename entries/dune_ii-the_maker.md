@@ -7,7 +7,7 @@
 - Download: https://dune2themaker.fundynamic.com/releases/
 - Platform: Windows
 - Keyword: strategy, real-time, remake or clone
-- Code repository: https://github.com/Fundynamic/dune2themaker4j.git (@created 2012, @stars 59, @forks 19)
+- Code repository: https://github.com/Fundynamic/dune2themaker4j.git (@created 2012, @stars 63, @forks 22)
 - Code language: Java
 - Code license: MIT
 - Developer: Arjen van der Ende, Stefan Hendriks

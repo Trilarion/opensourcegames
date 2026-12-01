@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Web
 - Keyword: adventure, content commercial, engine, original required, remake or clone
-- Code repository: https://github.com/LBALab/lba2remake.git (@created 2018, @stars 245, @forks 37)
+- Code repository: https://github.com/LBALab/lba2remake.git (@created 2018, @stars 290, @forks 45)
 - Code language: TypeScript
 - Code license: MIT
 - Code dependency: Three.js, React

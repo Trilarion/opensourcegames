@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://rephial.org/release
 - Keyword: role playing, roguelike
-- Code repository: https://github.com/angband/angband.git (@created 2010, @stars 1247, @forks 331)
+- Code repository: https://github.com/angband/angband.git (@created 2010, @stars 1593, @forks 403)
 - Code language: C
 - Code license: GPL-2.0
 - Code dependency: SDL

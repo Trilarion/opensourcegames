@@ -4,7 +4,7 @@
 - Inspiration: Dark Reign: The Future of War
 - State: beta
 - Keyword: strategy, content free, real-time, remake or clone
-- Code repository: https://github.com/drogoganor/OpenDR.git (@created 2018, @stars 61, @forks 1)
+- Code repository: https://github.com/drogoganor/OpenDR.git (@created 2018, @stars 79, @forks 3)
 - Code language: C#
 - Code license: GPL-3.0
 - Code dependency: OpenRA

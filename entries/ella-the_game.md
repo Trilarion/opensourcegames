@@ -5,7 +5,7 @@
 - Play: https://poopjournal.rocks/EllaTheGame/play/
 - Platform: Windows, Linux, macOS, Android, Web
 - Keyword: arcade, endless runner, for kids
-- Code repository: https://github.com/Crazy-Marvin/EllaTheGame.git
+- Code repository: https://github.com/Crazy-Marvin/EllaTheGame.git (@created 2017, @stars 67, @forks 24)
 - Code language: C#
 - Code license: MIT
 - Code dependency: Unity

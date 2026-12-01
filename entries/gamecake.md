@@ -4,7 +4,7 @@
 - State: mature
 - Platform: Windows, Linux, macOS
 - Keyword: game engine
-- Code repository: https://github.com/xriss/gamecake.git (@created 2016, @stars 29, @forks 7)
+- Code repository: https://github.com/xriss/gamecake.git (@created 2016, @stars 36, @forks 7)
 - Code language: C, C++, Lua
 - Code license: MIT
 - Developer: Kriss, shi

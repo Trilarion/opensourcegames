@@ -4,7 +4,7 @@
 - Inspiration: The Binding of Isaac
 - State: beta, inactive since 2015
 - Keyword: role playing, content open, remake or clone, roguelike
-- Code repository: https://github.com/fasterthanlime/isaac-paper.git (@created 2013, @stars 65, @forks 3)
+- Code repository: https://github.com/fasterthanlime/isaac-paper.git (@created 2013, @stars 67, @forks 6)
 - Code language: ooc
 - Code license: MIT
 - Developer: "Amos Wenger (old)", Nat Schlagmann, nickvecellio, Ohmyne

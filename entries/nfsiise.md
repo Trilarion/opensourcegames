@@ -5,7 +5,7 @@
 - State: mature
 - Platform: Windows, Linux
 - Keyword: simulation, content commercial, original required, racing, remake or clone
-- Code repository: https://github.com/zaps166/NFSIISE.git (@created 2014, @stars 498, @forks 39)
+- Code repository: https://github.com/zaps166/NFSIISE.git (@created 2014, @stars 804, @forks 73)
 - Code language: C
 - Code license: MIT
 - Code dependency: SDL2

@@ -4,7 +4,7 @@
 - Inspiration: Tremulous
 - State: mature, inactive since 2009
 - Keyword: action, first-person, remake or clone, shooter
-- Code repository: https://github.com/Amanieu/tremfusion.git (@created 2013, @stars 14, @forks 9)
+- Code repository: https://github.com/Amanieu/tremfusion.git (@created 2013, @stars 21, @forks 9)
 - Code language: C
 - Code license: GPL-2.0
 - Code dependency: ioquake3

@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://github.com/LagoLunatic/wwrando/releases
 - Keyword: tool, content commercial
-- Code repository: https://github.com/LagoLunatic/wwrando.git (@created 2018, @stars 360, @forks 84)
+- Code repository: https://github.com/LagoLunatic/wwrando.git (@created 2018, @stars 429, @forks 96)
 - Code language: Python, Assembly
 - Code license: MIT
 - Developer: Aelire, Dereck Miller, Dylan Ascencio, JarheadHME, Jonathan Tan, LagoLunatic, Nabil Boutemeur, wooferzfg

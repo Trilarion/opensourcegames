@@ -4,7 +4,7 @@
 - State: mature, inactive since 2018
 - Platform: Windows
 - Keyword: tool, content open
-- Code repository: https://github.com/marukrap/ProceduralMapGenerator.git (@created 2017, @stars 201, @forks 23)
+- Code repository: https://github.com/marukrap/ProceduralMapGenerator.git (@created 2017, @stars 223, @forks 25)
 - Code language: C++
 - Code license: MIT
 - Developer: Maru

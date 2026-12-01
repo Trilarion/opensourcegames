@@ -6,7 +6,7 @@
 - Download: https://github.com/SimonLarsen/duckmarines/releases
 - Platform: Windows, Linux, macOS
 - Keyword: puzzle, content open, remake or clone
-- Code repository: https://github.com/SimonLarsen/duckmarines.git
+- Code repository: https://github.com/SimonLarsen/duckmarines.git (@created 2013, @stars 122, @forks 18)
 - Code language: Lua
 - Code license: zlib
 - Code dependency: LÖVE

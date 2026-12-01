@@ -6,7 +6,7 @@
 - Download: https://github.com/sgadrat/super-tilt-bro/releases
 - Platform: Web
 - Keyword: platform, content open, multiplayer competitive, remake or clone
-- Code repository: https://github.com/sgadrat/super-tilt-bro.git (@created 2016, @stars 120, @forks 11)
+- Code repository: https://github.com/sgadrat/super-tilt-bro.git (@created 2016, @stars 160, @forks 19)
 - Code language: Assembly, Python
 - Code license: WTFPL
 - Developer: Sylvain Gadrat

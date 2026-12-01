@@ -58,31 +58,35 @@ def _statistics_from_project(project, languages: dict[str, float]) -> dict:
 
 
 def retrieve_repos_statistics(names: list[str], token: str | None = None,
-                              wants_cancel: Callable[[], bool] | None = None) -> dict[str, dict | None] | None:
+                              wants_cancel: Callable[[], bool] | None = None,
+                              progress: Callable[[int, int], None] | None = None) -> dict[str, dict | None] | None:
     """
     Retrieves the statistics of several projects, two requests per project (project and languages).
 
     names: project names in the style namespace/name
     token: optional GitLab token (higher rate limits)
     wants_cancel: checked before every project, if it returns True the retrieval stops
+    progress: called as progress(done, total) with the number of projects done after every project
     Returns the statistics (see _statistics_from_project) by name, None for projects that were not found, or None as
     a whole if cancelled.
     """
     gitlab_client = client(token)
     result = {}
-    for name in names:
+    for number, name in enumerate(names):
         if wants_cancel and wants_cancel():
             return None
         try:
             project = gitlab_client.projects.get(name)
         except GitlabGetError as exception:
-            if exception.response_code == 404:
-                result[name] = None
-                continue
-            raise
-        languages = project.languages()
-        assert isinstance(languages, dict)
-        result[name] = _statistics_from_project(project, languages)
+            if exception.response_code != 404:
+                raise
+            result[name] = None
+        else:
+            languages = project.languages()
+            assert isinstance(languages, dict)
+            result[name] = _statistics_from_project(project, languages)
+        if progress:
+            progress(number + 1, len(names))
     return result
 
 

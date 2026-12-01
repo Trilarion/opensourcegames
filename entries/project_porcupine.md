@@ -4,7 +4,7 @@
 - Inspiration: Dwarf Fortress, RimWorld
 - State: beta, inactive since 2019
 - Keyword: strategy, content free, similar, space
-- Code repository: https://github.com/OrderOfThePorcupine/ProjectPorcupine.git (@created 2017, @stars 289, @forks 90)
+- Code repository: https://github.com/OrderOfThePorcupine/ProjectPorcupine.git (@created 2017, @stars 325, @forks 89)
 - Code language: C#
 - Code license: GPL-3.0
 - Code dependency: Unity

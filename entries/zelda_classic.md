@@ -6,7 +6,7 @@
 - Download: https://www.zeldaclassic.com/downloads/
 - Platform: Windows
 - Keyword: role playing
-- Code repository: https://github.com/ZQuestClassic/ZQuestClassic.git (@created 2015, @stars 446, @forks 79)
+- Code repository: https://github.com/ZQuestClassic/ZQuestClassic.git (@created 2015, @stars 574, @forks 94)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Developer: Connor Clark, DimiPZC, Emily, evouga, Gleeok, Peter Hull, PlanNineFromOuterSpace, Saffith, Samuel Hoyt, SyrianBallaS, venrob, ZoriaRPG

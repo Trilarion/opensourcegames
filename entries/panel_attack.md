@@ -4,7 +4,7 @@
 - Inspiration: Tetris Attack
 - State: beta
 - Keyword: puzzle, remake or clone, skill
-- Code repository: https://github.com/sharpobject/panel-attack.git (@created 2011, @stars 53, @forks 10)
+- Code repository: https://github.com/sharpobject/panel-attack.git (@created 2011, @stars 56, @forks 9)
 - Code language: Lua
 - Code license: zlib
 - Code dependency: LÖVE

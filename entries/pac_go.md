@@ -4,7 +4,7 @@
 - Inspiration: Pac-Man
 - State: mature
 - Keyword: arcade, content open, remake or clone
-- Code repository: https://github.com/danicat/pacgo.git (@created 2018, @stars 1183, @forks 139)
+- Code repository: https://github.com/danicat/pacgo.git (@created 2018, @stars 1225, @forks 136)
 - Code language: Go
 - Code license: MIT
 - Developer: Daniela Petruzalek

@@ -6,7 +6,7 @@
 - Download: https://ioquake3.org/get-it/
 - Platform: Windows, Linux, macOS
 - Keyword: action, game engine, content commercial, original required, remake or clone, shooter
-- Code repository: https://github.com/ioquake/ioq3.git (@created 2012, @stars 2274, @forks 509)
+- Code repository: https://github.com/ioquake/ioq3.git (@created 2012, @stars 2881, @forks 628)
 - Code language: C
 - Code license: GPL-2.0
 - Code dependency: SDL2

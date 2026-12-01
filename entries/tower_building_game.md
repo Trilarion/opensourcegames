@@ -5,7 +5,7 @@
 - Play: https://iamkun.github.io/tower_game/
 - Platform: Web
 - Keyword: arcade
-- Code repository: https://github.com/iamkun/tower_game.git (@created 2018, @stars 1469, @forks 399)
+- Code repository: https://github.com/iamkun/tower_game.git (@created 2018, @stars 1623, @forks 453)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: iamkun

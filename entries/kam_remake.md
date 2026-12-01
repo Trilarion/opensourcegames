@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://www.kamremake.com/download/
 - Keyword: strategy, content commercial, original required, real-time, remake or clone
-- Code repository: https://github.com/Kromster80/kam_remake.git (@created 2015, @stars 345, @forks 87)
+- Code repository: https://github.com/Kromster80/kam_remake.git (@archived, @created 2015, @stars 378, @forks 124)
 - Code language: Pascal
 - Code license: AGPL-3.0
 - Developer: AlexandrV, Andreus, atee86, Dan, Dávid Kocsis, gemGreg, HanselVanKansel, Ilya, Krom Stern, Laura, Lewin, Maciej Miara, Marcin, Rey, shpakovivan, Thimo, vqw

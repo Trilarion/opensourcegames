@@ -4,7 +4,7 @@
 - Inspiration: Cave Story
 - State: mature
 - Keyword: platform, content open, remake or clone
-- Code repository: https://github.com/nxengine/nxengine-evo.git (@created 2014, @stars 461, @forks 79)
+- Code repository: https://github.com/nxengine/nxengine-evo.git (@created 2014, @stars 556, @forks 89)
 - Code language: C++, C
 - Code license: GPL-3.0
 - Code dependency: SDL2

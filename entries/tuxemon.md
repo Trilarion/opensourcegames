@@ -6,7 +6,7 @@
 - Download: https://www.tuxemon.org/download.html
 - Platform: Windows, Linux, macOS, Android
 - Keyword: role playing, remake or clone, turn-based
-- Code repository: https://github.com/Tuxemon/Tuxemon.git (@created 2014, @stars 868, @forks 186)
+- Code repository: https://github.com/Tuxemon/Tuxemon.git (@created 2014, @stars 1201, @forks 252)
 - Code language: Python
 - Code license: GPL-3.0
 - Code dependency: neteria, pygame, PyTMX

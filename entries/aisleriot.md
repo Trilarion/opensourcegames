@@ -5,7 +5,7 @@
 - Download: https://github.com/GNOME/aisleriot/releases
 - Platform: Linux
 - Keyword: arcade, cards (patience), content open
-- Code repository: https://github.com/GNOME/aisleriot.git (@created 2012, @stars 23, @forks 10)
+- Code repository: https://github.com/GNOME/aisleriot.git (@created 2012, @stars 43, @forks 13)
 - Code language: C, Scheme
 - Code license: GPL-3.0
 - Assets license: GPL-3.0

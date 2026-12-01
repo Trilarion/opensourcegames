@@ -6,7 +6,7 @@
 - Download: https://github.com/iortcw/iortcw/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, first-person, remake or clone, shooter
-- Code repository: https://github.com/iortcw/iortcw.git (@created 2015, @stars 566, @forks 73)
+- Code repository: https://github.com/iortcw/iortcw.git (@created 2015, @stars 777, @forks 111)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Code dependency: OpenAL, SDL

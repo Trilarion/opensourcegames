@@ -6,7 +6,7 @@
 - Download: https://stabyourself.net/mari0/#download
 - Platform: Windows, Linux, macOS
 - Keyword: platform, puzzle, remake or clone
-- Code repository: https://github.com/Stabyourself/mari0.git (@created 2012, @stars 617, @forks 102)
+- Code repository: https://github.com/Stabyourself/mari0.git (@created 2012, @stars 787, @forks 130)
 - Code language: Lua
 - Code license: MIT
 - Code dependency: LÖVE

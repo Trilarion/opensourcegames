@@ -4,7 +4,7 @@
 - Media: https://en.wikipedia.org/wiki/Sintel_The_Game
 - State: beta, inactive since 2014
 - Keyword: adventure
-- Code repository: https://github.com/jonburesh/sintelgame.git (@created 2013, @stars 95, @forks 21)
+- Code repository: https://github.com/jonburesh/sintelgame.git (@created 2013, @stars 107, @forks 22)
 - Code language: Python
 - Code license: MIT
 - Code dependency: Blender Game Engine

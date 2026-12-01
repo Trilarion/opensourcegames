@@ -5,7 +5,7 @@
 - Inspiration: MechCommander 2
 - State: beta, inactive since 2013
 - Keyword: action, mech, remake or clone
-- Code repository: https://github.com/Echelon9/mechcommander2-open.git (@created 2012, @stars 27, @forks 7)
+- Code repository: https://github.com/Echelon9/mechcommander2-open.git (@created 2012, @stars 31, @forks 9)
 - Code language: C++
 - Code license: MS-PL
 - Developer: Echelon9

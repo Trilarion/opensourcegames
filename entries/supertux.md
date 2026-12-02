@@ -7,7 +7,7 @@
 - Download: https://www.supertux.org/download.html, https://github.com/SuperTux/supertux/releases
 - Platform: Windows, Linux, macOS
 - Keyword: platform, content open, remake or clone
-- Code repository: https://github.com/SuperTux/supertux.git (@created 2013, @stars 3229, @forks 636)
+- Code repository: https://github.com/SuperTux/supertux.git (@created 2013, @stars 3230, @forks 640)
 - Code language: C++
 - Code license: GPL-3.0
 - Code dependency: Boost, SDL2

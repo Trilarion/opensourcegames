@@ -7,7 +7,7 @@
 - Download: https://unvanquished.net/download/
 - Platform: Windows, Linux, macOS
 - Keyword: action, shooter
-- Code repository: https://github.com/Unvanquished/Unvanquished.git (@created 2011, @stars 1132, @forks 189), https://github.com/DaemonEngine/Daemon.git (@add, @created 2015, @stars 399, @forks 76)
+- Code repository: https://github.com/Unvanquished/Unvanquished.git (@created 2011, @stars 1133, @forks 189), https://github.com/DaemonEngine/Daemon.git (@add, @created 2015, @stars 399, @forks 76)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Assets license: CC-BY-SA-2.5

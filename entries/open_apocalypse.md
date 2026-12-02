@@ -5,7 +5,7 @@
 - State: beta
 - Download: https://github.com/OpenApoc/OpenApoc/releases
 - Keyword: strategy, content commercial, original required (X-Com Apocalypse), remake or clone
-- Code repository: https://github.com/OpenApoc/OpenApoc.git (@created 2014, @stars 609, @forks 121)
+- Code repository: https://github.com/OpenApoc/OpenApoc.git (@created 2014, @stars 608, @forks 121)
 - Code language: C++
 - Code license: MIT
 - Code dependency: SDL2

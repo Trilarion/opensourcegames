@@ -5,7 +5,7 @@
 - State: beta
 - Download: https://github.com/lavenderdotpet/LibreQuake/releases
 - Keyword: action, content open, remake or clone, shooter
-- Code repository: https://github.com/lavenderdotpet/LibreQuake.git (@created 2019, @stars 873, @forks 67)
+- Code repository: https://github.com/lavenderdotpet/LibreQuake.git (@created 2019, @stars 874, @forks 67)
 - Code language: Python
 - Code license: 3-clause BSD
 - Developer: cypress, maikmerten, MissLav, MissLavender, Nolcoz, Ospaggi, RandomBrushes, ZungryWare

@@ -6,7 +6,7 @@
 - State: mature
 - Download: https://springrts.com/wiki/Download
 - Keyword: game engine, strategy, real-time, remake or clone
-- Code repository: https://github.com/spring/spring.git (@created 2008, @stars 4044, @forks 866), https://git.code.sf.net/p/springrts/code
+- Code repository: https://github.com/spring/spring.git (@created 2008, @stars 4047, @forks 865), https://git.code.sf.net/p/springrts/code
 - Code language: C++, C, Lua
 - Code license: GPL-2.0
 - Developer: -jK-, 12345swordy, abma, Achim Königs, Beherith, Benoit Pothier, Bernd Schmidt, Betalord, Chris Han, CommanderSpice, daftalx, Daniel, DeadnightWarrior, Dmitry Marakasov, Dmytry, Dylan Petonke, esainane, Eshed, Eshed Schacham, Eshed Shaham, FLOZi, Gajo Petrovic, George Hilios, gnibu, GoogleFrog, hoijui, Hugh Perkins, jcnossen, JeeZ, jk3064, Johan Rehnberg, Jose Luis Cercós Pita, Karl-R., lhog, Licho, LunaMoo, MadrMan, MajBoredom, Marek Baczyński, Matt Peterson, N0U, psarkozy, Rainer Müller, René Fritze, rlcevg, Robin Vobruba, Robin Westberg, rtri, Samuel Nicholas, Simon Logic, SpliFF, sprunk, Stefan Johansson, Tobi Vollebregt, Tom J Nowell, TurBoss, Yaribz, Yeha, yokosou, zerver

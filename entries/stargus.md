@@ -5,7 +5,7 @@
 - State: beta, inactive since 2010
 - Download: https://sourceforge.net/projects/stargus/files/
 - Keyword: strategy, content commercial, original required, remake or clone
-- Code repository: https://github.com/Wargus/stargus.git (@created 2015, @stars 180, @forks 34), https://svn.code.sf.net/p/stargus/code (svn), https://code.launchpad.net/stargus (bzr)
+- Code repository: https://github.com/Wargus/stargus.git (@created 2015, @stars 181, @forks 34), https://svn.code.sf.net/p/stargus/code (svn), https://code.launchpad.net/stargus (bzr)
 - Code language: C++, Lua
 - Code license: GPL-2.0
 - Code dependency: Stratagus

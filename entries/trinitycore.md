@@ -4,7 +4,7 @@
 - Inspiration: World of Warcraft
 - State: mature
 - Keyword: role playing, content commercial, multiplayer Local + Online + LAN, remake or clone
-- Code repository: https://github.com/TrinityCore/TrinityCore.git (@created 2010, @stars 10915, @forks 6498)
+- Code repository: https://github.com/TrinityCore/TrinityCore.git (@created 2010, @stars 10918, @forks 6501)
 - Code language: C++
 - Code license: GPL-2.0
 

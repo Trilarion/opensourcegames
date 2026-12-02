@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://sourceforge.net/projects/lincity-ng.berlios/files/
 - Keyword: simulation, city, remake or clone
-- Code repository: https://github.com/lincity-ng/lincity-ng.git (@created 2015, @stars 656, @forks 116)
+- Code repository: https://github.com/lincity-ng/lincity-ng.git (@created 2015, @stars 657, @forks 116)
 - Code language: C++
 - Code license: GPL-2.0
 - Developer: dbear496, Edu Garcia, Tomohiro, Valeri, Wolfgang Becker

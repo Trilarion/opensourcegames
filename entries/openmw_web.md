@@ -6,7 +6,7 @@
 - Play: https://morrowind.virtastic.app/
 - Platform: Web
 - Keyword: game engine, role playing, content commercial, original required (Morrowind), remake or clone
-- Code repository: https://github.com/Virtastic/openmw-web.git (@created 2026, @stars 153, @forks 21)
+- Code repository: https://github.com/Virtastic/openmw-web.git (@created 2026, @stars 154, @forks 21)
 - Code language: C++
 - Code license: GPL-3.0
 - Developer: Virtastic

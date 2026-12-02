@@ -5,7 +5,7 @@
 - Play: http://adarkroom.doublespeakgames.com/
 - Platform: Web
 - Keyword: simulation, text-based
-- Code repository: https://github.com/doublespeakgames/adarkroom.git (@created 2013, @stars 8431, @forks 1867)
+- Code repository: https://github.com/doublespeakgames/adarkroom.git (@created 2013, @stars 8437, @forks 1870)
 - Code language: JavaScript
 - Code license: MPL-2.0
 - Developer: AetherSeed, Andrea Rendine, Andrew Ardill, Blake Grotewold, David Stark, Dušan Juretić, Eimis Karpicius, Elia Paola Falcon Gastelum, grotewold, hun0975, James, "Jeong, YunWon", Jonathon Orsi, lilj, Lucas Lois, LucidCrux, Matt Rasmus, Michael Townsend, Olexandr Nesterenko, pacharan, Spencer, Thilo Voigt, Travis Weston, vanadar

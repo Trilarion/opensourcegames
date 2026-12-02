@@ -1,40 +1,45 @@
 """
+Synchronization with osgameclones (https://osgameclones.com, the YAML files of its repository).
 
-osgameclones has the following fields:
-'updated', 'video', 'repo', 'license', 'originals', 'status', 'multiplayer', 'info', 'lang', 'feed', 'content', 'images', 'url', 'name', 'framework', 'type', 'development'
+Legacy script (run as module, see AGENTS.md, the settings are the parameters of main()). Reads our entries and the osgameclones data from a local clone of the
+osgameclones repository (expected next to this repository as 11_osgameclones.git) and then
+- removes the ignored osgameclones entries (osgc_ignored_entries) and our rejected entries (is_rejected),
+- renames osgameclones entries to our names (osgc_name_aliases) and converts their licenses (osgc_licenses_map),
+- prints the differences of the fields for entries contained in both (matched by name),
+- optionally downloads missing screenshots for entries contained in both,
+- creates new (incomplete) entries for osgameclones entries that we do not have (at most
+  maximal_newly_created_entries per run, completed manually afterwards),
+- prints our entries with an inspiration that osgameclones does not have.
+The results are printed and reviewed manually, nothing is sent to osgameclones.
 
-mandatory fields are: 'name', 'license', 'type', 'originals'
-
-possible values:
-osgc-development: active(337), complete(32), halted(330), sporadic(129), very active(6)
-osgc-multiplayer: Co-op(5), Competitive(13), Hotseat(3), LAN(17), Local(3), Matchmaking(1), Online(33), Split-screen(7)
-osgc-type: clone(171), remake(684), similar(11), tool(7)
-osgc-status: playable(274), semi-playable(34), unplayable(34)
-osgc-license: ['AFL3', 'AGPL3', 'Apache', 'Artistic', 'As-is', 'BSD', 'BSD2', 'BSD4', 'bzip2', 'CC-BY', 'CC-BY-NC', 'CC-BY-NC-ND', 'CC-BY-NC-SA', 'CC-BY-SA', 'CC0', 'Custom', 'GPL2', 'GPL3', 'IJG', 'ISC', 'JRL', 'LGPL2', 'LGPL3', 'Libpng', 'MAME', 'MIT', 'MPL', 'MS-PL', 'Multiple', 'NGPL', 'PD', 'WTFPL', 'Zlib']
-osgc-content: commercial(104), free(32), open(61), swappable(5)
+The fields of osgameclones are defined in schema/games.yaml of the osgameclones repository (field names and allowed
+values change from time to time, the field statistics printed by this script show the current ones). Last checked
+2026-12: added, content, development, feed, frameworks, images, info, langs, licenses, multiplayer, name, originals,
+repo, status, type, updated, url, video (in the schema also: ai, platforms). Mandatory: name, originals, type, status,
+langs, licenses, updated (and platforms).
 
 Mapping osgameclones -> ours
 
-name -> name
-type -> keywords, description
-originals -> keywords
-repo -> code repository
-url -> home
-feed (-> home)
-development -> state
-status -> state
-multiplayer -> keywords
-lang -> code language
-framework -> code dependencies
-license -> code license / assets license
-content -> keywords
-info -> after fields
-updated not used
-images not used
-video: not used
+name -> Title
+originals -> Inspiration
+type -> Keyword (remake, clone -> "remake or clone")
+repo -> Code repository
+url -> Home
+development -> State (halted -> inactive)
+status -> State (playable -> mature, semi-playable/unplayable -> beta, N/A or none -> ?)
+multiplayer -> Keyword (multiplayer ...)
+langs -> Code language
+frameworks -> Code dependency
+licenses -> Code license / Assets license (converted with osgc_licenses_map)
+content -> Keyword (content ...)
+info -> Note
+images -> screenshots (optional download)
+added, updated, feed, video: not used
 """
 
-# TODO also ignore our rejected entries
+import pathlib
+from collections.abc import Iterable
+from typing import Any
 
 from ruamel.yaml import YAML
 import requests
@@ -43,7 +48,7 @@ from PIL import Image
 from osgl import constants as c, utils as u, osg, rejected
 
 # mapping from their names to our names (means that likely the names should change on osgameclones)
-osgc_name_aliases = {'4DTris': '4D-TRIS', 'fheroes2': 'Free Heroes 2',
+osgc_name_aliases: dict[str, str] = {'4DTris': '4D-TRIS', 'fheroes2': 'Free Heroes 2',
                      'Duke3d_win32': 'Duke3d_w32', 'GNOME Atomix': 'Atomix', 'Head over Heels 2': 'Head over Heels',
                      'mewl': 'M.E.W.L.', 'LinWarrior': 'Linwarrior 3D', 'Mice Men Remix': 'Mice Men: Remix',
                      'OpenApoc': 'Open Apocalypse', 'open-cube': 'Open Cube',
@@ -70,15 +75,15 @@ osgc_name_aliases = {'4DTris': '4D-TRIS', 'fheroes2': 'Free Heroes 2',
                      'tetris - Just another Tetris™ clone': 'Just another Tetris™ clone', 'Sonic 3: Angel Island Revistied': 'Sonic 3: Angel Island Revisited',
                      '1010! Klooni': 'Klooni 1010!'}
 
-# conversion between licenses syntax them and us
-osgc_licenses_map = {'GPL2': 'GPL-2.0', 'GPL3': 'GPL-3.0', 'AGPL3': 'AGPL-3.0', 'LGPL3': 'LGPL-3.0',
+# conversion of their license names to ours (licenses not in here are kept as they are)
+osgc_licenses_map: dict[str, str] = {'GPL2': 'GPL-2.0', 'GPL3': 'GPL-3.0', 'AGPL3': 'AGPL-3.0', 'LGPL3': 'LGPL-3.0',
                      'LGPL2': 'LGPL-2.0 or 2.1?', 'MPL': 'MPL-2.0', 'Apache': 'Apache-2.0',
                      'Artistic': 'Artistic License', 'Zlib': 'zlib', 'PD': 'Public domain', 'AFL3': 'AFL-3.0',
-                     'BSD2': '2-clause BSD', 'JRL': 'Java Research License'}
+                     'BSD2': '2-clause BSD', 'BSD4': '4-clause BSD', 'BSL': 'BSL-1.0', 'JRL': 'Java Research License',
+                     'NGPL': 'NetHack General Public License'}
 
-# ignored osgc entries (for various reasons like unclear license etc.)
-# TODO need to check them again and add to rejected list (if I find out why), also ask for appropriate licenses
-osgc_ignored_entries = ["A Mouse's Vengeance", 'achtungkurve.com', 'AdaDoom3', 'Agendaroids', 'Alien 8', 'Ard-Reil',
+# ignored osgc entries by name (for various reasons like unclear license etc.), in addition to our rejected entries
+osgc_ignored_entries: list[str] = ["A Mouse's Vengeance", 'achtungkurve.com', 'AdaDoom3', 'Agendaroids', 'Alien 8', 'Ard-Reil',
                         'Balloon Fight', 'bladerunner (Engine within SCUMMVM)', 'Block Shooter', 'Bomb Mania Reloaded',
                         'boulder-dash', 'Cannon Fodder', 'Contra_remake', 'CosmicArk-Advanced', 'datastorm',
                         'Deuteros X', 'Minesweeper (DouglasMeyer)', 'Minesweeper (Vue.js)',
@@ -91,10 +96,13 @@ osgc_ignored_entries = ["A Mouse's Vengeance", 'achtungkurve.com', 'AdaDoom3', '
                         'Amnesia: The Dark Descent (rework)', 'pacman (harto)']
 
 
-def unique_field_contents(entries, field):
+def unique_field_contents(entries: list[dict], field: str) -> list[str]:
     """
-    Iterates through a list of dictionaries, adds the field content to a unique content set and then returns the set
-    as ordered list.
+    Collects the distinct values of a field over all entries (used for printing which values osgameclones uses).
+
+    :param entries: the entries as dictionaries, entries without the field are skipped
+    :param field: the field name, its content can be a single string or a list of strings
+    :return: the distinct values, sorted case-insensitively
     """
     unique_content = set()
     for entry in entries:
@@ -108,14 +116,17 @@ def unique_field_contents(entries, field):
     return unique_content
 
 
-def compare_sets(a, b, name, limit=None):
+def compare_sets(a: Iterable[str], b: Iterable[str], name: str, limit: str | None = None) -> str:
     """
-    Given two sets, a and b, calculates the differences of each with respect to the other and prints the differences out.
-    :param limit: 'notus', 'notthem'
-    :param a: them
-    :param b: us
-    :param name: prefix in output
-    :return: String that summarizes the differences.
+    Compares the values of a field in osgameclones (a) and with us (b) and describes the differences in both
+    directions.
+
+    :param a: the values in osgameclones ("them")
+    :param b: the values with us ("us")
+    :param name: name of the compared field(s), prefix of each output line
+    :param limit: None reports both directions, 'notus' only values that we have and they don't (" : them : "),
+        'notthem' only values that they have and we don't (" : us : ")
+    :return: one line per reported direction, empty if there is no reported difference
     """
     p = ''
     if not isinstance(a, set):
@@ -131,10 +142,13 @@ def compare_sets(a, b, name, limit=None):
     return p
 
 
-def create_many_to_one_mapping(map):
+def create_many_to_one_mapping(map: dict[tuple, Any]) -> dict:
     """
+    Expands a mapping from tuples of keys to a value into a mapping from each single key to that value.
+    Example: {('a', 'b'): 1} gives {'a': 1, 'b': 1}.
 
-    :return:
+    :param map: mapping from tuples of keys to values
+    :return: mapping from every single key to its value
     """
     result = {}
     for k, v in map.items():
@@ -143,12 +157,12 @@ def create_many_to_one_mapping(map):
     return result
 
 
-# conversion of osgc status to our state
-osgc_status_map = create_many_to_one_mapping(
-    {(None,): '?', ('playable',): 'mature', ('semi-playable', 'unplayable'): 'beta'})
+# conversion of osgc status to our state (None means no status given, N/A is used for tools)
+osgc_status_map: dict[str | None, str] = create_many_to_one_mapping(
+    {(None, 'N/A'): '?', ('playable',): 'mature', ('semi-playable', 'unplayable'): 'beta'})
 
 
-def osgc_type_to_keywords(game_type):
+def osgc_type_to_keywords(game_type: str | list[str] | None) -> list[str]:
     """
     Converts the osgc type (a single string or a list of strings) to our keywords. The osgc types 'remake' and 'clone'
     both map to our single keyword for remakes and clones, other types are kept as they are.
@@ -168,438 +182,515 @@ def osgc_type_to_keywords(game_type):
     return keywords
 
 
-if __name__ == "__main__":
+def _comparable_urls(urls: str | list[str] | None) -> set[str]:
+    """
+    Converts URLs (a single string, a list of strings or None) to a set of stripped, case-folded URLs that can be
+    compared with each other. Empty URLs are dropped.
+    """
+    if urls is None:
+        return set()
+    if isinstance(urls, str):
+        urls = [urls]
+    return {u.strip_url(url.strip()).casefold() for url in urls if url.strip()}
 
-    # some parameter
-    similarity_threshold = 0.8
-    maximal_newly_created_entries = 20
-    check_similar_names = False
-    download_missing_screenshots = False
 
-    # paths
-    root_path = c.root_path
+def is_rejected(osgc_entry: dict, rejected_entries: list[dict[str, str | list[str]]]) -> tuple[bool, str | None]:
+    """
+    Tests if an osgameclones entry is one of our rejected entries.
+
+    An entry is rejected if one of its URLs (fields 'url' and 'repo') is also a URL of a rejected entry. An entry with
+    the same name as a rejected entry is rejected too, unless both have URLs and none of them is shared; then the
+    names are likely the same by accident and the entry is kept, with a warning that should be checked manually.
+
+    :param osgc_entry: the osgameclones entry as dictionary (with 'name' and optionally 'url' and 'repo')
+    :param rejected_entries: the rejected entries as read by rejected.read_rejected_file (with 'Title' and 'URLs')
+    :return: tuple (is rejected, warning or None)
+    """
+    osgc_name = osgc_entry['name']
+    osgc_urls = _comparable_urls(osgc_entry.get('url')) | _comparable_urls(osgc_entry.get('repo'))
+    name_matches = []
+    for rejected_entry in rejected_entries:
+        rejected_urls = _comparable_urls(rejected_entry['URLs'])
+        if osgc_urls & rejected_urls:
+            return True, None
+        if rejected_entry['Title'] == osgc_name:
+            name_matches.append(rejected_urls)
+    if not name_matches:
+        return False, None
+    # same name, rejected if the URLs do not contradict this (one side has no URLs)
+    if not osgc_urls or any(not rejected_urls for rejected_urls in name_matches):
+        return True, None
+    warning = (f'{osgc_name} has the name of a rejected entry, but no URL in common '
+               f'({", ".join(sorted(osgc_urls))}), kept, please check')
+    return False, warning
+
+
+def _as_list(value: Any) -> list:
+    """
+    Returns a field value of osgameclones as list: None gives an empty list, a list is copied, any other single value
+    (usually a string, but for example also a date) is wrapped in a list.
+    """
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return list(value)
+    return [value]
+
+
+def read_osgc_entries(osgc_path: pathlib.Path) -> list[dict]:
+    """
+    Reads all osgameclones entries from the YAML files of the osgameclones games folder.
+
+    :param osgc_path: the games folder of a local clone of the osgameclones repository
+    :return: the osgameclones entries as dictionaries (as read from the YAML files)
+    """
+    osgc_entries = []
+    yaml = YAML(typ='safe', pure=True)
+    for file in sorted(osgc_path.iterdir()):
+        with open(file, 'r', encoding='utf-8') as stream:
+            try:
+                content = yaml.load(stream)
+            except Exception as exc:
+                raise RuntimeError(f'Cannot read osgameclones file {file}') from exc
+        osgc_entries.extend(content)
+    return osgc_entries
+
+
+def report_osgc_structure(osgc_entries: list[dict]) -> str:
+    """
+    Describes the structure of the (unfiltered) osgameclones entries: GitHub repositories with untypical URLs (ending
+    with / or .git), the used field names and the values of the fields with few distinct values (with occurrences).
+
+    :param osgc_entries: the osgameclones entries
+    :return: the description for printing
+    """
+    report = ''
+
+    # git repos with untypical structure
+    untypical_structure = ''
+    for osgc_entry in osgc_entries:
+        for repo in _as_list(osgc_entry.get('repo')):
+            if 'github' in repo and repo.endswith(('/', '.git')):
+                untypical_structure += f" {osgc_entry['name']} : {repo}\n"
+    if untypical_structure:
+        report += f'Git repos in osgc with untypical URL\n{untypical_structure}'
+
+    # which fields do they have
+    osgc_fields = set()
+    for osgc_entry in osgc_entries:
+        osgc_fields.update(osgc_entry.keys())
+    osgc_fields = sorted(osgc_fields)
+    report += f"Unique osgc-fields\n {', '.join(osgc_fields)}\n"
+
+    # values with occurrences (not for fields with mostly distinct values)
+    for field in osgc_fields:
+        if field in ('video', 'feed', 'url', 'repo', 'info', 'added', 'updated', 'images', 'name', 'originals'):
+            continue
+        flat_content = []
+        for osgc_entry in osgc_entries:
+            if field in osgc_entry:
+                flat_content.extend(_as_list(osgc_entry[field]))
+        statistics = u.unique_elements_and_occurrences(flat_content)
+        statistics.sort(key=str.casefold)
+        report += f"{field}: {', '.join(statistics)}\n"
+    return report
+
+
+def filter_osgc_entries(osgc_entries: list[dict], ignored_names: list[str],
+                        rejected_entries: list[dict[str, str | list[str]]]) -> tuple[list[dict], list[str]]:
+    """
+    Removes the ignored osgameclones entries (by name) and our rejected entries (see is_rejected).
+
+    :param osgc_entries: the osgameclones entries
+    :param ignored_names: names of osgameclones entries to ignore
+    :param rejected_entries: our rejected entries as read by rejected.read_rejected_file
+    :return: tuple (remaining entries, messages to print: ignored names that do not exist anymore in osgameclones and
+        warnings of is_rejected)
+    """
+    messages = []
+    osgc_names = {osgc_entry['name'] for osgc_entry in osgc_entries}
+    obsolete_names = set(ignored_names) - osgc_names
+    if obsolete_names:
+        messages.append(f'Can un-ignore {obsolete_names} because not contained anymore in osgc with this name.')
+    remaining_entries = []
+    for osgc_entry in osgc_entries:
+        if osgc_entry['name'] in ignored_names:
+            continue
+        rejected_entry, warning = is_rejected(osgc_entry, rejected_entries)
+        if warning:
+            messages.append(f'warning: {warning}')
+        if not rejected_entry:
+            remaining_entries.append(osgc_entry)
+    return remaining_entries, messages
+
+
+def normalize_osgc_entries(osgc_entries: list[dict]) -> list[str]:
+    """
+    Converts the osgameclones entries in place to our conventions, so these differences are not reported as
+    deviations later: renames them to our names (osgc_name_aliases), converts the licenses to our license names
+    (osgc_licenses_map, licenses are always a list afterwards) and prefixes the content values with "content ".
+
+    :param osgc_entries: the osgameclones entries, changed in place
+    :return: messages to print (aliases that are not used anymore)
+    """
+    messages = []
+    osgc_names = {osgc_entry['name'] for osgc_entry in osgc_entries}
+    obsolete_aliases = set(osgc_name_aliases.keys()) - osgc_names
+    if obsolete_aliases:
+        messages.append(f'Can un-rename {obsolete_aliases} because not contained anymore in osgc with this name.')
+    for osgc_entry in osgc_entries:
+        osgc_entry['name'] = osgc_name_aliases.get(osgc_entry['name'], osgc_entry['name'])
+        if 'licenses' in osgc_entry:
+            osgc_entry['licenses'] = [osgc_licenses_map.get(x, x) for x in _as_list(osgc_entry['licenses'])]
+        if 'content' in osgc_entry:
+            osgc_entry['content'] = ['content ' + x for x in _as_list(osgc_entry['content'])]
+    return messages
+
+
+def report_osgc_fields(osgc_entries: list[dict]) -> str:
+    """
+    Describes the fields of the (filtered and normalized) osgameclones entries: all used fields, the fields that all
+    entries have and the distinct values of some fields.
+
+    :param osgc_entries: the osgameclones entries
+    :return: the description for printing
+    """
+    osgc_fields = set()
+    for osgc_entry in osgc_entries:
+        osgc_fields.update(osgc_entry.keys())
+    report = f'unique osgc-fields: {osgc_fields}\n'
+
+    mandatory_fields = {field for field in osgc_fields if all(field in osgc_entry for osgc_entry in osgc_entries)}
+    report += f'mandatory osgc-fields: {mandatory_fields}\n'
+
+    for label, field in (('development', 'development'), ('multiplayer', 'multiplayer'), ('type', 'type'),
+                         ('languages', 'langs'), ('licenses', 'licenses'), ('status', 'status'),
+                         ('framework', 'frameworks'), ('content', 'content')):
+        report += f'osgc-{label}: {unique_field_contents(osgc_entries, field)}\n'
+    return report
+
+
+def similar_names(osgc_names: set[str], our_names: set[str], similarity_threshold: float) -> list[tuple[str, str]]:
+    """
+    Finds pairs of similar names (osgameclones name, our name), for example names that differ only slightly and could
+    be the same game.
+
+    :param similarity_threshold: pairs with a name similarity (osg.name_similarity) above this are returned
+    :return: list of (osgameclones name, our name), sorted
+    """
+    pairs = [(osgc_name, our_name) for osgc_name in osgc_names for our_name in our_names
+             if osg.name_similarity(osgc_name, our_name) > similarity_threshold]
+    return sorted(pairs)
+
+
+def download_screenshots(osgc_entry: dict, our_file: str, screenshots: dict) -> None:
+    """
+    Downloads the screenshots of an osgameclones entry (only the first three images) that we do not have yet, fills
+    our screenshots of the entry up to three, saves them as scaled JPG files in the screenshots folder and adds them
+    to the screenshots overview (which is not written here).
+
+    :param osgc_entry: the osgameclones entry (with optional field 'images')
+    :param our_file: the file name of our entry without ".md"
+    :param screenshots: the screenshots overview as read by osg.read_screenshots_overview, changed in place
+    """
+    their_images = osgc_entry.get('images', [])[:3]
+    our_screenshots = screenshots.get(our_file, {})
+    our_urls = [x[2] for x in our_screenshots.values()]
+    their_images = [x for x in their_images if x not in our_urls]
+    their_images = their_images[:3 - len(our_urls)]  # only fill up to 3
+    for image_url in their_images:
+        try:
+            response = requests.get(image_url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; WOW64)'},
+                                    timeout=5, allow_redirects=True)
+        except Exception:
+            # SSLError or other
+            continue
+        image_url = response.url  # just in case it got redirected
+        if response.status_code != requests.codes.ok:
+            continue
+        try:
+            image = Image.open(BytesIO(response.content))
+        except Exception:
+            # PIL.UnidentifiedImageError
+            continue
+        if image.mode != 'RGB':
+            image = image.convert('RGB')
+        width = image.width
+        height = image.height
+        target_height = 128
+        target_width = int(width / height * target_height)
+        image_resized = image.resize((target_width, target_height), resample=Image.LANCZOS)
+        index = len(our_screenshots) + 1
+        if image_url.startswith(('https://camo.githubusercontent', 'https://web.archive.org',
+                                 'https://user-content.gitlab', 'https://user-images.githubusercontent')) \
+                or width <= 320:
+            image_url = '!' + image_url
+        our_screenshots[index] = [target_width, target_height, image_url]
+        image_resized.save(c.screenshots_path / f'{our_file}_{index:02d}.jpg')
+    if our_screenshots:
+        screenshots[our_file] = our_screenshots
+
+
+# replacements of our code dependencies (case-folded) before comparing them with the osgameclones frameworks
+our_framework_replacements: dict[str, str] = {'allegro4': 'allegro'}
+
+
+def compare_entries(osgc_entry: dict, our_entry: dict) -> str:
+    """
+    Compares a (normalized) osgameclones entry with our entry of the same name, field by field: languages, licenses,
+    frameworks, repositories, home, status and development, inspirations, multiplayer, content and type.
+
+    :param osgc_entry: the osgameclones entry (normalized, see normalize_osgc_entries)
+    :param our_entry: our entry
+    :return: a summary of all differences, one line each (see compare_sets), empty if no differences are found
+    """
+    p = ''
+
+    # compare their lang with our code language
+    if 'langs' in osgc_entry:
+        p += compare_sets(_as_list(osgc_entry['langs']), our_entry['Code language'], 'code language')
+
+    # compare their license with our code and assets license
+    if 'licenses' in osgc_entry:
+        osgc_licenses = osgc_entry['licenses']
+        our_code_licenses = our_entry['Code license']  # essential field
+        our_assets_licenses = our_entry.get('Assets license', [])
+        p += compare_sets(osgc_licenses, our_code_licenses + our_assets_licenses, 'licenses', 'notthem')
+        p += compare_sets(osgc_licenses, our_code_licenses, 'licenses', 'notus')
+
+    # compare their framework with our code dependencies (capitalization is ignored)
+    if 'frameworks' in osgc_entry:
+        osgc_frameworks = [x.casefold() for x in _as_list(osgc_entry['frameworks'])]
+        our_frameworks = [x.casefold() for x in our_entry.get('Code dependency', [])]
+        our_frameworks = [our_framework_replacements.get(x, x) for x in our_frameworks]
+        p += compare_sets(osgc_frameworks, our_frameworks, 'framework/dependencies')
+
+    # compare their repo with our code repository and download
+    if 'repo' in osgc_entry:
+        osgc_repos = [u.strip_url(url) for url in _as_list(osgc_entry['repo'])]
+        osgc_repos = [x for x in osgc_repos if
+                      not x.startswith('sourceforge.net/projects/')]  # we don't need the general sites there
+        our_repos = [u.strip_url(url) for url in our_entry.get('Code repository', [])]
+        our_repos = [x for x in our_repos if
+                     not x.startswith('gitlab.com/osgames/')]  # we do not yet spread our own deeds (but we will some day)
+        our_repos = [x for x in our_repos if
+                     'cvs.sourceforge.net' not in x and 'svn.code.sf.net/p/' not in x]  # no cvs or svn anymore
+        our_downloads = [u.strip_url(url) for url in our_entry.get('Download', [])]
+        p += compare_sets(osgc_repos, our_repos + our_downloads, 'repo',
+                          'notthem')  # if their repos are not in our downloads or repos
+        p += compare_sets(osgc_repos, our_repos[:1], 'repo', 'notus')  # if our main repo is not in their repo
+
+    # compare their url to our home (stripped urls)
+    if 'url' in osgc_entry:
+        osgc_urls = [u.strip_url(url) for url in _as_list(osgc_entry['url'])]
+        our_urls = [u.strip_url(url) for url in our_entry['Home']]
+        p += compare_sets(osgc_urls, our_urls, 'url/home', 'notthem')  # if their urls are not in our urls
+        p += compare_sets(osgc_urls, our_urls[:1], 'url/home', 'notus')  # if our first url is not in their urls
+
+    # compare their status with our state (playable can be beta/mature with us, but not playable must be beta)
+    our_status = our_entry['State']  # essential field
+    if 'status' in osgc_entry:
+        osgc_status = osgc_entry['status']
+        if osgc_status != 'playable' and 'mature' in our_status:
+            p += f' status : mismatch : them {osgc_status}, us mature\n'
+
+    # compare their development with our state
+    if 'development' in osgc_entry:
+        osgc_development = osgc_entry['development']
+        our_inactive = osg.is_inactive(our_entry)
+        if osgc_development == 'halted' and not our_inactive:
+            p += ' development : mismatch : them halted - us not inactive\n'
+        if osgc_development in ['very active', 'active'] and our_inactive:
+            p += f' development : mismatch : them {osgc_development}, us inactive\n'
+        if osgc_development == 'complete' and 'mature' not in our_status:
+            p += ' development : mismatch : them complete, us not mature\n'
+
+    our_keywords = our_entry['Keyword']  # essential field
+
+    # compare their originals to our inspirations
+    # (names with ',' are kept as they are, they are quoted in our entries, see osg.render_value)
+    if 'originals' in osgc_entry:
+        p += compare_sets(_as_list(osgc_entry['originals']), our_entry.get('Inspiration', []), 'originals')
+
+    # compare their multiplayer with our keywords (multiplayer) (only lowercase comparison)
+    if 'multiplayer' in osgc_entry:
+        osgc_multiplayer = [x.casefold() for x in _as_list(osgc_entry['multiplayer'])]
+        osgc_multiplayer = [x for x in osgc_multiplayer if x not in ['competitive']]  # ignored
+        our_multiplayer = [x for x in our_keywords if x.startswith('multiplayer ')]
+        if len(our_multiplayer) > 1:
+            raise RuntimeError(f"{our_entry['File']}: more than one multiplayer keyword {our_multiplayer}")
+        if our_multiplayer:
+            our_multiplayer = [x.strip().casefold() for x in our_multiplayer[0][len('multiplayer '):].split('+')]
+        p += compare_sets(osgc_multiplayer, our_multiplayer, 'multiplayer')
+
+    # compare content with keywords (only to us because we have more than them)
+    if 'content' in osgc_entry:
+        p += compare_sets(_as_list(osgc_entry['content']), our_keywords, 'content/keywords', 'notthem')
+
+    # compare their type to our keywords (only to us because we have more than them)
+    if 'type' in osgc_entry:
+        p += compare_sets(osgc_type_to_keywords(osgc_entry['type']), our_keywords, 'type/keywords', 'notthem')
+
+    return p
+
+
+def create_entry(osgc_entry: dict, filename: str) -> dict:
+    """
+    Creates our entry from a (normalized) osgameclones entry that we do not have. The entry is incomplete (for
+    example the inactive year is "XX" and essential fields may be empty) and is completed manually after writing.
+
+    :param osgc_entry: the osgameclones entry (normalized, see normalize_osgc_entries)
+    :param filename: the file name of the new entry (with ".md")
+    :return: the entry as dictionary, ready for osg.write_entry
+    """
+    entry = {'Title': osgc_entry['name'], 'File': filename}
+
+    # home
+    if 'url' in osgc_entry:
+        entry['Home'] = _as_list(osgc_entry['url'])
+
+    # inspiration
+    if 'originals' in osgc_entry:
+        entry['Inspiration'] = _as_list(osgc_entry['originals'])
+
+    # state
+    state = [osgc_status_map[osgc_entry.get('status', None)]]
+    if osgc_entry.get('development', None) == 'halted':
+        state.append('inactive since XX')
+    entry['State'] = state
+
+    # code language (mandatory on our side), platform 'Web' if the only language is JavaScript or TypeScript
+    languages = _as_list(osgc_entry.get('langs'))
+    entry['Code language'] = languages
+    if len(languages) == 1 and languages[0] in ('JavaScript', 'TypeScript'):
+        entry['Platform'] = ['Web']
+
+    # keywords (mandatory on our side and needed for writing, an empty list is completed manually)
+    keywords = osgc_type_to_keywords(osgc_entry.get('type', None))
+    if 'multiplayer' in osgc_entry:
+        keywords.append(f"multiplayer {' + '.join(_as_list(osgc_entry['multiplayer']))}")
+    if 'content' in osgc_entry:
+        keywords.extend(_as_list(osgc_entry['content']))
+    entry['Keyword'] = keywords
+
+    # code repository (mandatory on our side), we have them with .git on github/gitlab
+    entry['Code repository'] = [repo + '.git' if repo.startswith('https://git') and not repo.endswith('.git')
+                                else repo for repo in _as_list(osgc_entry.get('repo'))]
+
+    # code license (mandatory on our side)
+    entry['Code license'] = _as_list(osgc_entry.get('licenses')) or ['unspecified']
+
+    # code dependencies
+    if 'frameworks' in osgc_entry:
+        entry['Code dependency'] = _as_list(osgc_entry['frameworks'])
+
+    # info as note
+    if 'info' in osgc_entry:
+        entry['Note'] = osgc_entry['info']
+
+    # empty building
+    entry['Building'] = {}
+    return entry
+
+
+def entries_missing_in_osgc(our_entries: list[dict], osgc_names: set[str]) -> list[dict]:
+    """
+    Finds our entries that could be added to osgameclones: entries with an inspiration that are not a tool, library,
+    framework or game engine, and that osgameclones does not have (by name).
+
+    :param our_entries: our entries
+    :param osgc_names: the names of the (normalized) osgameclones entries
+    :return: our entries missing in osgameclones, in the order of our_entries
+    """
+    excluded_keywords = ('tool', 'library', 'framework', 'game engine')
+    return [our_entry for our_entry in our_entries
+            if 'Inspiration' in our_entry and our_entry['Title'] not in osgc_names
+            and not any(keyword in excluded_keywords for keyword in our_entry['Keyword'])]
+
+
+def main(similarity_threshold: float = 0.8, maximal_newly_created_entries: int = 20, check_similar_names: bool = False,
+         download_missing_screenshots: bool = False, osgc_path: pathlib.Path | None = None) -> None:
+    """
+    Runs the synchronization with osgameclones (see module docstring) and prints the results.
+
+    :param similarity_threshold: name similarity above which names are reported as similar (if check_similar_names)
+    :param maximal_newly_created_entries: at most this many new entries are created (and written) per run
+    :param check_similar_names: print similar names of osgameclones entries and our entries (slow)
+    :param download_missing_screenshots: download up to three screenshots from osgameclones for common entries
+    :param osgc_path: the games folder of a local clone of osgameclones, default: 11_osgameclones.git/games next to
+        this repository (specific for the local constellation of the maintainer)
+    """
+    if osgc_path is None:
+        osgc_path = c.root_path.parent / '11_osgameclones.git' / 'games'
 
     # read our database
     our_entries = osg.read_entries()
     print(f'{len(our_entries)} entries with us')
 
-    # read our list of rejected entries and add to specifically ignored entries
+    # read our list of rejected entries
     our_rejected_entries = rejected.read_rejected_file()
-    our_rejected_entries = [entry['Title'] for entry in our_rejected_entries]  # only keep titles
     print(f'{len(our_rejected_entries)} ignored entries with us')
-    _ = set(osgc_ignored_entries).intersection(set(our_rejected_entries))
-    if _:
-        print(f'Specific ignored entries {_} can be unignored, because already rejected by us.')
-    # print(sorted(list(set(osgc_ignored_entries) - _), key=str.casefold))  # just copy the output of this line into osgc_ignored_entries
+    already_rejected = set(osgc_ignored_entries).intersection(entry['Title'] for entry in our_rejected_entries)
+    if already_rejected:
+        print(f'Specific ignored entries {already_rejected} can be unignored, because already rejected by us.')
 
     # read screenshots
     screenshots = osg.read_screenshots_overview()
 
-    # import osgameclones data
-    osgc_path = root_path.parent / '11_osgameclones.git' / 'games'  # this is specific for my local constellation
-    osgc_files = osgc_path.iterdir()
-
-    # iterate over all yaml files in osgameclones/data folder and load contents
-    osgc_entries = []
-    for file in osgc_files:
-        # read yaml
-        with open(osgc_path / file, 'r', encoding='utf-8') as stream:
-            try:
-                yaml = YAML(typ='safe', pure=True)
-                _ = yaml.load(stream)
-            except Exception as exc:
-                print(file)
-                raise exc
-
-        # add to entries
-        osgc_entries.extend(_)
+    # read osgameclones data
+    osgc_entries = read_osgc_entries(osgc_path)
     print(f'{len(osgc_entries)} entries in osgameclones')
+    print(report_osgc_structure(osgc_entries), end='')
 
-    # check: print all git repos in osgameclones with untypical structure
-    untypical_structure = ''
-    for osgc_entry in osgc_entries:
-        name = osgc_entry['name']
-        if 'repo' in osgc_entry:
-            osgc_repos = osgc_entry['repo']
-            if isinstance(osgc_repos, str):
-                osgc_repos = [osgc_repos]
-            for repo in osgc_repos:
-                if 'github' in repo and any((repo.endswith(x) for x in ('/', '.git'))):
-                    untypical_structure += f" {osgc_entry['name']} : {repo}\n"
-    if untypical_structure:
-        print(f'Git repos in osgc with untypical URL\n{untypical_structure}')
-
-    # which fields do they have
-    osgc_fields = set()
-    for osgc_entry in osgc_entries:
-        osgc_fields.update(osgc_entry.keys())
-    osgc_fields = sorted(list(osgc_fields))
-    print(f"Unique osgc-fields\n {', '.join(osgc_fields)}")
-
-    for field in osgc_fields:
-        if field in ('video', 'feed', 'url', 'repo', 'info', 'updated', 'images', 'name', 'originals'):
-            continue
-        osgc_content = [entry[field] for entry in osgc_entries if field in entry]
-        # flatten
-        flat_content = []
-        for content in osgc_content:
-            if isinstance(content, list):
-                flat_content.extend(content)
-            else:
-                flat_content.append(content)
-        statistics = u.unique_elements_and_occurrences(flat_content)
-        statistics.sort(key=str.casefold)
-        print(f"{field}: {', '.join(statistics)}")
-
-    # eliminate the ignored or rejected entries from them
-    # TODO for rejected entries we should actually have a test that also checks for the URLs because names could be not unique
-    _ = [x['name'] for x in osgc_entries if
-         x['name'] in osgc_ignored_entries + our_rejected_entries]  # those that will be ignored
-    _ = set(osgc_ignored_entries) - set(_)  # those that shall be ignored minus those that will be ignored
-    if _:
-        print(f'Can un-ignore {_} because not contained anymore in osgc with this name.')
-    osgc_entries = [x for x in osgc_entries if x['name'] not in osgc_ignored_entries + our_rejected_entries]
-
-    # fix names and licenses (so they are no longer detected as deviations downstream)
-    _ = [x['name'] for x in osgc_entries if x['name'] in osgc_name_aliases.keys()]  # those that will be renamed
-    _ = set(osgc_name_aliases.keys()) - set(_)  # those that shall be renamed minus those that will be renamed
-    if _:
-        print(f'Can un-rename {_} because not contained anymore in osgc with this name.')
-    for index, entry in enumerate(osgc_entries):
-        name = entry['name']
-        if name in osgc_name_aliases:
-            entry['name'] = osgc_name_aliases[name]
-        if 'license' in entry:
-            osgc_licenses = entry['license']
-            osgc_licenses = [osgc_licenses_map.get(x, x) for x in osgc_licenses]
-            entry['license'] = osgc_licenses
-        # fix content (add prefix content)
-        if 'content' in entry:
-            osgc_content = entry['content']
-            if isinstance(osgc_content, str):
-                osgc_content = [osgc_content]
-            osgc_content = ['content ' + x for x in osgc_content]
-            entry['content'] = osgc_content
-
-    # which fields do they have
-    osgc_fields = set()
-    for osgc_entry in osgc_entries:
-        osgc_fields.update(osgc_entry.keys())
-    print(f'unique osgc-fields: {osgc_fields}')
-
-    # which fields are mandatory
-    for osgc_entry in osgc_entries:
-        remove_fields = [field for field in osgc_fields if field not in osgc_entry]
-        osgc_fields -= set(remove_fields)
-    print(f'mandatory osfg-fields: {osgc_fields}')
-
-    # some field statistics
-    print(f"osgc-development: {unique_field_contents(osgc_entries, 'development')}")
-    print(f"osgc-multiplayer: {unique_field_contents(osgc_entries, 'multiplayer')}")
-    print(f"osgc-type: {unique_field_contents(osgc_entries, 'type')}")
-    print(f"osgc-languages: {unique_field_contents(osgc_entries, 'lang')}")
-    print(f"osgc-licenses: {unique_field_contents(osgc_entries, 'license')}")
-    print(f"osgc-status: {unique_field_contents(osgc_entries, 'status')}")
-    print(f"osgc-framework: {unique_field_contents(osgc_entries, 'framework')}")
-    print(f"osgc-content: {unique_field_contents(osgc_entries, 'content')}")
+    # eliminate the ignored and rejected entries, then convert to our conventions
+    osgc_entries, messages = filter_osgc_entries(osgc_entries, osgc_ignored_entries, our_rejected_entries)
+    messages += normalize_osgc_entries(osgc_entries)
+    for message in messages:
+        print(message)
+    print(report_osgc_fields(osgc_entries), end='')
 
     # just the names
-    osgc_names = set([x['name'] for x in osgc_entries])
-    our_names = set([x['Title'] for x in our_entries])
+    osgc_names = {x['name'] for x in osgc_entries}
+    our_names = {x['Title'] for x in our_entries}
     common_names = osgc_names & our_names
-    osgc_names -= common_names
-    our_names -= common_names
-    print(f'{len(common_names)} both, {len(osgc_names)} only osgameclones, {len(our_names)} only us')
-    # find similar names among the rest
+    print(f'{len(common_names)} both, {len(osgc_names - common_names)} only osgameclones, '
+          f'{len(our_names - common_names)} only us')
     if check_similar_names:
         print('look for similar names (theirs - ours)')
-        for osgc_name in osgc_names:
-            for our_name in our_names:
-                if osg.name_similarity(osgc_name, our_name) > similarity_threshold:
-                    print(f' {osgc_name} - {our_name}')
+        for osgc_name, our_name in similar_names(osgc_names - common_names, our_names - common_names,
+                                                 similarity_threshold):
+            print(f' {osgc_name} - {our_name}')
+
+    # our entries by title (titles are not necessarily unique)
+    our_entries_by_title = {}
+    for our_entry in our_entries:
+        our_entries_by_title.setdefault(our_entry['Title'], []).append(our_entry)
 
     newly_created_entries = 0
-    # iterate over their entries
     for osgc_entry in osgc_entries:
         osgc_name = osgc_entry['name']
+        matching_entries = our_entries_by_title.get(osgc_name, [])
 
-        is_included = False
-        for our_entry in our_entries:
-            our_name = our_entry['Title']
+        # entries in both: download screenshots and compare
+        for our_entry in matching_entries:
+            if download_missing_screenshots:
+                download_screenshots(osgc_entry, our_entry['File'][:-3], screenshots)
+            differences = compare_entries(osgc_entry, our_entry)
+            if differences:
+                print(f'{osgc_name}\n{differences}')
 
-            # find those that entries in osgameclones that are also in our database and compare them
-            if osgc_name == our_name:
-                is_included = True
-                # a match, check the fields
-                name = osgc_name
-
-                # check if screenshots can be added
-                if download_missing_screenshots and 'images' in osgc_entry:
-                    their_images = osgc_entry['images'][:3]  # only first three images
-                    our_file = our_entry['File'][:-3]  # without trailing ".md"
-                    our_screenshots = screenshots.get(our_file, {})
-                    our_urls = [x[2] for x in our_screenshots.values()]
-                    their_images = [x for x in their_images if x not in our_urls]
-                    their_images = their_images[:3 - len(our_urls)]  # only fill up to 3
-                    for image_url in their_images:
-                        # download image
-                        try:
-                            r = requests.get(image_url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; WOW64)'},
-                                             timeout=5, allow_redirects=True)
-                        except Exception:
-                            # SSLError or other
-                            continue
-                        image_url = r.url  # just in case it got redirected
-                        if r.status_code == requests.codes.ok:
-                            try:
-                                im = Image.open(BytesIO(r.content))
-                            except Exception:
-                                # PIL.UNidentifiedImageError
-                                continue
-                            if im.mode != 'RGB':
-                                im = im.convert('RGB')
-                            width = im.width
-                            height = im.height
-                            target_height = 128
-                            target_width = int(width / height * target_height)
-                            im_resized = im.resize((target_width, target_height), resample=Image.LANCZOS)
-                            idx = len(our_screenshots) + 1
-                            if any([image_url.startswith(x) for x in (
-                            'https://camo.githubusercontent', 'https://web.archive.org', ' https://user-content.gitlab',
-                            'https://user-images.githubusercontent')]) or width <= 320:
-                                image_url = '!' + image_url
-                            our_screenshots[idx] = [target_width, target_height, image_url]
-                            outfile = c.screenshots_path / f'{our_file}_{idx:02d}.jpg';
-                            im_resized.save(outfile)
-                    if our_screenshots:
-                        screenshots[our_file] = our_screenshots
-                    osg.write_screenshots_overview(screenshots)
-
-                p = ''  # contains a summary of all differences, if empty, no differences are found
-
-                # TODO key names have changed on our side
-
-                # compare their lang with our code language
-                if 'lang' in osgc_entry:
-                    osgc_languages = osgc_entry['lang']
-                    if type(osgc_languages) == str:
-                        osgc_languages = [osgc_languages]
-                    our_languages = our_entry['Code language']
-                    p += compare_sets(osgc_languages, our_languages, 'code language')
-
-                # compare their license with our code and assets license
-                if 'license' in osgc_entry:
-                    osgc_licenses = osgc_entry['license']
-                    our_code_licenses = our_entry['Code license']  # essential field
-                    our_assets_licenses = our_entry.get('Assets license', [])
-                    p += compare_sets(osgc_licenses, our_code_licenses + our_assets_licenses, 'licenses', 'notthem')
-                    p += compare_sets(osgc_licenses, our_code_licenses, 'licenses', 'notus')
-
-                # compare their framework with our code dependencies (capitalization is ignored for now, only starts are compared)
-                our_framework_replacements = {'allegro4': 'allegro'}
-                if 'framework' in osgc_entry:
-                    osgc_frameworks = osgc_entry['framework']
-                    if type(osgc_frameworks) == str:
-                        osgc_frameworks = [osgc_frameworks]
-                    our_frameworks = our_entry.get('Code dependency', [])
-                    our_frameworks = [x.casefold() for x in our_frameworks]
-                    our_frameworks = [x if x not in our_framework_replacements else our_framework_replacements[x] for x
-                                      in our_frameworks]
-                    osgc_frameworks = [x.casefold() for x in osgc_frameworks]
-                    p += compare_sets(osgc_frameworks, our_frameworks, 'framework/dependencies')
-
-                # compare their repo with our code repository and download
-                if 'repo' in osgc_entry:
-                    osgc_repos = osgc_entry['repo']
-                    if type(osgc_repos) == str:
-                        osgc_repos = [osgc_repos]
-                    osgc_repos = [u.strip_url(url) for url in osgc_repos]
-                    osgc_repos = [x for x in osgc_repos if not x.startswith(
-                        'sourceforge.net/projects/')]  # we don't need the general sites there
-                    # osgc_repos = [x for x in osgc_repos if not x.startswith('https://sourceforge.net/projects/')] # ignore some
-                    our_repos = our_entry.get('Code repository', [])
-                    our_repos = [u.strip_url(url) for url in our_repos]
-                    our_repos = [x for x in our_repos if not x.startswith(
-                        'gitlab.com/osgames/')]  # we do not yet spread our own deeds (but we will some day)
-                    our_repos = [x for x in our_repos if
-                                 'cvs.sourceforge.net' not in x and 'svn.code.sf.net/p/' not in x]  # no cvs or svn anymore
-                    our_downloads = our_entry.get('Download', [])
-                    our_downloads = [u.strip_url(url) for url in our_downloads]
-                    p += compare_sets(osgc_repos, our_repos + our_downloads, 'repo',
-                                      'notthem')  # if their repos are not in our downloads or repos
-                    p += compare_sets(osgc_repos, our_repos[:1], 'repo',
-                                      'notus')  # if our main repo is not in their repo
-
-                # compare their url (and feed) to our home (and strip urls)
-                if 'url' in osgc_entry:
-                    osgc_urls = osgc_entry['url']
-                    if type(osgc_urls) == str:
-                        osgc_urls = [osgc_urls]
-                    osgc_urls = [u.strip_url(url) for url in osgc_urls]
-                    our_urls = our_entry['Home']
-                    our_urls = [u.strip_url(url) for url in our_urls]
-                    p += compare_sets(osgc_urls, our_urls, 'url/home', 'notthem')  # if their urls are not in our urls
-                    # our_urls = [url for url in our_urls if
-                    #             not url.startswith('github.com/')]  # they don't have them as url
-                    p += compare_sets(osgc_urls, our_urls[:1], 'url/home',
-                                      'notus')  # if our first url is not in their urls
-
-                # compare their status with our state (playable can be beta/mature with us, but not playable must be beta)
-                if 'status' in osgc_entry:
-                    osgc_status = osgc_entry['status']
-                    our_status = our_entry['State']  # essential field
-                    if osgc_status != 'playable' and 'mature' in our_status:
-                        p += f' status : mismatch : them {osgc_status}, us mature\n'
-
-                # compare their development with our state
-                if 'development' in osgc_entry:
-                    osgc_development = osgc_entry['development']
-                    our_inactive = 'inactive' in our_entry
-                    our_status = our_entry['State']  # essential field
-                    if osgc_development == 'halted' and not our_inactive:
-                        p += ' development : mismatch : them halted - us not inactive\n'
-                    if osgc_development in ['very active', 'active'] and our_inactive:
-                        p += f' development : mismatch : them {osgc_development}, us inactive\n'
-                    if osgc_development == 'complete' and 'mature' not in our_status:
-                        p += ' development : mismatch : them complete, us not mature\n'
-
-                # get our keywords
-                our_keywords = our_entry['Keyword']  # essential
-
-                # compare their originals to our inspirations
-                our_originals = our_entry.get('Inspiration', [])
-                if 'originals' in osgc_entry:
-                    osgc_originals = osgc_entry['originals']
-                    osgc_originals = [x.replace(',', '') for x in
-                                      osgc_originals]  # we cannot have ',' or parts in parentheses in original names
-                    p += compare_sets(osgc_originals, our_originals, 'originals')
-
-                # compare their multiplayer with our keywords (multiplayer) (only lowercase comparison)
-                if 'multiplayer' in osgc_entry:
-                    osgc_multiplayer = osgc_entry['multiplayer']
-                    if type(osgc_multiplayer) == str:
-                        osgc_multiplayer = [osgc_multiplayer]
-                    osgc_multiplayer = [x.casefold() for x in osgc_multiplayer]
-                    osgc_multiplayer = [x for x in osgc_multiplayer if x not in ['competitive']]  # ignored
-                    our_multiplayer = [x for x in our_keywords if x.startswith('multiplayer ')]
-                    if our_multiplayer:
-                        if len(our_multiplayer) != 1:
-                            print(our_entry)
-                            raise RuntimeError()
-                        assert len(our_multiplayer) == 1
-                        our_multiplayer = our_multiplayer[0][11:].split('+')
-                        our_multiplayer = [x.strip().casefold() for x in our_multiplayer]
-                    p += compare_sets(osgc_multiplayer, our_multiplayer, 'multiplayer')
-
-                # compare content with keywords
-                if 'content' in osgc_entry:
-                    osgc_content = osgc_entry['content']
-                    if isinstance(osgc_content, str):
-                        osgc_content = [osgc_content]
-                    p += compare_sets(osgc_content, our_keywords, 'content/keywords',
-                                      'notthem')  # only to us because we have more then them
-
-                # compare their type to our keywords
-                if 'type' in osgc_entry:
-                    game_type = osgc_type_to_keywords(osgc_entry['type'])
-                    p += compare_sets(game_type, our_keywords, 'type/keywords',
-                                      'notthem')  # only to us because we have more then them
-
-                if p:
-                    print(f'{name}\n{p}')
-
-        if not is_included:
-            # a new entry, that we have never seen, maybe we should make an entry of our own
-            # TODO we could use the write capabilities to write the entry in our own format, the hardcoded format here might be brittle, on the other hand we can also write slightly wrong stuff here without problems
-
+        # a new entry, that we have never seen, create an incomplete entry of our own (completed manually)
+        if not matching_entries:
             if newly_created_entries >= maximal_newly_created_entries:
                 continue
-
-            game_type = osgc_entry.get('type', None)
-            osgc_status = [osgc_status_map[osgc_entry.get('status', None)]]
-
-            # determine file name
             print(f'create new entry for {osgc_name}')
             filename = osg.canonical_name(osgc_name) + '.md'
-            target_file = c.entries_path / filename
-            if target_file.is_file():
+            if (c.entries_path / filename).is_file():
                 print(f'warning: file {filename} already existing, save under slightly different name')
-                target_file = c.entries_path / (filename[:-3] + '-duplicate.md')
-                if target_file.is_file():
+                filename = filename[:-3] + '-duplicate.md'
+                if (c.entries_path / filename).is_file():
                     continue  # just for safety reasons
-
-            # add Title and File
-            entry = {'Title': osgc_name, 'File': filename}
-
-            # add home
-            if 'url' in osgc_entry:
-                home = osgc_entry['url']
-                if type(home) == str:
-                    home = [home]
-                entry['Home'] = home
-
-            # add inspiration
-            if 'originals' in osgc_entry:
-                osgc_originals = osgc_entry['originals']
-                if type(osgc_originals) == str:
-                    osgc_originals = [osgc_originals]
-                entry['Inspiration'] = osgc_originals
-
-            # add state
-            if osgc_entry.get('development', None) == 'halted':
-                osgc_status.append('inactive since XX')
-            entry['State'] = osgc_status
-
-            # language tags
-            lang = osgc_entry.get('lang', [])
-            if type(lang) == str:
-                lang = [lang]
-            # code language (mandatory on our side)
-            entry['Code language'] = lang
-            # platform 'Web' if language == JavaScript or TypeScript
-            if len(lang) == 1 and lang[0] in ('JavaScript', 'TypeScript'):
-                entry['Platform'] = ['Web']
-
-            # keywords
-            keywords = osgc_type_to_keywords(game_type)
-            if 'multiplayer' in osgc_entry:
-                osgc_multiplayer = osgc_entry['multiplayer']
-                if type(osgc_multiplayer) == str:
-                    osgc_multiplayer = [osgc_multiplayer]
-                keywords.append(f"multiplayer {' + '.join(osgc_multiplayer)}")
-            if 'content' in osgc_entry:
-                osgc_content = osgc_entry['content']  # it's a list
-                keywords.extend(osgc_content)
-            if keywords:
-                entry['Keyword'] = keywords
-
-            # code repository (mandatory on our side)
-            repo = osgc_entry.get('repo', [])
-            if repo and repo.startswith('https://git') and not repo.endswith('.git'):
-                # we have them with .git on github/gitlab
-                repo += '.git'
-            if type(repo) == str:
-                repo = [repo]
-            entry['Code repository'] = repo
-
-            # code license
-            entry['Code license'] = osgc_entry.get('license', ['unspecified'])
-
-            # code dependencies (if existing)
-            if 'framework' in osgc_entry:
-                osgc_frameworks = osgc_entry['framework']
-                if type(osgc_frameworks) == str:
-                    osgc_frameworks = [osgc_frameworks]
-                entry['Code dependency'] = osgc_frameworks
-
-            # write info (if existing)
-            if 'info' in osgc_entry:
-                entry['Note'] = osgc_entry['info']
-
-            # add empty building
-            entry['Building'] = {}
-
-            # finally write to file
+            entry = create_entry(osgc_entry, filename)
             print(entry)
             osg.write_entry(entry, False, check='warn')  # new entries are incomplete and completed manually
             newly_created_entries += 1
@@ -608,25 +699,12 @@ if __name__ == "__main__":
     if download_missing_screenshots:
         osg.write_screenshots_overview(screenshots)
 
-    # now iterate over our entries and test if we can add anything to them
+    # our entries that could be added to them
     print('entries that could be added to them:')
-    for our_entry in our_entries:
-        our_name = our_entry['Title']
+    for our_entry in entries_missing_in_osgc(our_entries, osgc_names):
+        print(f"- [{our_entry['Title']}](https://github.com/Trilarion/opensourcegames/blob/master/entries/"
+              f"{our_entry['File']})")
 
-        # only if contains Inspiration and not "tool", "framework" or "library"
-        our_keywords = our_entry['Keyword']
-        if not 'Inspiration' in our_entry:
-            continue
-        if any([x in ['tool', 'library', 'framework', 'game engine'] for x in our_keywords]):
-            continue
 
-        is_included = False
-        for osgc_entry in osgc_entries:
-            osgc_name = osgc_entry['name']
-
-            if osgc_name == our_name:
-                is_included = True
-
-        if not is_included:
-            # that could be added to them
-            print('- [{}]({})'.format(our_name, 'https://github.com/Trilarion/opensourcegames/blob/master/entries/' + str(our_entry['File'])))
+if __name__ == "__main__":
+    main()

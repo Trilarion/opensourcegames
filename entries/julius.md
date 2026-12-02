@@ -6,7 +6,7 @@
 - Download: https://github.com/bvschaik/julius/releases, https://play.google.com/store/apps/details?id=com.github.bvschaik.julius
 - Platform: Windows, Linux, macOS, Android, Web
 - Keyword: simulation, remake or clone
-- Code repository: https://github.com/bvschaik/julius.git (@created 2017, @stars 3461, @forks 486)
+- Code repository: https://github.com/bvschaik/julius.git (@created 2017, @stars 3463, @forks 487)
 - Code language: C, C++
 - Code license: AGPL-3.0
 - Developer: b483, Bianca van Schaik, devnoname120, José Cadete, Keriew, nwtour, Paul, rsn8887

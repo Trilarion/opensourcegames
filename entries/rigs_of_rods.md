@@ -6,7 +6,7 @@
 - State: mature
 - Platform: Windows
 - Keyword: simulation, 3D, cars, content open, multiplayer online
-- Code repository: https://github.com/RigsOfRods/rigs-of-rods.git (@created 2014, @stars 1308, @forks 237)
+- Code repository: https://github.com/RigsOfRods/rigs-of-rods.git (@created 2014, @stars 1308, @forks 239)
 - Code language: C, C++, AngelScript
 - Code license: GPL-3.0
 - Code dependency: OGRE

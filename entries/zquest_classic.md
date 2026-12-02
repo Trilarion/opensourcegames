@@ -6,7 +6,7 @@
 - Download: https://github.com/ZQuestClassic/ZQuestClassic/releases
 - Platform: Windows, Linux, macOS
 - Keyword: framework, content swappable, editor, remake or clone
-- Code repository: https://github.com/ZQuestClassic/ZQuestClassic.git (@created 2015, @stars 574, @forks 94)
+- Code repository: https://github.com/ZQuestClassic/ZQuestClassic.git (@created 2015, @stars 575, @forks 94)
 - Code language: C++, C
 - Code license: GPL-3.0
 

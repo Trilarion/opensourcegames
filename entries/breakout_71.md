@@ -7,7 +7,7 @@
 - Download: https://renanlecaro.itch.io/breakout71
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: arcade, breakout, bricks, roguelite
-- Code repository: https://gitlab.com/lecarore/breakout71.git
+- Code repository: https://gitlab.com/lecarore/breakout71.git (@created 2025, @stars 53, @forks 133)
 - Code language: TypeScript
 - Code license: AGPL-3.0
 - Developer: Renan LE CARO

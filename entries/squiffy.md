@@ -5,7 +5,7 @@
 - Download: https://github.com/textadventures/squiffy/releases
 - Platform: Web
 - Keyword: game engine, tool, interactive fiction
-- Code repository: https://github.com/textadventures/squiffy.git (@created 2013, @stars 168, @forks 45)
+- Code repository: https://github.com/textadventures/squiffy.git (@created 2013, @stars 170, @forks 45)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Alex Warren, CrisisSDK, Luis Felipe

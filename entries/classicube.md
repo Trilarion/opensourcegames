@@ -6,7 +6,7 @@
 - Download: https://www.classicube.net/download/
 - Platform: Windows, Linux, macOS, Android
 - Keyword: simulation, content open, multiplayer online, remake or clone
-- Code repository: https://github.com/ClassiCube/ClassiCube.git (@created 2014, @stars 2104, @forks 358)
+- Code repository: https://github.com/ClassiCube/ClassiCube.git (@created 2014, @stars 2104, @forks 359)
 - Code language: C
 - Code license: 3-clause BSD
 - Code dependency: OpenGL

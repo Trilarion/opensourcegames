@@ -4,7 +4,7 @@
 - Inspiration: Delver
 - State: mature
 - Keyword: game engine, content commercial, remake or clone
-- Code repository: https://github.com/Interrupt/delverengine.git (@created 2018, @stars 824, @forks 87)
+- Code repository: https://github.com/Interrupt/delverengine.git (@created 2018, @stars 825, @forks 87)
 - Code language: Java
 - Code license: Custom (modified zlib)
 - Developer: Chad Cuddigan, Felix Siebeneicker, jazz mickle, Jeff, Joshua Skelton

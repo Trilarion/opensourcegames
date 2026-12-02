@@ -4,7 +4,7 @@
 - Inspiration: S.T.A.L.K.E.R: Call of Pripyat
 - State: mature
 - Keyword: action, game engine, content commercial, multiplayer Online + LAN, original required, remake or clone
-- Code repository: https://github.com/OpenXRay/xray-16.git (@created 2014, @stars 3624, @forks 566), https://github.com/Im-dex/xray-162.git (@add, @created 2016, @stars 50, @forks 13)
+- Code repository: https://github.com/OpenXRay/xray-16.git (@created 2014, @stars 3623, @forks 566), https://github.com/Im-dex/xray-162.git (@add, @created 2016, @stars 50, @forks 13)
 - Code language: C++, Lua
 - Code license: ?
 - Code dependency: SDL2, DirectX, OpenGL, Open Dynamics Engine

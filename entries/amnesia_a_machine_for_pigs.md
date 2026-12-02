@@ -4,7 +4,7 @@
 - Inspiration: Amnesia: A Machine for Pigs
 - State: mature, inactive since 2016
 - Keyword: action, content commercial, horror, original required
-- Code repository: https://github.com/FrictionalGames/AmnesiaAMachineForPigs.git (@created 2020, @stars 1461, @forks 194)
+- Code repository: https://github.com/FrictionalGames/AmnesiaAMachineForPigs.git (@created 2020, @stars 1462, @forks 194)
 - Code language: C++
 - Code license: GPL-3.0
 

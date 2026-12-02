@@ -6,7 +6,7 @@
 - Play: https://riichiadvanced.com/
 - Platform: Web
 - Keyword: puzzle, board game, mahjong
-- Code repository: https://github.com/EpicOrange/riichi_advanced.git (@created 2024, @stars 80, @forks 25)
+- Code repository: https://github.com/EpicOrange/riichi_advanced.git (@created 2024, @stars 81, @forks 25)
 - Code language: Elixir
 - Code license: AGPL-3.0
 - Code dependency: z3, jq, npm

@@ -6,7 +6,7 @@
 - Download: https://github.com/marceld23/BlocksBeyondTheStars/releases
 - Platform: Windows, Linux, macOS, Web
 - Keyword: simulation, crafting, multiplayer, sandbox, space, voxel
-- Code repository: https://github.com/marceld23/BlocksBeyondTheStars.git (@created 2026, @stars 44, @forks 13)
+- Code repository: https://github.com/marceld23/BlocksBeyondTheStars.git (@created 2026, @stars 44, @forks 14)
 - Code language: C#
 - Code license: AGPL-3.0
 - Code dependency: Unity

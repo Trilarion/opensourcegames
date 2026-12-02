@@ -4,7 +4,7 @@
 - State: beta
 - Platform: Windows
 - Keyword: game engine
-- Code repository: https://github.com/PanosK92/SpartanEngine.git (@created 2016, @stars 3277, @forks 284)
+- Code repository: https://github.com/PanosK92/SpartanEngine.git (@created 2016, @stars 3279, @forks 284)
 - Code language: C, C++
 - Code license: MIT
 - Developer: Apostolos Bouzalas, Ignacio Martinez, Iker Galardi, Jesse Nerio, Konstantinos Benos, N. Pattakos, Nickelium, Panos Karabelas

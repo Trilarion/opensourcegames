@@ -7,7 +7,7 @@
 - Download: https://play0ad.com/download/
 - Platform: Windows, Linux, macOS
 - Keyword: strategy, content open, multiplayer online + LAN, real-time
-- Code repository: https://github.com/0ad/0ad.git (mirror, @archived, @created 2010, @stars 2827, @forks 549), https://gitlab.com/0ad/0ad.git (mirror, @created 2015, @stars 15, @forks 7), https://svn.wildfiregames.com/public/ps/ (svn)
+- Code repository: https://github.com/0ad/0ad.git (mirror, @archived, @created 2010, @stars 2827, @forks 549), https://gitlab.com/0ad/0ad.git (mirror, @archived, @created 2015, @stars 15, @forks 7), https://svn.wildfiregames.com/public/ps/ (svn)
 - Code language: C, C++, JavaScript
 - Code license: GPL-2.0
 - Code dependency: OpenAL, SDL2

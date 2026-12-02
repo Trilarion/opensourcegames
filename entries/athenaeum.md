@@ -4,7 +4,7 @@
 - State: beta
 - Platform: Linux
 - Keyword: tool
-- Code repository: https://gitlab.com/librebob/athenaeum.git (@created 2018, @stars 98, @forks 8)
+- Code repository: https://gitlab.com/librebob/athenaeum.git (@created 2018, @stars 101, @forks 130)
 - Code language: Python
 - Code license: GPL-3.0
 - Code dependency: Qt

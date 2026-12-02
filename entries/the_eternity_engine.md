@@ -6,7 +6,7 @@
 - Download: https://github.com/team-eternity/eternity/releases
 - Platform: Windows, Linux, macOS
 - Keyword: game engine, content commercial (?), first-person, multiplayer LAN, original required, remake or clone, shooter
-- Code repository: https://github.com/team-eternity/eternity.git (@created 2014, @stars 274, @forks 46)
+- Code repository: https://github.com/team-eternity/eternity.git (@created 2014, @stars 275, @forks 46)
 - Code language: C, C++
 - Code license: GPL-3.0
 - Code dependency: SDL2

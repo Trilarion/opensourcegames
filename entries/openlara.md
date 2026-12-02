@@ -6,7 +6,7 @@
 - Play: http://xproger.info/projects/OpenLara/
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: action, remake or clone, skill
-- Code repository: https://github.com/XProger/OpenLara.git (@created 2016, @stars 5164, @forks 441)
+- Code repository: https://github.com/XProger/OpenLara.git (@created 2016, @stars 5165, @forks 441)
 - Code language: C++, C
 - Code license: 2-clause BSD
 - Code dependency: WebGL

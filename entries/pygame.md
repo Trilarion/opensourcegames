@@ -5,7 +5,7 @@
 - State: mature
 - Download: http://www.pygame.org/download.shtml
 - Keyword: framework
-- Code repository: https://github.com/pygame/pygame.git (@created 2017, @stars 9018, @forks 4304)
+- Code repository: https://github.com/pygame/pygame.git (@created 2017, @stars 9018, @forks 4305)
 - Code language: C, Python
 - Code license: LGPL-2.1
 - Code dependency: SDL

@@ -6,7 +6,7 @@
 - Download: https://github.com/LambdaHack/LambdaHack/releases
 - Platform: Windows, Linux, Web
 - Keyword: game engine, roguelike, text-based
-- Code repository: https://github.com/LambdaHack/LambdaHack.git (@created 2010, @stars 660, @forks 71)
+- Code repository: https://github.com/LambdaHack/LambdaHack.git (@created 2010, @stars 660, @forks 72)
 - Code language: Haskell
 - Code license: 3-clause BSD
 - Developer: Andres Löh, bulbousBullfrog, Dan Keefe, JamieFristrom, Mikolaj Konarski, Oleg Grenrus, Rafał Szczerski, Veronika Romashkina

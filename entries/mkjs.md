@@ -6,7 +6,7 @@
 - Play: https://mk.mgechev.com/
 - Platform: Web
 - Keyword: action, multiplayer, remake or clone
-- Code repository: https://github.com/mgechev/mk.js.git (@created 2013, @stars 1553, @forks 447)
+- Code repository: https://github.com/mgechev/mk.js.git (@created 2013, @stars 1553, @forks 448)
 - Code language: JavaScript
 - Code license: MIT
 - Developer: Minko Gechev

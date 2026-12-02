@@ -7,7 +7,7 @@
 - Play: https://github.com/freeciv/freeciv-web#live-servers
 - Platform: Web
 - Keyword: strategy, online, remake or clone, turn-based
-- Code repository: https://github.com/freeciv/freeciv-web.git (@created 2013, @stars 2220, @forks 387)
+- Code repository: https://github.com/freeciv/freeciv-web.git (@created 2013, @stars 2220, @forks 388)
 - Code language: JavaScript, Java, Python
 - Code license: AGPL-3.0
 - Developer: Andreas Røsdal, chris1869, cpetry, Gerik Bonaert, Jacob Rask, Louis Moureaux, Marko Lindqvist, mchenryc, Máximo Castañeda, Sveinung Kvilhaugsvik, Tom von Schwerdtner

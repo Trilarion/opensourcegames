@@ -6,7 +6,7 @@
 - Download: https://ddnet.org/downloads/
 - Platform: Windows, Linux, macOS
 - Keyword: platform, 2D, content open, multiplayer co-op, online
-- Code repository: https://github.com/ddnet/ddnet.git (@created 2014, @stars 870, @forks 747)
+- Code repository: https://github.com/ddnet/ddnet.git (@created 2014, @stars 870, @forks 749)
 - Code language: C, C++
 - Code license: zlib (src/engine/external partly BSD)
 - Code dependency: SDL, Vulkan

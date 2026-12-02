@@ -4,7 +4,7 @@
 - Inspiration: Minecraft
 - State: beta
 - Keyword: simulation, remake or clone
-- Code repository: https://github.com/jdah/minecraft-weekend.git (@created 2020, @stars 4427, @forks 479)
+- Code repository: https://github.com/jdah/minecraft-weekend.git (@created 2020, @stars 4428, @forks 479)
 - Code language: C
 - Code license: MIT
 - Code dependency: OpenGL

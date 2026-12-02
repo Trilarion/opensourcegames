@@ -6,7 +6,7 @@
 - Download: https://github.com/OpenLoco/OpenLoco/releases
 - Platform: Windows, macOS
 - Keyword: simulation, content commercial, original required, remake or clone, transport
-- Code repository: https://github.com/OpenLoco/OpenLoco.git (@created 2018, @stars 1979, @forks 246)
+- Code repository: https://github.com/OpenLoco/OpenLoco.git (@created 2018, @stars 1983, @forks 246)
 - Code language: C++
 - Code license: MIT
 - Developer: Aaron van Geffen, Benjamin Sutas, ceeac, David Schoemehl, Duncan, GalBr, Justin Gottula, Kane, Leslie Yip, Marijn van der Werf, Matt, Matthias Moninger, memellis, Michael Steenbeek, Michał Janiszewski, Peter Gaal, Reinaldo Antonio Camargo Rauch, Richard Jenkins, Svelbeard, Ted John, TELK, Zcooger, ζeh Matt

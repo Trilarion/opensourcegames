@@ -4,7 +4,7 @@
 - Inspiration: Double Dragon, Final Fight, Streets of Rage
 - State: mature
 - Keyword: game engine, 2D, content open, remake or clone
-- Code repository: https://github.com/DCurrent/openbor.git (@created 2017, @stars 1296, @forks 179)
+- Code repository: https://github.com/DCurrent/openbor.git (@created 2017, @stars 1296, @forks 180)
 - Code language: C, C++
 - Code license: 3-clause BSD (https://github.com/DCurrent/openbor/blob/master/LICENSE)
 - Code dependency: SDL2

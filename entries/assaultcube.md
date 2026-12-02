@@ -6,7 +6,7 @@
 - State: mature, inactive since 2018
 - Platform: Windows, Linux, macOS
 - Keyword: action, first-person, shooter
-- Code repository: https://github.com/assaultcube/AC.git (@created 2013, @stars 1104, @forks 290)
+- Code repository: https://github.com/assaultcube/AC.git (@created 2013, @stars 1105, @forks 290)
 - Code language: C, C++
 - Code license: Custom (zlib like)
 - Code dependency: SDL

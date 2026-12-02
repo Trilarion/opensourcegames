@@ -4,7 +4,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS, Android, iOS, Web
 - Keyword: music, 2D, rhythm, single-player
-- Code repository: https://github.com/FunkinCrew/Funkin.git (@created 2020, @stars 3866, @forks 2639)
+- Code repository: https://github.com/FunkinCrew/Funkin.git (@created 2020, @stars 3867, @forks 2641)
 - Code language: Haxe
 - Code license: Apache-2.0
 - Assets license: Proprietary

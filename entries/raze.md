@@ -5,7 +5,7 @@
 - State: mature
 - Download: https://github.com/ZDoom/Raze/releases
 - Keyword: action, content commercial, remake or clone, shooter
-- Code repository: https://github.com/ZDoom/Raze.git (@created 2019, @stars 898, @forks 94)
+- Code repository: https://github.com/ZDoom/Raze.git (@created 2019, @stars 899, @forks 94)
 - Code language: C++
 - Code license: GPL-2.0
 - Developer: alexey.lysiuk, arrowgent, carnivoroussociety, Christoph Oelckers, CommonLoon102, Dino Bollinger, Emile Belanger, Evan Ramos, Jordon Moss, Kevin Caccamo, Magnus Norddahl, Mitchell Richters, NoOneBlood, nukeykt, NY00123, Rachael Alexanderson, Richard C. Gobeille, sinisterseed, sirlemonhead

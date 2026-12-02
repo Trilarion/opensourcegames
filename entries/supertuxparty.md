@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Linux, macOS
 - Keyword: action, content open, entertainment, multiplayer split-screen, remake or clone
-- Code repository: https://gitlab.com/SuperTuxParty/SuperTuxParty.git (@created 2018, @stars 95, @forks 23)
+- Code repository: https://gitlab.com/SuperTuxParty/SuperTuxParty.git (@created 2018, @stars 109, @forks 28)
 - Code language: GDScript
 - Code license: GPL-3.0
 - Code dependency: Godot

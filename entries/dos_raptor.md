@@ -4,7 +4,7 @@
 - Inspiration: Raptor: Call of the Shadows
 - State: mature
 - Keyword: arcade, content commercial + original required, official, scroller, skill
-- Code repository: https://github.com/skynettx/dosraptor.git (@created 2023, @stars 343, @forks 26)
+- Code repository: https://github.com/skynettx/dosraptor.git (@created 2023, @stars 344, @forks 26)
 - Code language: C, C++
 - Code license: GPL-2.0
 

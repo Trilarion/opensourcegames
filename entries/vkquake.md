@@ -6,7 +6,7 @@
 - Download: https://github.com/Novum/vkQuake/releases
 - Platform: Windows, Linux, macOS
 - Keyword: action, remake or clone
-- Code repository: https://github.com/Novum/vkQuake.git (@created 2016, @stars 2331, @forks 299)
+- Code repository: https://github.com/Novum/vkQuake.git (@created 2016, @stars 2331, @forks 301)
 - Code language: C, C++
 - Code license: GPL-2.0
 - Code dependency: Vulkan

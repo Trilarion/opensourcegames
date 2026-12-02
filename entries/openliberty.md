@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Windows, Linux
 - Keyword: action, game engine, content commercial, original required, remake or clone
-- Code repository: https://github.com/FOSS-Supremacy/OpenLiberty.git (@created 2022, @stars 498, @forks 47)
+- Code repository: https://github.com/FOSS-Supremacy/OpenLiberty.git (@created 2022, @stars 498, @forks 48)
 - Code language: GDScript
 - Code license: MIT
 - Code dependency: Godot

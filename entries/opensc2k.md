@@ -5,7 +5,7 @@
 - State: beta
 - Platform: Web
 - Keyword: simulation, remake or clone
-- Code repository: https://github.com/nicholas-ochoa/OpenSC2K.git (@created 2018, @stars 5394, @forks 141)
+- Code repository: https://github.com/nicholas-ochoa/OpenSC2K.git (@created 2018, @stars 5397, @forks 141)
 - Code language: JavaScript
 - Code license: GPL-3.0
 - Code dependency: Phaser, WebGL

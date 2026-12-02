@@ -6,7 +6,7 @@
 - State: mature
 - Download: https://vegastrike.sourceforge.net/getfiles/
 - Keyword: simulation, content open (?), first-person, space
-- Code repository: https://github.com/vegastrike/Vega-Strike-Engine-Source.git (https://github.com/vegastrike mirror, @created 2015, @stars 371, @forks 57), https://svn.code.sf.net/p/vegastrike/code (svn)
+- Code repository: https://github.com/vegastrike/Vega-Strike-Engine-Source.git (https://github.com/vegastrike mirror, @created 2015, @stars 371, @forks 58), https://svn.code.sf.net/p/vegastrike/code (svn)
 - Code language: C++
 - Code license: GPL-2.0
 - Code dependency: OpenGL

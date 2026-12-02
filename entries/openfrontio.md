@@ -6,7 +6,7 @@
 - Play: https://openfront.io/
 - Platform: Web
 - Keyword: strategy, map, multiplayer, real-time, war
-- Code repository: https://github.com/openfrontio/OpenFrontIO.git (@created 2024, @stars 2956, @forks 1666)
+- Code repository: https://github.com/openfrontio/OpenFrontIO.git (@created 2024, @stars 2957, @forks 1665)
 - Code language: TypeScript
 - Code license: AGPL-3.0
 - Assets license: CC BY-SA 4.0

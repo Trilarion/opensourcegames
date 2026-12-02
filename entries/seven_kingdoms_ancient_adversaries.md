@@ -7,7 +7,7 @@
 - Download: https://www.7kfans.com/download/, https://sourceforge.net/projects/skfans/files/, https://github.com/the3dfxdude/7kaa/releases
 - Platform: Windows, Linux
 - Keyword: strategy, real-time, remake or clone
-- Code repository: https://github.com/the3dfxdude/7kaa.git (@archived, @created 2013, @stars 267, @forks 87)
+- Code repository: https://github.com/the3dfxdude/7kaa.git (@archived, @created 2013, @stars 267, @forks 88)
 - Code language: C++
 - Code license: GPL-2.0
 - Developer: 7k2, alexstreit, Jeff, Jiří Moravec, Jorge Maldonado Ventura, L. Alberto Giménez, Lenny Andreu, MicroVirus, runtime-x86, Steve Lavoie, the3dfxdude, themerion, Timothy Rink, tmr83, unavowed, UndescriptDev

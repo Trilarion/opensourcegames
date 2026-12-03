@@ -1,5 +1,5 @@
 """
-Tests for the helpers shared by the GitHub and GitLab imports (osgl.sync.repositories): selection of the repositories,
+Tests for the helpers shared by the GitHub, GitLab and Codeberg imports (osgl.sync.repositories): selection of the repositories,
 statistics notes in the comments and the report. No network access.
 """
 
@@ -9,11 +9,13 @@ import pathlib
 import pytest
 
 from osgl import parse
-from osgl.external import github, gitlab
+from osgl.external import codeberg, github, gitlab
 from osgl.sync import repositories
 
 GITHUB = 'https://github.com/'
 GITLAB = 'https://gitlab.com/'
+CODEBERG = 'https://codeberg.org/'
+BACKUP = 'https://codeberg.org/osgames/'
 TODAY = datetime.date(2026, 11, 30)
 
 
@@ -104,6 +106,33 @@ def test_update_entries():
     assert missing_entry['Code repository'] == [f'{GITHUB}c/c.git']
 
 
+def test_update_entries_backups():
+    """
+    Backups get no statistics notes, existing ones are removed (other notes are kept), other Codeberg repositories
+    get them.
+    """
+    entry = make_entry('a.md', [parse.Value(f'{BACKUP}a.git', 'backup of cvs, @created 2018, @stars 1, @forks 0'),
+                                parse.Value(f'{BACKUP}b.git', '@stars 1'), f'{CODEBERG}c/c.git'])
+    statistics = {f'{BACKUP}a.git': make_statistics('osgames/a', archived=True),
+                  f'{BACKUP}b.git': make_statistics('osgames/b'), f'{CODEBERG}c/c.git': make_statistics('c/c')}
+    assert repositories.update_entries([entry], CODEBERG, statistics) == [entry]
+    repos = entry['Code repository']
+    assert repos[0].comment == 'backup of cvs'
+    assert repos[1] == f'{BACKUP}b.git' and repos[1].comment is None
+    assert repos[2].comment == '@created 2010, @stars 12, @forks 3'
+    assert repositories.update_entries([entry], CODEBERG, statistics) == []  # nothing left to change
+
+
+@pytest.mark.parametrize('url, expected', [
+    (f'{BACKUP}a.git', True), ('https://codeberg.org/OSGames/a.git', True), (f'{CODEBERG}a/a.git', False),
+    ('https://github.com/osgames/a.git', False)])
+def test_is_backup(url, expected):
+    """
+    Backups are the repositories under the backup prefixes (case-insensitive).
+    """
+    assert repositories.is_backup(url) == expected
+
+
 def test_suggested_languages():
     """
     Languages are renamed by the aliases, ignored and unknown languages and those already in the entry are skipped.
@@ -123,6 +152,8 @@ def test_main_repo():
     mirror = parse.Value(f'{GITHUB}a/a.git', 'mirror, @stars 3')
     assert repositories.main_repo(make_entry('a.md', [mirror]), GITHUB) is None
     assert repositories.main_repo(make_entry('a.md', []), GITHUB) is None
+    assert repositories.main_repo(make_entry('a.md', [f'{BACKUP}a.git']), CODEBERG) is None
+    assert repositories.main_repo(make_entry('a.md', [f'{CODEBERG}a/a.git']), CODEBERG) == f'{CODEBERG}a/a.git'
 
 
 @pytest.mark.parametrize('comment, expected', [
@@ -150,6 +181,40 @@ def test_latest_activity():
     statistics[f'{GITHUB}b/b.git'] = None
     statistics[f'{GITHUB}a/a.git'] = make_statistics('a/a', last_activity=None)
     assert repositories.latest_activity(entry, GITHUB, statistics) is None
+    backup_entry = make_entry('b.md', [f'{CODEBERG}a/a.git', parse.Value(f'{BACKUP}a.git', '@add')])
+    statistics = {f'{CODEBERG}a/a.git': make_statistics('a/a', last_activity=2018),
+                  f'{BACKUP}a.git': make_statistics('osgames/a', last_activity=2026)}
+    assert repositories.latest_activity(backup_entry, CODEBERG, statistics) == (
+        datetime.datetime(2018, 1, 1, tzinfo=datetime.UTC), f'{CODEBERG}a/a.git')
+
+
+def test_create_report_backups():
+    """
+    Backups are reported when not found or moved and with their languages, but never as archived, inactive or
+    reactivated.
+    """
+    entries = [
+        make_entry('a.md', [f'{BACKUP}a.git'], languages=['C']),
+        make_entry('b.md', [f'{BACKUP}b.git'], state=('beta', 'inactive since 2015')),
+        make_entry('c.md', [f'{BACKUP}c.git']),
+        make_entry('d.md', [f'{BACKUP}old.git']),
+    ]
+    statistics = {
+        f'{BACKUP}a.git': make_statistics('osgames/a', archived=True, last_activity=2012, languages=['C', 'Python']),
+        f'{BACKUP}b.git': make_statistics('osgames/b', last_activity=2026),
+        f'{BACKUP}c.git': None,
+        f'{BACKUP}old.git': make_statistics('osgames/new'),
+    }
+    report = repositories.create_report('Codeberg', entries, CODEBERG, statistics, codeberg.normalize_repo_name,
+                                        TODAY)
+    assert '## Repositories not found (1)\n\n- c.md: https://codeberg.org/osgames/c.git\n' in report
+    assert '- d.md: https://codeberg.org/osgames/old.git -> https://example.org/osgames/new\n' in report
+    assert ('## Languages of the repository not in the entry (1)\n\n'
+            '- a.md: https://codeberg.org/osgames/a.git (Python)\n') in report
+    assert '(set "inactive since"?) (0)' in report
+    assert 'for 3 years (0)' in report
+    assert '(reactivated?) (0)' in report
+    assert 'b.md' not in report
 
 
 def test_create_report():

@@ -12,7 +12,8 @@ Usage
   datasets are not loaded are disabled.
 - The actions are grouped (see task.GROUPS). Most of them only report (checks), some change the loaded data in memory
   (the status line shows which datasets have unsaved changes), some write files directly (reports, generated files).
-  The tooltip of each button shows the documentation of the action.
+  The tooltip of each button shows the documentation of the action. Actions with options open a start dialog first
+  (see OptionsDialog).
 - Save opens a dialog with a checkbox per dataset with unsaved changes (all checked by default). By default the
   developers and inspirations are first updated from the entries (single source of truth), so that all files stay
   consistent. Entries are written all or nothing and only those whose content changed.
@@ -20,8 +21,8 @@ Usage
   printed on the console, the log only says that the action failed.
 
 How it works
-- There is a single worker thread (Worker, living in a QThread). The GUI hands it one action at a time through the
-  queued signal MainWindow.start_action; while an action runs, all other buttons are disabled, so actions never run
+- There is a single worker thread (Worker, living in a QThread). The GUI hands it one action at a time (with the
+  values of its options) through the queued signal MainWindow.start_action; while an action runs, all other buttons are disabled, so actions never run
   concurrently and the GUI never touches the data while an action works on it.
 - Every action gets a task.Task. Its log function is the signal Worker.log_line, emitting it from the worker thread
   delivers the text to the log window in the GUI thread (Qt queues signals across threads). print is not redirected,
@@ -42,6 +43,9 @@ Adding an action
    actual logic into plain functions that can be tested without the database.
 2. Add an task.Action for it to the ACTIONS list of that module (name, group, needed, modified and to be saved
    datasets, optional confirmation question). It is collected below and appears in the app.
+3. If the action has settings the user should choose, add them as task.Option to Action.options and as keyword
+   arguments with the same defaults to the function. The app asks for them in a start dialog and passes them as
+   keyword arguments (function(database, task, key=value, ...)).
 """
 
 import datetime
@@ -97,17 +101,18 @@ class Worker(QtCore.QObject):
         super().__init__()
         self.database = database
 
-    @QtCore.Slot(object, object)
-    def run(self, action: Action, task: Task) -> None:
+    @QtCore.Slot(object, object, object)
+    def run(self, action: Action, task: Task, options: dict) -> None:
         """
-        Runs an action (called through a queued signal, so it runs in the worker thread) and emits finished.
+        Runs an action with the values of its options as keyword arguments (called through a queued signal, so it
+        runs in the worker thread) and emits finished.
 
         If the action raises an exception, the traceback is printed on the console and the datasets the action may
         modify are marked as changed (they may be half modified, reload to discard).
         """
         start_time = time.perf_counter()
         try:
-            action.function(self.database, task)
+            action.function(self.database, task, **options)
         except Exception:
             traceback.print_exc()
             for name in action.modifies:
@@ -222,16 +227,65 @@ class SaveDialog(QtWidgets.QDialog):
         return self.update_listings.isEnabled() and self.update_listings.isChecked()
 
 
+class OptionsDialog(QtWidgets.QDialog):
+    """
+    The start dialog of an action with options (Action.options): a checkbox per bool option and a number field per int
+    option, filled with the default values. Start runs the action with the chosen values.
+    """
+
+    def __init__(self, action: Action, parent: QtWidgets.QWidget | None = None) -> None:
+        """
+        Creates the dialog for the options of the action.
+        """
+        super().__init__(parent)
+        self.setWindowTitle(action.name)
+        layout = QtWidgets.QVBoxLayout(self)
+        description = QtWidgets.QLabel(action.description)
+        description.setWordWrap(True)
+        layout.addWidget(description)
+
+        form = QtWidgets.QFormLayout()
+        self.widgets: dict[str, QtWidgets.QWidget] = {}
+        for option in action.options:
+            if isinstance(option.default, bool):
+                widget = QtWidgets.QCheckBox(option.label)
+                widget.setChecked(option.default)
+                form.addRow(widget)
+            else:
+                widget = QtWidgets.QSpinBox()
+                widget.setRange(option.minimum, option.maximum)
+                widget.setValue(option.default)
+                form.addRow(option.label, widget)
+            widget.setToolTip(option.tooltip)
+            self.widgets[option.key] = widget
+        layout.addLayout(form)
+
+        buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.StandardButton.Cancel)
+        start_button = buttons.addButton('Start', QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
+        start_button.setDefault(True)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def values(self) -> dict[str, bool | int]:
+        """
+        Returns the chosen values of the options (key -> value).
+        """
+        return {key: widget.isChecked() if isinstance(widget, QtWidgets.QCheckBox) else widget.value()
+                for key, widget in self.widgets.items()}
+
+
 class MainWindow(QtWidgets.QMainWindow):
     """
     The main window: Load, Save and Cancel at the top together with the status line, the actions grouped on the
     left and the log on the right.
 
     Signals:
-    start_action(action, task): hands an action to the worker (queued, it runs in the worker thread)
+    start_action(action, task, options): hands an action with the values of its options to the worker (queued, it
+        runs in the worker thread)
     """
 
-    start_action = QtCore.Signal(object, object)
+    start_action = QtCore.Signal(object, object, object)
 
     def __init__(self) -> None:
         """
@@ -371,9 +425,10 @@ class MainWindow(QtWidgets.QMainWindow):
         else:
             self.status.setText(self.database.summary())
 
-    def _start(self, action: Action) -> None:
+    def _start(self, action: Action, options: dict | None = None) -> None:
         """
-        Hands an action to the worker thread and disables the buttons until it is done.
+        Hands an action (with the values of its options, none by default) to the worker thread and disables the
+        buttons until it is done.
         """
         task = Task(self.worker.log_line.emit, self.worker.progress.emit)
         self.running_task = task
@@ -382,7 +437,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.progress_bar.setVisible(True)
         self.append_log(f'[{datetime.datetime.now():%H:%M:%S}] {action.name} started')
         self.update_state()
-        self.start_action.emit(action, task)
+        if options:
+            self.append_log(', '.join(f'{key}={value}' for key, value in options.items()))
+        self.start_action.emit(action, task, options or {})
 
     def _ask(self, title: str, question: str) -> bool:
         """
@@ -394,7 +451,8 @@ class MainWindow(QtWidgets.QMainWindow):
     def run_action(self, action: Action) -> None:
         """
         Runs an action after the necessary questions: whether to run anyway if datasets it needs saved have unsaved
-        changes (it works with the files on disk) and the confirmation question of the action.
+        changes (it works with the files on disk), the start dialog with its options and the confirmation question of
+        the action.
         """
         if self.running_task is not None:
             return
@@ -402,9 +460,15 @@ class MainWindow(QtWidgets.QMainWindow):
         if unsaved and not self._ask(action.name, f"There are unsaved changes in {', '.join(unsaved)}. This action "
                                                   'works with the files on disk and will not see them. Run anyway?'):
             return
+        options = {}
+        if action.options:
+            dialog = OptionsDialog(action, self)
+            if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+                return
+            options = dialog.values()
         if action.confirm and not self._ask(action.name, action.confirm):
             return
-        self._start(action)
+        self._start(action, options)
 
     def load(self) -> None:
         """

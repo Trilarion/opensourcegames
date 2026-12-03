@@ -12,3 +12,6 @@ __pycache__
 /code/inconsistencies.txt
 /code/github_report.txt
 /code/gitlab_report.txt
+/code/codeberg_report.txt
+# report of the osgameclones synchronization
+/code/osgameclones_report.txt

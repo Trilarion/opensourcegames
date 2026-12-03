@@ -7,7 +7,8 @@ import pytest
 
 from osgl import osg, utils as u
 from osgl.maintenance import database, developers, entries, inspirations, screenshots, sync
-from osgl.maintenance.task import Task, ENTRIES, DEVELOPERS, INSPIRATIONS, DATASETS, GROUPS, GROUP_SYNC
+from osgl.maintenance.task import (Task, Action, Option, ENTRIES, DEVELOPERS, INSPIRATIONS, SCREENSHOTS, DATASETS,
+                                   GROUPS, GROUP_SYNC)
 
 
 class Recorder:
@@ -254,11 +255,15 @@ def test_sync_actions_registered():
     The actions of the external sources are in their own group, use known datasets and have a description.
     """
     assert GROUP_SYNC in GROUPS
-    assert len(sync.ACTIONS) == 5
+    assert len(sync.ACTIONS) == 8
     for action in sync.ACTIONS:
         assert action.group == GROUP_SYNC
         assert set(action.needs + action.modifies + action.needs_saved) <= set(DATASETS)
         assert action.description
+        # the defaults of the options are the defaults of the keyword arguments of the function
+        defaults = action.function.__defaults__ or ()
+        names = action.function.__code__.co_varnames[2:2 + len(defaults)]
+        assert {key: value for key, value in action.default_options().items()} == dict(zip(names, defaults))
 
 
 def test_read_token(tmp_path, monkeypatch):
@@ -274,3 +279,41 @@ def test_read_token(tmp_path, monkeypatch):
     u.write_text(properties, '# tokens\n\ngithub-token = def\ngitlab-token=ghi\n')
     assert sync.read_token(sync.GITHUB_TOKEN) == 'def'
     assert sync.read_token(sync.GITLAB_TOKEN) == 'ghi'
+
+
+def test_action_options():
+    """
+    The default values of the options of an action, an action without options has none.
+    """
+    action = Action('A', GROUP_SYNC, lambda database, task, number=3, flag=False: None,
+                    options=(Option('number', 'Number', 3), Option('flag', 'Flag', False)))
+    assert action.default_options() == {'number': 3, 'flag': False}
+    assert Action('B', GROUP_SYNC, lambda database, task: None).default_options() == {}
+
+
+def test_synchronize_osgameclones(repository_copy, monkeypatch, sample_entry):
+    """
+    The osgameclones action writes the report and the new entries (with a small osgameclones folder), and reports a
+    missing configuration.
+    """
+    recorder = Recorder()
+    monkeypatch.setattr(sync.osgc.c, 'get_config', lambda key: (_ for _ in ()).throw(RuntimeError('key missing')))
+    db = database.Database()
+    db.entries = [sample_entry]
+    db.screenshots = {}
+    sync.synchronize_osgameclones(db, Task(recorder))
+    assert recorder.lines == ['key missing']
+
+    games = repository_copy / 'osgameclones' / 'games'
+    games.mkdir(parents=True)
+    u.write_text(games / 'a.yaml', '- name: New Remake\n  repo: https://github.com/a/new-remake\n  licenses: [MIT]\n'
+                                   '  type: remake\n  originals: [Pong]\n  langs: [C]\n')
+    monkeypatch.setattr(sync.osgc.c, 'get_config', lambda key: str(repository_copy / 'osgameclones'))
+    report_file = repository_copy / 'osgameclones_report.txt'
+    monkeypatch.setattr(sync.c, 'osgameclones_report_file', report_file)
+    recorder.lines.clear()
+    sync.synchronize_osgameclones(db, Task(recorder), new_entries=1)
+    assert (repository_copy / 'entries' / 'new_remake.md').is_file()
+    assert any(line.startswith('new entry new_remake.md (incomplete: ') for line in recorder.lines)
+    assert 'New Remake' in report_file.read_text(encoding='utf-8')
+    assert SCREENSHOTS not in db.changed

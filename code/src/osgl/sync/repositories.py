@@ -1,14 +1,14 @@
 """
-Helpers shared by the GitHub and GitLab imports (osgl.sync.github_import, osgl.sync.gitlab_import): which repositories
-of an entry are looked at, how the statistics are stored in the comment of a repository and the report of the
-findings.
+Helpers shared by the GitHub, GitLab and Codeberg imports (osgl.sync.github_import, osgl.sync.gitlab_import,
+osgl.sync.codeberg_import): which repositories of an entry are looked at, how the statistics are stored in the comment
+of a repository and the report of the findings.
 
 The statistics of a repository are stored as notes in its comment in the field "Code repository" of an entry, e.g.
 "https://github.com/example/game.git (@created 2010, @stars 123, @forks 45)", plus "@archived" for archived
 repositories. Other parts of the comment (e.g. "mirror" or "@add") are kept.
 
-The statistics dictionaries come from the wrappers osgl.external.github and osgl.external.gitlab and have the keys
-name, url, archived, created, last activity, stars, forks and languages.
+The statistics dictionaries come from the wrappers osgl.external.github, osgl.external.gitlab and
+osgl.external.codeberg and have the keys name, url, archived, created, last activity, stars, forks and languages.
 
 The report judges the activity per entry, not per repository: an entry is reported as archived only if its main
 repository (the first one of the field "Code repository", on this service and not a mirror) is archived, and as
@@ -16,6 +16,11 @@ inactive or reactivated by the latest activity of all its looked at repositories
 only if the main repository is on the service).
 Secondary repositories, mirrors and entries whose main repository is on another host therefore do not cause these
 findings.
+
+Backups (repositories under BACKUP_PREFIXES, made by this project, e.g. imports of old CVS or SVN repositories) are
+queried (not found, moved) and their languages are reported, but they get no statistics notes (existing ones are
+removed) and never make an entry archived, inactive or reactivated: their creation year, stars, forks and activity are
+those of the backup, not of the game.
 """
 
 import datetime
@@ -26,6 +31,7 @@ from osgl import constants as c, osg, parse
 
 STATISTICS_NOTES = ('@archived', '@created', '@stars', '@forks')  # notes in the comment replaced by every update
 INACTIVE_REPORT_YEARS = 3  # active entries whose repository had no activity for this many years are reported
+BACKUP_PREFIXES = ('https://codeberg.org/osgames/',)  # repositories that are backups made by this project
 
 # languages reported by the services that are not suggested for the entries
 IGNORED_LANGUAGES = ('CSS', 'HTML', 'CMake', 'XSLT', 'ShaderLab', 'Shell', 'Roff', 'Makefile', 'Batchfile')
@@ -61,16 +67,26 @@ def is_mirror(comment: str | None) -> bool:
     return re.search(r'\bmirror\b', comment or '', re.IGNORECASE) is not None
 
 
+def is_backup(url: str) -> bool:
+    """
+    Returns whether a repository is a backup made by this project (URL starts with one of BACKUP_PREFIXES, ignoring
+    the case).
+    """
+    return str(url).casefold().startswith(tuple(prefix.casefold() for prefix in BACKUP_PREFIXES))
+
+
 def main_repo(entry: dict, prefix: str) -> str | None:
     """
-    Returns the main repository of an entry if it is on the service (URL starts with prefix) and not a mirror,
-    otherwise None. The main repository is the first one of the field "Code repository", on any host.
+    Returns the main repository of an entry if it is on the service (URL starts with prefix), not a mirror and not a
+    backup (see is_backup), otherwise None. The main repository is the first one of the field "Code repository", on
+    any host.
     """
     repos = entry.get('Code repository', [])
     if not repos:
         return None
     first = repos[0]
-    if not str(first).startswith(prefix) or is_mirror(getattr(first, 'comment', None)):
+    if (not str(first).startswith(prefix) or is_mirror(getattr(first, 'comment', None))
+            or is_backup(first)):
         return None
     return str(first)
 
@@ -79,7 +95,8 @@ def latest_activity(entry: dict, prefix: str,
                     statistics: dict[str, dict | None]) -> tuple[datetime.datetime, str] | None:
     """
     Returns the latest activity of the looked at repositories (see select_repos) of an entry on the service, without
-    mirrors, and the repository with this activity, or None if none of them has a known activity.
+    mirrors and backups (see is_backup), and the repository with this activity, or None if none of them has a known
+    activity.
 
     statistics: statistics by repository URL
     """
@@ -87,7 +104,8 @@ def latest_activity(entry: dict, prefix: str,
     activities = []
     for repo in select_repos(entry, prefix):
         repo_statistics = statistics.get(repo)
-        if is_mirror(comments.get(repo)) or not repo_statistics or not repo_statistics['last activity']:
+        if (is_mirror(comments.get(repo)) or is_backup(repo) or not repo_statistics
+                or not repo_statistics['last activity']):
             continue
         activities.append((repo_statistics['last activity'], repo))
     return max(activities, default=None)
@@ -123,7 +141,8 @@ def update_repo_comment(comment: str | None, notes: list[str]) -> str:
 def update_entries(entries: list[dict], prefix: str, statistics: dict[str, dict | None]) -> list[dict]:
     """
     Updates the statistics notes of the repositories of the entries (in memory). Repositories without statistics
-    (not found or not queried) stay unchanged.
+    (not found or not queried) stay unchanged. Backups (see is_backup) get no statistics notes, existing ones are
+    removed.
 
     statistics: statistics by repository URL
     Returns the changed entries.
@@ -137,9 +156,10 @@ def update_entries(entries: list[dict], prefix: str, statistics: dict[str, dict 
             if not repo_statistics:
                 continue
             comment = getattr(repo, 'comment', None)
-            new_comment = update_repo_comment(comment, statistics_notes(repo_statistics))
+            notes = [] if is_backup(repo) else statistics_notes(repo_statistics)
+            new_comment = update_repo_comment(comment, notes)
             if new_comment != (comment or ''):
-                repos[index] = parse.Value(str(repo), new_comment)
+                repos[index] = parse.Value(str(repo), new_comment or None)
                 entry_changed = True
         if entry_changed:
             changed.append(entry)
@@ -168,7 +188,7 @@ def create_report(service: str, entries: list[dict], prefix: str, statistics: di
     archived main repository (see main_repo; "already marked" if its comment contains "@archived", so the report must
     be created before the statistics notes are updated), active entries without activity for INACTIVE_REPORT_YEARS
     years, inactive entries with activity in these years and after their year of inactivity (both see
-    latest_activity) and languages that are not in the entry (without mirrors).
+    latest_activity) and languages that are not in the entry (without mirrors, with backups).
 
     service: name of the service (for the title)
     statistics: statistics by repository URL, None for not found repositories, repositories that were not queried

@@ -1,6 +1,7 @@
 """
-Building blocks shared by all maintenance actions: the Task (log output and cancel flag of a running action) and the
-Action (description of an action for the maintenance app).
+Building blocks shared by all maintenance actions: the Task (log output and cancel flag of a running action), the
+Action (description of an action for the maintenance app) and the Option (an option of an action, chosen in its start
+dialog).
 
 An action is a plain function action(database, task) that works on the loaded data (see database.Database) and
 reports through task.log instead of print. Long running actions check task.wants_cancel regularly and stop early if
@@ -99,13 +100,33 @@ class Task:
 
 
 @dataclass(frozen=True)
+class Option:
+    """
+    An option of an action, chosen in the start dialog of the action (see Action.options).
+
+    key: name of the keyword argument the value is passed as to the action function
+    label: text in the dialog
+    default: the default value, a bool (checkbox) or an int (number field)
+    tooltip: explanation in the dialog
+    minimum, maximum: the range of an int option
+    """
+    key: str
+    label: str
+    default: bool | int
+    tooltip: str = ''
+    minimum: int = 0
+    maximum: int = 10000
+
+
+@dataclass(frozen=True)
 class Action:
     """
     Description of a maintenance action for the maintenance app.
 
     name: label of the button
     group: one of GROUPS, the actions are shown grouped
-    function: the action itself, called as function(database, task) in the worker thread
+    function: the action itself, called as function(database, task) in the worker thread, with the values of the
+        options as additional keyword arguments (function(database, task, key=value, ...))
     needs: datasets that must be loaded (otherwise the button is disabled)
     modifies: datasets the action may change in memory; if the action fails they are marked as changed, because they
         may be half modified (the action itself marks them as changed when it changes something)
@@ -113,6 +134,7 @@ class Action:
         files that should match the files on disk (the app asks before running it otherwise)
     confirm: if set, a question that has to be confirmed before the action runs (for actions that change files that
         cannot simply be regenerated)
+    options: options chosen in a start dialog before the action runs (none: the action starts directly)
     """
     name: str
     group: str
@@ -121,6 +143,13 @@ class Action:
     modifies: tuple[str, ...] = ()
     needs_saved: tuple[str, ...] = ()
     confirm: str | None = None
+    options: tuple[Option, ...] = ()
+
+    def default_options(self) -> dict[str, bool | int]:
+        """
+        Returns the default values of the options (key -> value).
+        """
+        return {option.key: option.default for option in self.options}
 
     @property
     def description(self) -> str:

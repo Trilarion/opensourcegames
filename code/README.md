@@ -29,6 +29,7 @@ code/
 - **`external/`**: Wrappers around external services
   - **`github.py`**: GitHub API integration (PyGithub)
   - **`gitlab.py`**: GitLab API integration (Python-GitLab)
+  - **`codeberg.py`**: Codeberg (Forgejo) REST API integration (requests, waits for the reset of the rate limit)
   - **`wikipedia.py`**: Wikipedia search integration and check of Wikipedia links with the MediaWiki API (missing
     articles, redirects, disambiguation pages)
 
@@ -46,8 +47,9 @@ A single Qt (PySide6) app with all maintenance actions (`python -m osgl.maintena
 - **`inspirations.py`**: Checks of `inspirations.md` (duplicates, ambiguous names, orphans, media and Wikipedia
   links, consistency with the entries), search and fix of Wikipedia links
 - **`screenshots.py`**: Verify the screenshot files and update their sizes in the screenshots overview
-- **`sync.py`**: External sources: statistics of the GitHub and GitLab repositories with a report, import of the
-  GitHub contributors as developers, repositories not starred yet
+- **`sync.py`**: External sources: statistics of the GitHub, GitLab and Codeberg repositories with a report, import
+  of the GitHub contributors as developers, repositories not starred yet, comparison with osgameclones with a report
+  and new entries
 - **`outputs.py`**: Generate README and TOCs, statistics, the repository list and (by calling `osgl.website.generate`)
   the website
 
@@ -62,12 +64,20 @@ A single Qt (PySide6) app with all maintenance actions (`python -m osgl.maintena
 Import and synchronization of external sources (GitHub, GitLab, LibreGameWiki, SourceForge, Codeberg, osgameclones,
 awesome lists).
 
-- **`github_import.py`**, **`gitlab_import.py`**: Repository statistics, GitHub developer import and the repositories
-  not starred yet. Plain functions without a command line interface, used by the maintenance app (`maintenance/sync.py`)
-- **`repositories.py`**: Shared by both: which repositories of an entry are looked at (the first one of the service and
-  all with `@add` in the comment), the statistics notes in the comments (`@archived`, `@created`, `@stars`,
-  `@forks`, all other notes are kept) and the report (archived and inactive per entry: main repository = first
+- **`github_import.py`**, **`gitlab_import.py`**, **`codeberg_import.py`**: Repository statistics, GitHub developer
+  import and the repositories not starred yet. Plain functions without a command line interface, used by the
+  maintenance app (`maintenance/sync.py`)
+- **`repositories.py`**: Shared by all three: which repositories of an entry are looked at (the first one of the
+  service and all with `@add` in the comment), the statistics notes in the comments (`@archived`, `@created`,
+  `@stars`, `@forks`, all other notes are kept) and the report (archived and inactive per entry: main repository = first
   "Code repository" if it is on the service and not a mirror, activity = latest of the entry's repositories there)
+  and the backups of this project (`BACKUP_PREFIXES`, `codeberg.org/osgames`): checked for not found, moved and
+  languages, but without statistics notes and never archived, inactive or reactivated
+- **`osgameclones_synchronization.py`**: Comparison with osgameclones (local clone of its repository, key
+  `osgameclones-folder`): matching by name and URL, differences of the matched entries without the configured noise,
+  ranking of the osgameclones entries we do not have as candidates for new entries, the report. Plain functions with
+  the mappings and the comparison and priority configuration at the top, used by the maintenance app
+  (`maintenance/sync.py`)
 - The other modules are still scripts (legacy, see Running the Maintenance App)
 
 ### Website (`src/osgl/website/`)
@@ -87,8 +97,9 @@ awesome lists).
 
 - **`backlog.txt`**, **`rejected.txt`**: Curated lists of candidate and rejected games
 - **`archives.json`**, **`archives.git-submodules.json`**: Repositories of the local archive
-- **`inconsistencies.txt`**, **`github_report.txt`**, **`gitlab_report.txt`**: Reports written by the maintenance app
-  (inconsistency check, GitHub and GitLab repository statistics)
+- **`inconsistencies.txt`**, **`github_report.txt`**, **`gitlab_report.txt`**, **`codeberg_report.txt`**,
+  **`osgameclones_report.txt`**: Reports written by the maintenance app (inconsistency check, GitHub, GitLab and
+  Codeberg repository statistics, osgameclones synchronization)
 
 All paths are defined in `constants.py`. The repository root is found by searching upwards for the `entries` folder
 and `template.md`.
@@ -129,31 +140,36 @@ pip install -e .[dev]   # run inside the code/ folder
 ### Configuration
 - Local settings (e.g. paths on your machine) are stored in `local-config.ini` in the project root (not tracked in Git).
   It is read by `osgl/constants.py` and accessed via `get_config(key)`, which raises a `RuntimeError` with a
-  descriptive message if the file, the `[general]` section or the key is missing. Currently it is only needed
-  by the archive tools (`osgl.archiving.update`, `osgl.archiving.detect_submodules`).
+  descriptive message if the file, the `[general]` section or the key is missing. It is needed by the archive
+  tools (`osgl.archiving.update`, `osgl.archiving.detect_submodules`) and the osgameclones synchronization.
 
   ```ini
   [general]
   # local folder where the game repositories are archived (subfolders git/, svn/, hg/ are created inside)
   archive-folder = D:\path\to\osgl-archive
+  # local clone of the osgameclones repository (https://github.com/opengaming/osgameclones)
+  osgameclones-folder = D:\path\to\osgameclones
   ```
 
   | Key              | Used by                                                       | Description                                  |
   |------------------|---------------------------------------------------------------|----------------------------------------------|
   | `archive-folder` | `osgl.archiving.update`, `osgl.archiving.detect_submodules`   | Root folder of the local repository archive. |
-- Tokens for GitHub and GitLab are stored in `private.properties` in the project root (not tracked in Git), read by
-  the actions of the group "External sources" of the maintenance app. The file is either JSON
-  (`{"github-token": "...", "gitlab-token": "..."}`) or a Java properties file:
+  | `osgameclones-folder` | maintenance action "osgameclones: compare and create new entries" | Local clone of the osgameclones repository (with its `games` folder). |
+- Tokens for GitHub, GitLab and Codeberg are stored in `private.properties` in the project root (not tracked in
+  Git), read by the actions of the group "External sources" of the maintenance app. The file is either JSON
+  (`{"github-token": "...", "gitlab-token": "...", "codeberg-token": "..."}`) or a Java properties file:
 
   ```ini
   github-token = ...
   gitlab-token = ...
+  codeberg-token = ...
   ```
 
   | Key            | Needed for                                                                                   |
   |----------------|----------------------------------------------------------------------------------------------|
   | `github-token` | GitHub statistics (the GraphQL API needs a token), developer import, starred repositories   |
   | `gitlab-token` | Optional for the GitLab statistics (higher rate limits), needed for the starred repositories |
+  | `codeberg-token` | Optional for the Codeberg statistics, needed for the starred repositories (scope read:user) |
 
 ## Running the Maintenance App
 
@@ -176,7 +192,8 @@ The maintenance app works like this:
   change the loaded data in memory (e.g. "Remove orphans", "Fix Wikipedia redirects", "Check screenshots and update
   sizes"), the status line shows which data has unsaved changes. Some actions write files directly (inconsistency
   report, backlog, rejected list, generated files); actions that read the files on disk or generate files from the
-  entries ask before running while there are unsaved changes.
+  entries ask before running while there are unsaved changes. Actions with options (e.g. the number of new entries
+  of the osgameclones synchronization) ask for them in a start dialog.
 - **Save** opens a dialog with a checkbox for every dataset with unsaved changes (all checked by default, unchanged
   datasets greyed out). By default, the developers (`Games`) and inspirations (`Inspired entries`) are first updated
   from the entries, so all files stay consistent. Entries are checked first and written all or nothing, and only
@@ -192,7 +209,8 @@ The maintenance app works like this:
   functions that take a `progress` callback.
 
 To add an action, write a function `action(database, task)` in the fitting module of `maintenance/` and add an
-`Action` for it to the `ACTIONS` list of that module (details in the docstring of `maintenance/app.py`).
+`Action` for it to the `ACTIONS` list of that module (details in the docstring of `maintenance/app.py`). Options of
+an action are `Option`s in `Action.options` and keyword arguments with the same defaults of the function.
 
 The website generator overwrites the files in `docs/` and only at the end removes files it did not write again
 (e.g. pages of renamed entries), so `docs/` is never empty, even if a run fails or a file is locked. Pages whose
@@ -212,19 +230,21 @@ python -m osgl.sync.libregamewiki_import
 
 ### Updating the repository statistics (every three months)
 
-The statistics of the GitHub and GitLab repositories (stars, forks, creation year, archived) are stored as notes in
-the comments of the field "Code repository" and shown on the website. Update them from time to time (e.g. every
+The statistics of the GitHub, GitLab and Codeberg repositories (stars, forks, creation year, archived) are stored as
+notes in the comments of the field "Code repository" and shown on the website. Update them from time to time (e.g. every
 three months) in the maintenance app:
 
 1. Load
-2. "GitHub: update repository statistics" (about 15 GraphQL requests, needs `github-token`) and "GitLab: update
-   repository statistics" (two requests per repository)
-3. Review the reports `github_report.txt` and `gitlab_report.txt`: repositories that are not found or moved (update
-   the URL), repositories used by several entries (duplicates?), active entries with an archived main repository
-   (marked if `@archived` was already noted), active entries without activity in their repositories for 3 years
-   (last push on GitHub, any activity on GitLab; set "inactive since"?), inactive entries with activity in these 3
-   years (reactivated?) and languages not in the entry. Mirrors and secondary repositories do not make an entry
-   archived or inactive. Nothing of this is changed automatically.
+2. "GitHub: update repository statistics" (about 15 GraphQL requests, needs `github-token`), "GitLab: update
+   repository statistics" and "Codeberg: update repository statistics" (two requests per repository each)
+3. Review the reports `github_report.txt`, `gitlab_report.txt` and `codeberg_report.txt`: repositories that are not
+   found or moved (update the URL), repositories used by several entries (duplicates?), active entries with an
+   archived main repository (marked if `@archived` was already noted), active entries without activity in their
+   repositories for 3 years (last push on GitHub, any activity on GitLab, last update on Codeberg; set "inactive
+   since"?), inactive entries with activity in these 3 years (reactivated?) and languages not in the entry. Mirrors
+   and secondary repositories do not make an entry archived or inactive. The backups of this project on Codeberg
+   (`codeberg.org/osgames`) get no statistics notes (existing ones are removed) and are only checked for not found,
+   moved and languages. Nothing of this is changed automatically.
 4. Save, review the diff of the entries, then regenerate the README/TOCs, statistics and the website
 
 "GitHub: import developers" adds the contributors with at least 5 commits as developers of the entries and to
@@ -236,7 +256,8 @@ listed in `ignored_contributors` (or the entry in `ignored_entries`) in `sync/gi
 
 1. **Entry files** (`../entries/*.md`) → parsed by `parse.py` → internal dictionary representation
 2. **Listing files** (`../developers.md`, `../inspirations.md`) → parsed by `parse.py`
-3. **External APIs** (GitHub, GitLab, Wikipedia) → enriched via `external/github.py`, `external/gitlab.py`, etc.
+3. **External APIs** (GitHub, GitLab, Codeberg, Wikipedia) → enriched via `external/github.py`, `external/gitlab.py`,
+   `external/codeberg.py`, etc.
 4. **Git repositories** → archived locally via `archiving/update.py` → statistics generated by `archiving/git_statistics.py`
 5. **Generated files** → `../docs/data/entries.json`, `../statistics.md`, `../entries/screenshots/README.md`
 
@@ -377,7 +398,7 @@ files in one step is planned.
 ### Adding External Data Source
 1. Write the import as plain functions in a module in `sync/` (working on the loaded entries in memory)
 2. Add actions for it to `maintenance/sync.py` (group "External sources")
-3. Use existing patterns (GitHub, GitLab), ensure data is normalized to internal entry format
+3. Use existing patterns (GitHub, GitLab, Codeberg), ensure data is normalized to internal entry format
 4. Test the plain functions without network access (fake clients, see `tests/test_github_import.py`)
 5. Document in this README
 
@@ -387,5 +408,6 @@ files in one step is planned.
   for other missing modules, install the dependencies from `pyproject.toml`
 - **Root folder not found**: The package was installed in non-editable mode and is not called from within the repository
 - **API rate limits**: the GitHub GraphQL API needs a token; the GitHub developer import waits for the reset of the
-  rate limit; for GitLab a token gives higher limits (see Configuration)
+  rate limit; for GitLab a token gives higher limits (see Configuration); the Codeberg statistics wait for the reset
+  of the rate limit (announced in the response header `ratelimit`)
 - **Encoding issues**: Most scripts handle UTF-8

@@ -306,7 +306,7 @@ def create_inconsistency_report(entries: list) -> str:
     # content commercial keyword but not commercial assets license
     commercial_content_no_commercial_assets_entries = []
     for entry in entries:
-        if _has_commercial_content_keyword(entry) and not _has_open_assets_license(entry):
+        if _has_commercial_content_keyword(entry) and _has_open_assets_license(entry):
             commercial_content_no_commercial_assets_entries.append(entry['Title'])
     _add_inconsistency_section(report_lines, 'Inconsistency: content commercial keyword but not commercial assets license', commercial_content_no_commercial_assets_entries)
 

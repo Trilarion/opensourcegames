@@ -229,8 +229,9 @@ class SaveDialog(QtWidgets.QDialog):
 
 class OptionsDialog(QtWidgets.QDialog):
     """
-    The start dialog of an action with options (Action.options): a checkbox per bool option and a number field per int
-    option, filled with the default values. Start runs the action with the chosen values.
+    The start dialog of an action with options (Action.options): a checkbox per bool option, a number field per int
+    option and a selection box per str option (Option.choices), filled with the default values. Start runs the action
+    with the chosen values.
     """
 
     def __init__(self, action: Action, parent: QtWidgets.QWidget | None = None) -> None:
@@ -251,6 +252,11 @@ class OptionsDialog(QtWidgets.QDialog):
                 widget = QtWidgets.QCheckBox(option.label)
                 widget.setChecked(option.default)
                 form.addRow(widget)
+            elif isinstance(option.default, str):
+                widget = QtWidgets.QComboBox()
+                widget.addItems(list(option.choices))
+                widget.setCurrentText(option.default)
+                form.addRow(option.label, widget)
             else:
                 widget = QtWidgets.QSpinBox()
                 widget.setRange(option.minimum, option.maximum)
@@ -267,12 +273,19 @@ class OptionsDialog(QtWidgets.QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
-    def values(self) -> dict[str, bool | int]:
+    def values(self) -> dict[str, bool | int | str]:
         """
         Returns the chosen values of the options (key -> value).
         """
-        return {key: widget.isChecked() if isinstance(widget, QtWidgets.QCheckBox) else widget.value()
-                for key, widget in self.widgets.items()}
+        values = {}
+        for key, widget in self.widgets.items():
+            if isinstance(widget, QtWidgets.QCheckBox):
+                values[key] = widget.isChecked()
+            elif isinstance(widget, QtWidgets.QComboBox):
+                values[key] = widget.currentText()
+            elif isinstance(widget, QtWidgets.QSpinBox):
+                values[key] = widget.value()
+        return values
 
 
 class MainWindow(QtWidgets.QMainWindow):

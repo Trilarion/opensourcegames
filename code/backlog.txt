@@ -121,7 +121,6 @@ https://github.com/belinhacbr/Bomberman
 https://github.com/billyquith/GWork
 https://github.com/bitbrain/godot-gamejam
 https://github.com/bobeff/open-source-engines
-https://github.com/bobeff/open-source-games
 https://github.com/boldtempleGaming/Engine
 https://github.com/bytecauldron/awesome-gamemaker
 https://github.com/cadaver/turso3d
@@ -215,7 +214,6 @@ https://github.com/methusalah/OpenRTS
 https://github.com/mgerhardy/engine
 https://github.com/michaelday008/AnyRPGCore
 https://github.com/michelpereira/awesome-games-of-coding
-https://github.com/michelpereira/awesome-open-source-games
 https://github.com/minetest/irrlicht
 https://github.com/moddio/taro
 https://github.com/MohitSethi99/ArcGameEngine
@@ -241,7 +239,6 @@ https://github.com/pspdev/psp-packages
 https://github.com/Qfusion/qfusion
 https://github.com/QodotPlugin/qodot-plugin
 https://github.com/R74nCom/sandboxels
-https://github.com/radek-sprta/awesome-game-remakes
 https://github.com/raizam/gamedev_libraries
 https://github.com/Razakhel/RaZ
 https://github.com/Reinisch/Darkest-Dungeon-Unity
@@ -321,7 +318,6 @@ https://love2d.org/forums/viewforum.php?f=14 (check them if time)
 https://lowresnx.inutilis.com/programs.php?category=game
 https://lutris.net/games?q=&flags=fully_libre
 https://news.ycombinator.com/item?id=33314960
-https://notabug.org/Calinou/awesome-gamedev#games
 https://notwood.net/sgiflight/
 https://odr.chalmers.se/handle/20.500.12380/219006
 https://opensourcesoftwaredirectory.com/Games/Strategy-games (and all others there)

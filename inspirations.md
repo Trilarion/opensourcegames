@@ -2122,7 +2122,7 @@
 
 ## OGRE [1]
 
-- Inspired entries: Alimer
+- Inspired entries: Vortice
 
 ## Old School RuneScape [1]
 
@@ -3440,7 +3440,7 @@
 
 ## Urho3D [1]
 
-- Inspired entries: Alimer
+- Inspired entries: Vortice
 
 ## V-Wing [1]
 
@@ -3495,9 +3495,9 @@
 - Inspired entries: Dark Oberon, Wargus
 - Media: https://en.wikipedia.org/wiki/Warcraft_II:_Tides_of_Darkness
 
-## Warcraft: Orcs & Humans [7]
+## Warcraft: Orcs & Humans [6]
 
-- Inspired entries: OpenWar, SR, War1, War1gus, Warcraft Remake, warcraft-remake, WinWar
+- Inspired entries: OpenWar, SR, War1, War1gus, Warcraft Remake, WinWar
 - Media: https://en.wikipedia.org/wiki/Warcraft:_Orcs_%26_Humans
 
 ## WarFront.io [1]

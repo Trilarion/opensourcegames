@@ -255,7 +255,7 @@ def test_sync_actions_registered():
     The actions of the external sources are in their own group, use known datasets and have a description.
     """
     assert GROUP_SYNC in GROUPS
-    assert len(sync.ACTIONS) == 8
+    assert len(sync.ACTIONS) == 10
     for action in sync.ACTIONS:
         assert action.group == GROUP_SYNC
         assert set(action.needs + action.modifies + action.needs_saved) <= set(DATASETS)
@@ -289,6 +289,54 @@ def test_action_options():
                     options=(Option('number', 'Number', 3), Option('flag', 'Flag', False)))
     assert action.default_options() == {'number': 3, 'flag': False}
     assert Action('B', GROUP_SYNC, lambda database, task: None).default_options() == {}
+
+
+def test_choice_option():
+    """
+    A str option is a selection from its choices, its default must be one of them.
+    """
+    option = Option('list', 'List', 'b', choices=('a', 'b'))
+    assert Action('A', GROUP_SYNC, lambda database, task, list='b': None,
+                  options=(option,)).default_options() == {'list': 'b'}
+    with pytest.raises(RuntimeError, match='not one of the choices'):
+        Option('list', 'List', 'c', choices=('a', 'b'))
+
+
+def test_synchronize_awesome_list(repository_copy, monkeypatch, sample_entry):
+    """
+    The awesome list action writes the report and the new entries (without details of the repositories) and reports
+    a failed download.
+    """
+    recorder = Recorder()
+    db = database.Database()
+    db.entries = [sample_entry]
+    db.inspirations = {}
+
+    def failing_download(awesome_list):
+        """
+        Fails like a download without connection.
+        """
+        raise RuntimeError('Cannot download')
+
+    monkeypatch.setattr(sync.awesome_lists, 'download_list', failing_download)
+    sync.synchronize_awesome_list(db, Task(recorder))
+    assert recorder.lines[-1] == 'Cannot download'
+
+    text = ('# Games\n\n## Puzzle games\n\n'
+            '- **[New Puzzle](https://new-puzzle.org)** - A puzzle. [[source]](https://github.com/n/new-puzzle)\n'
+            '- **[Sample Game](https://example.org/)** - Known. [[source]](https://github.com/example/sample)\n')
+    monkeypatch.setattr(sync.awesome_lists, 'download_list', lambda awesome_list: text)
+    report_file = repository_copy / 'awesome_lists_report.txt'
+    monkeypatch.setattr(sync.c, 'awesome_lists_report_file', report_file)
+    recorder.lines.clear()
+    sync.synchronize_awesome_list(db, Task(recorder), 'bobeff/open-source-games', 5, retrieve_details=False)
+    new_file = repository_copy / 'entries' / 'new_puzzle.md'
+    assert new_file.is_file()
+    assert '- Keyword: puzzle' in new_file.read_text(encoding='utf-8')
+    assert any(line.startswith('new entry new_puzzle.md (no machine-readable open source license')
+               for line in recorder.lines)
+    report = report_file.read_text(encoding='utf-8')
+    assert 'New Puzzle' in report and '1 known to us' in report
 
 
 def test_synchronize_osgameclones(repository_copy, monkeypatch, sample_entry):

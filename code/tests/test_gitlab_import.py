@@ -71,6 +71,32 @@ def test_retrieve_repos_statistics(fake_projects):
     assert result['group/sub/old']['last activity'] is None
 
 
+def test_retrieve_repos_details(monkeypatch):
+    """
+    With details the project is requested with its license, the result has description, license (key in upper case),
+    topics and fork.
+    """
+    project = make_project('a/a')
+    project.description = 'A game'
+    project.topics = ['rpg']
+    project.license = {'key': 'gpl-3.0', 'name': 'GNU General Public License v3.0 only'}
+    project.forked_from_project = {'id': 1}
+    requested = []
+
+    def get(name, **kwargs):
+        """
+        Returns the project and records the arguments.
+        """
+        requested.append(kwargs)
+        return project
+
+    monkeypatch.setattr(gitlab, 'client', lambda token=None: SimpleNamespace(projects=SimpleNamespace(get=get)))
+    details = gitlab.retrieve_repos_statistics(['a/a'], details=True)['a/a']
+    assert requested == [{'license': True}]
+    assert details['license'] == 'GPL-3.0' and details['homepage'] == '' and details['description'] == 'A game'
+    assert details['topics'] == ['rpg'] and details['fork'] is True and details['languages'] == ['C++', 'CMake']
+
+
 def test_retrieve_repos_statistics_cancel(fake_projects):
     """
     Cancelling stops before the next project and returns None.

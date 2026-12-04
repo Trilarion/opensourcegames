@@ -106,16 +106,25 @@ class Option:
 
     key: name of the keyword argument the value is passed as to the action function
     label: text in the dialog
-    default: the default value, a bool (checkbox) or an int (number field)
+    default: the default value, a bool (checkbox), an int (number field) or a str (selection from choices)
     tooltip: explanation in the dialog
     minimum, maximum: the range of an int option
+    choices: the values to select from for a str option (the default must be one of them)
     """
     key: str
     label: str
-    default: bool | int
+    default: bool | int | str
     tooltip: str = ''
     minimum: int = 0
     maximum: int = 10000
+    choices: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        """
+        Checks that a str option has choices and that its default is one of them.
+        """
+        if isinstance(self.default, str) and self.default not in self.choices:
+            raise RuntimeError(f'Option {self.key}: the default "{self.default}" is not one of the choices')
 
 
 @dataclass(frozen=True)
@@ -145,7 +154,7 @@ class Action:
     confirm: str | None = None
     options: tuple[Option, ...] = ()
 
-    def default_options(self) -> dict[str, bool | int]:
+    def default_options(self) -> dict[str, bool | int | str]:
         """
         Returns the default values of the options (key -> value).
         """

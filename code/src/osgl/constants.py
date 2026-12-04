@@ -71,8 +71,11 @@ github_report_file = code_path / 'github_report.txt'  # written by the GitHub st
 gitlab_report_file = code_path / 'gitlab_report.txt'  # written by the GitLab statistics update
 codeberg_report_file = code_path / 'codeberg_report.txt'  # written by the Codeberg statistics update
 osgameclones_report_file = code_path / 'osgameclones_report.txt'  # written by the osgameclones synchronization
+awesome_lists_report_file = code_path / 'awesome_lists_report.txt'  # written by the awesome lists synchronization
 sourceforge_entries_file = code_path / 'sourceforge_entries.txt'
+libregamewiki_report_file = code_path / 'libregamewiki_report.txt'  # written by the LibreGameWiki synchronization
 lgw_import_path = code_path / 'lgw-import'
+lgw_cache_file = lgw_import_path / 'pages.json'  # downloaded pages of the LibreGameWiki synchronization
 
 # local config
 local_config_file = root_path / 'local-config.ini'

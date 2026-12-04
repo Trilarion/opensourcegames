@@ -1,10 +1,11 @@
 """
 Maintenance actions that synchronize the entries with external sources (group "External sources"): the statistics
 of the GitHub, GitLab and Codeberg repositories with a report of the findings, the import of the GitHub contributors
-as developers, the lists of repositories not starred yet and the comparison with osgameclones (with new entries from
-it). Meant to be run from time to time (e.g. every three months); the logic is in osgl.sync.github_import,
-osgl.sync.gitlab_import, osgl.sync.codeberg_import, osgl.sync.repositories and
-osgl.sync.osgameclones_synchronization.
+as developers, the lists of repositories not starred yet, the comparisons with osgameclones and with awesome lists
+of open source games (with new entries from them) and the comparison with LibreGameWiki. Meant to be run from time to
+time (e.g. every three months); the logic is in osgl.sync.github_import, osgl.sync.gitlab_import,
+osgl.sync.codeberg_import, osgl.sync.repositories, osgl.sync.osgameclones_synchronization, osgl.sync.awesome_lists
+and osgl.sync.libregamewiki.
 
 The tokens are read from private.properties (JSON or Java properties, keys "github-token", "gitlab-token" and
 "codeberg-token", not tracked in Git).
@@ -20,9 +21,10 @@ from types import ModuleType
 
 from osgl import constants as c, rejected, utils
 from osgl.maintenance.database import Database
-from osgl.maintenance.task import Task, Action, Option, ENTRIES, DEVELOPERS, SCREENSHOTS, GROUP_SYNC
-from osgl.sync import (github_import, gitlab_import, codeberg_import, repositories,
-                       osgameclones_synchronization as osgc)
+from osgl.maintenance.task import (Task, Action, Option, ENTRIES, DEVELOPERS, INSPIRATIONS, SCREENSHOTS,
+                                   GROUP_SYNC)
+from osgl.sync import (github_import, gitlab_import, codeberg_import, repositories, new_entries as ne,
+                       osgameclones_synchronization as osgc, awesome_lists, libregamewiki as lgw)
 
 GITHUB_TOKEN = 'github-token'
 GITLAB_TOKEN = 'gitlab-token'
@@ -198,6 +200,89 @@ def synchronize_osgameclones(database: Database, task: Task, new_entries: int = 
     task.log(f'report written to {c.osgameclones_report_file}')
 
 
+def synchronize_awesome_list(database: Database, task: Task, awesome_list: str = awesome_lists.LISTS[0].key,
+                             new_entries: int = 20, retrieve_details: bool = True) -> None:
+    """
+    Compares an awesome list (or a similar list of open source games) with the entries and writes a report
+    (code/awesome_lists_report.txt): candidates for new entries ranked by how likely they are valid and complete,
+    excluded and rejected ones, configuration to maintain. Retrieves details of the repositories of the candidates
+    (license, languages, topics, homepage, activity; GitHub needs github-token) and creates the highest ranked
+    candidates as new, incomplete entry files in entries/ (written directly, complete them manually before loading the
+    entries again). Candidates without machine-readable open source license get the license "?" and are listed
+    separately in the report.
+    """
+    selected = awesome_lists.list_by_key(awesome_list)
+    task.log(f'downloading {selected.url}')
+    try:
+        text = awesome_lists.download_list(selected)
+    except RuntimeError as e:
+        task.log(str(e))
+        return
+    items, unparsed = awesome_lists.parse_list(text, selected)
+    comparison = awesome_lists.compare(items, unparsed, selected, database.entries, database.inspirations,
+                                       rejected.read_rejected_file())
+    details = {}
+    if retrieve_details:
+        details = awesome_lists.retrieve_details(comparison.repos_to_query(), read_token(GITHUB_TOKEN),
+                                                 read_token(GITLAB_TOKEN), read_token(CODEBERG_TOKEN), task.log,
+                                                 task.cancel_requested, task.progress)
+        if details is None:
+            task.log('cancelled')
+            return
+    existing_files = {path.name for path in c.entries_path.glob('*.md')}
+    result = awesome_lists.create_new_entries(comparison, details, existing_files, new_entries)
+    for line in result.summary:
+        task.log(line)
+    for new_entry in result.new_entries:
+        problems = ne.write_new_entry(new_entry.entry)
+        remarks = ([] if new_entry.licensed else ['no machine-readable open source license']) + \
+            ([f'incomplete: {problems}'] if problems else [])
+        task.log(f"new entry {new_entry.entry['File']}" + (f" ({'; '.join(remarks)})" if remarks else ''))
+    if result.new_entries:
+        task.log(f'{len(result.new_entries)} new entries written to {c.entries_path}, complete them manually '
+                 f'(the entries can only be loaded again when they are complete)')
+    utils.write_text(c.awesome_lists_report_file, result.report)
+    task.log(f'report written to {c.awesome_lists_report_file}')
+
+
+def synchronize_libregamewiki(database: Database, task: Task, download: bool = True, include_game_jams: bool = False,
+                              include_luanti: bool = False) -> None:
+    """
+    Compares the entries with the games of LibreGameWiki (pages with the infobox Gameinfo, read through its API and
+    cached in code/lgw-import/pages.json) and writes a report (code/libregamewiki_report.txt): differences of the
+    matched entries, LGW pages our entries do not link yet, ambiguous and possible matches, candidates for new entries
+    and excluded ones, configuration to maintain. Creates no entries.
+    """
+    if download:
+        task.log(f'listing the games of {lgw.API_URL}')
+        try:
+            pages = lgw.list_game_pages()
+            task.log(f'downloading {len(pages)} pages')
+            pages = lgw.download_pages(pages, wants_cancel=task.cancel_requested, progress=task.progress)
+        except RuntimeError as e:
+            task.log(str(e))
+            return
+        if pages is None:
+            task.log('cancelled')
+            return
+        lgw.write_cache(pages)
+        downloaded = datetime.date.today().isoformat()
+        task.log(f'pages written to {c.lgw_cache_file}')
+    else:
+        cache = lgw.read_cache()
+        if cache is None:
+            task.log(f'no downloaded pages in {c.lgw_cache_file}, run with the download option first')
+            return
+        downloaded, pages = cache
+        task.log(f'using the pages downloaded on {downloaded}')
+    result = lgw.synchronize(database.entries, rejected.read_rejected_file(), pages, downloaded, include_game_jams,
+                             include_luanti)
+    for line in result.summary:
+        task.log(line)
+    utils.write_text(c.libregamewiki_report_file, result.report)
+    task.log(f'report written to {c.libregamewiki_report_file}')
+
+
 # the actions for the maintenance app
 ACTIONS = [
     Action('GitHub: update repository statistics (writes report)', GROUP_SYNC, update_github_statistics,
@@ -229,4 +314,25 @@ ACTIONS = [
                     Option('download_screenshots', 'Download missing screenshots of matched entries', False,
                            'Downloads up to three screenshots from osgameclones for matched entries with fewer '
                            'screenshots (takes long, in memory, save to keep them).'))),
+    Action('Awesome lists: compare and create new entries (writes report)', GROUP_SYNC, synchronize_awesome_list,
+           needs=(ENTRIES, INSPIRATIONS), needs_saved=(ENTRIES,),
+           options=(Option('awesome_list', 'List', awesome_lists.LISTS[0].key,
+                           'The list of open source games to compare with.',
+                           choices=tuple(x.key for x in awesome_lists.LISTS)),
+                    Option('new_entries', 'Maximal number of new entries to create', 20,
+                           'The highest ranked candidates are created as new, incomplete entries (0: report only).',
+                           0, 500),
+                    Option('retrieve_details', 'Retrieve details of the repositories', True,
+                           'License, languages, topics, homepage and activity from GitHub (needs github-token), '
+                           'GitLab and Codeberg, for more complete new entries and a better ranking.'))),
+    Action('LibreGameWiki: compare (writes report)', GROUP_SYNC, synchronize_libregamewiki, needs=(ENTRIES,),
+           options=(Option('download', 'Download the pages from LibreGameWiki', True,
+                           'About 20 requests to the API of LibreGameWiki; otherwise the pages of the last download '
+                           '(code/lgw-import/pages.json) are used.'),
+                    Option('include_game_jams', 'Include game jam and competition entries', False,
+                           'Pages in the categories LibreJam entries and Games made for competitions are candidates '
+                           'for new entries (otherwise they are listed as excluded).'),
+                    Option('include_luanti', 'Include games for Luanti', False,
+                           'Pages in the category Luanti games (games for the Luanti engine, not mods) are candidates '
+                           'for new entries (otherwise they are listed as excluded).'))),
 ]

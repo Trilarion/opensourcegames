@@ -1,8 +1,8 @@
 """
 Everything specific to the Codeberg API (codeberg.org, a Forgejo instance).
 
-Uses the Forgejo REST API (https://codeberg.org/api/swagger) with requests. The statistics of the repositories are
-public and can be retrieved without a token; listing the starred repositories needs a token (read from
+Uses the Forgejo REST API (https://codeberg.org/api/swagger) with requests. The statistics of the repositories
+(optionally with details for new entries: description, website, license, topics, fork) are public and can be retrieved without a token; listing the starred repositories needs a token (read from
 private.properties by the callers).
 
 Codeberg limits the number of requests and announces the limit in the response header "ratelimit" (e.g.
@@ -140,9 +140,24 @@ def _statistics_from_repo(repo: dict, languages: dict[str, int]) -> dict:
             'languages': [language for _, language in shares]}
 
 
+def _details_from_repo(repo: dict, languages: dict[str, int]) -> dict:
+    """
+    Converts a repository to the statistics dictionary (see _statistics_from_repo) with the additional keys shared
+    with the GitHub and GitLab wrappers: description, homepage (the website, empty string if none), license (the first
+    SPDX identifier detected by Codeberg, None if none was detected), topics and fork.
+    """
+    statistics = _statistics_from_repo(repo, languages)
+    licenses = repo.get('licenses') or []
+    statistics.update({'description': repo.get('description') or '', 'homepage': repo.get('website') or '',
+                       'license': licenses[0] if licenses else None, 'topics': list(repo.get('topics') or []),
+                       'fork': bool(repo.get('fork'))})
+    return statistics
+
+
 def retrieve_repos_statistics(names: list[str], token: str | None = None,
                               wants_cancel: Callable[[], bool] | None = None,
-                              progress: Callable[[int, int], None] | None = None) -> dict[str, dict | None] | None:
+                              progress: Callable[[int, int], None] | None = None,
+                              details: bool = False) -> dict[str, dict | None] | None:
     """
     Retrieves the statistics of several repositories, two requests per repository (repository and languages). Waits
     for the reset of the rate limit when needed (see wait_for_rate_limit).
@@ -151,8 +166,9 @@ def retrieve_repos_statistics(names: list[str], token: str | None = None,
     token: optional Codeberg token
     wants_cancel: checked before every repository (and while waiting), if it returns True the retrieval stops
     progress: called as progress(done, total) with the number of repositories done after every repository
-    Returns the statistics (see _statistics_from_repo) by name, None for repositories that were not found, or None as
-    a whole if cancelled.
+    details: also return the details (see _details_from_repo, used for new entries, no additional requests)
+    Returns the statistics (see _statistics_from_repo and _details_from_repo) by name, None for repositories that were
+    not found, or None as a whole if cancelled.
     """
     codeberg_client = client(token)
     result = {}
@@ -165,7 +181,7 @@ def retrieve_repos_statistics(names: list[str], token: str | None = None,
         else:
             # renamed repositories are redirected, the languages are requested with the current name
             languages = codeberg_client.get(f"/repos/{repo['full_name']}/languages") or {}
-            result[name] = _statistics_from_repo(repo, languages)
+            result[name] = (_details_from_repo if details else _statistics_from_repo)(repo, languages)
         if progress:
             progress(number + 1, len(names))
     return result

@@ -7,6 +7,7 @@ Adventure Game Biege (https://sourceforge.net/projects/biege/): No license infor
 Aeron (https://sourceforge.net/projects/aeron/, https://svn.code.sf.net/p/aeron/code/): Very early development
 Age of Magic (https://sourceforge.net/projects/ageofmagic/, https://svn.code.sf.net/p/ageofmagic/code/): Only supports outdated Hardware (Symbian)
 Aladdin_DirectX (https://github.com/phanletrunghieu/Aladdin_DirectX.git): Very early development, Inactive, no license information
+Alimer (https://github.com/amerkoleci/alimer.git): Renamed to Vortice
 Alive_Reversing (https://github.com/AliveTeam/alive_reversing.git): No license information, reverse engineered, likely not licensable ever
 Altera Terra (https://sourceforge.net/projects/alteraterra/, https://svn.code.sf.net/p/alteraterra/code/): Early development stage, no clear license information
 AlterCiv (https://sourceforge.net/projects/alterciv/): Very early development
@@ -398,4 +399,3 @@ zedragon (https://github.com/charlierobson/zedragon.git): License not found, Ass
 zombie apocalypse html5 (https://github.com/andymason/zombie-apocalypse-html5.git): No license information, abandoned, early development
 zSILENCER (https://github.com/zsilencer/zSILENCER.git, http://zsilencer.com/): No license information, opened issue about it, looks promising
 “The Great Escape” Ported to C (https://github.com/dpt/The-Great-Escape-in-C.git): Not open source in our sense, all rights reserved, decompilation
-Alimer (https://github.com/amerkoleci/alimer.git): Renamed to Vortice

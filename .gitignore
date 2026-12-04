@@ -15,3 +15,7 @@ __pycache__
 /code/codeberg_report.txt
 # report of the osgameclones synchronization
 /code/osgameclones_report.txt
+# report of the awesome lists synchronization
+/code/awesome_lists_report.txt
+# report of the LibreGameWiki synchronization
+/code/libregamewiki_report.txt

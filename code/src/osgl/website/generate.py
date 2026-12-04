@@ -463,11 +463,14 @@ def anchor_id(name: str, used_anchors: set[str]) -> str:
 def preprocess(
     items: Sequence[Entry], key: str,
     url: list[str] | Callable[[Entry], list[str]],
+    by_letter: bool = True,
 ) -> None:
     """
     Add anchors, alphabetical groups, and output links to renderable records.
 
-    ``url`` is either a shared base path or a function selecting a path per item.
+    ``url`` is either a shared base path or a function selecting a path per item. With ``by_letter`` the path is the
+    folder of the alphabetical pages and the link points to the page of the first letter, otherwise the path already
+    is the page (all items of a category on one page) and the link only adds the anchor.
     """
     used_anchors = set()
     for item in items:
@@ -483,7 +486,10 @@ def preprocess(
             start = extra
         item['letter'] = start
         item_url = url(item) if callable(url) else url
-        item['href'] = item_url + [f'{start}.html#{anchor}']
+        if by_letter:
+            item['href'] = item_url + [f'{start}.html#{anchor}']
+        else:
+            item['href'] = item_url[:-1] + [f'{item_url[-1]}#{anchor}']
 
 
 def entry_index(entry: Entry) -> TemplateNode:
@@ -1442,7 +1448,8 @@ def generate(entries: list[Entry], inspirations: list[Entry], developers: list[E
     preprocess(
         non_games,
         'Title',
-        lambda non_game: non_games_path + [[keyword for keyword in c.non_game_keywords if keyword in non_game['Keyword']][0]]
+        lambda non_game: non_games_path + [[keyword for keyword in c.non_game_keywords if keyword in non_game['Keyword']][0] + '.html'],
+        by_letter=False
     )
     entries = games + non_games
     preprocess(inspirations, 'Name', inspirations_path)

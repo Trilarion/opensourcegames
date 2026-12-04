@@ -36,7 +36,7 @@ BACKUP_PREFIXES = ('https://codeberg.org/osgames/',)  # repositories that are ba
 # languages reported by the services that are not suggested for the entries
 IGNORED_LANGUAGES = ('CSS', 'HTML', 'CMake', 'XSLT', 'ShaderLab', 'Shell', 'Roff', 'Makefile', 'Batchfile')
 # names of languages of the services that are named differently in the entries
-LANGUAGE_ALIASES = {'VBA': 'Visual Basic', 'Common Lisp': 'Lisp', 'Game Maker Language': 'Game Maker Script',
+LANGUAGE_ALIASES = {'VBA': 'Visual Basic', 'Common Lisp': 'Lisp', 'Game Maker Language': 'GameMaker Language',
                     'NewLisp': 'Lisp', 'Awk': 'AWK', 'Visual Basic': 'Basic', 'FreeBasic': 'Basic',
                     'Visual Basic 6.0': 'Visual Basic', 'Vue': 'JavaScript'}
 

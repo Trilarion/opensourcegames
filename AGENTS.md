@@ -75,8 +75,9 @@ archive lists, import progress) directly in `code/`.
   maintenance actions for entries, developers, inspirations, screenshots, external sources (GitHub/GitLab
   repository statistics and developer import) and the generated files, the loaded data model and the worker thread
 - **Archiving** (`osgl/archiving`): Clone/update the local repository archive, submodule detection, git statistics
-- **Sync** (`osgl/sync`): Import and synchronization of the external sources; the GitHub and GitLab imports are
-  plain functions used by the maintenance app, the others are still scripts
+- **Sync** (`osgl/sync`): Import and synchronization of the external sources; the GitHub, GitLab and Codeberg
+  imports and the osgameclones and awesome lists synchronizations are plain functions used by the maintenance app,
+  the others are still scripts
 - **External** (`osgl/external`): Wrappers around the GitHub, GitLab and Wikipedia APIs
 - **Website** (`osgl/website`): Static website generator with Jinja templates and static assets
 

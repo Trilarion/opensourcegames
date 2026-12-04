@@ -118,6 +118,22 @@ def test_retrieve_repos_statistics(fake_session):
     assert '/repos/o/new/languages' in fake_session.requested
 
 
+def test_retrieve_repos_details(fake_session):
+    """
+    With details (no additional requests) the result has description, website, the first detected license, topics
+    and fork.
+    """
+    repo = fake_session.responses['/repos/a/a'].content
+    repo.update({'description': 'A game', 'website': 'https://a.org', 'licenses': ['MIT', 'CC-BY-SA-4.0'],
+                 'topics': ['godot'], 'fork': False})
+    details = codeberg.retrieve_repos_statistics(['a/a'], details=True)['a/a']
+    assert details['license'] == 'MIT' and details['homepage'] == 'https://a.org' and details['description'] == 'A game'
+    assert details['topics'] == ['godot'] and details['fork'] is False and details['languages'] == ['C++', 'CMake']
+    assert len(fake_session.requested) == 2
+    repo['licenses'] = None
+    assert codeberg.retrieve_repos_statistics(['a/a'], details=True)['a/a']['license'] is None
+
+
 def test_retrieve_repos_statistics_cancel(fake_session):
     """
     Cancelling stops before the next repository and returns None.

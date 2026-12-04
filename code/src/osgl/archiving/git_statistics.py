@@ -15,6 +15,17 @@ import os
 
 from osgl import constants as c, utils as u
 
+
+def parse_commit_log(log: str) -> tuple[int, set[str]]:
+    """
+    Evaluates the output of git log --format="%an, %at, %cn, %ct" (one line per commit, the last line is empty).
+
+    Returns the number of commits and the set of the distinct names of the authors.
+    """
+    commits = [line.split(', ') for line in log.split('\n')[:-1]]
+    return len(commits), {commit[0] for commit in commits}
+
+
 if __name__ == "__main__":
 
     # paths
@@ -40,13 +51,6 @@ if __name__ == "__main__":
         u.subprocess_run(["git", "clone", "--mirror", archive, temp_path])
 
         # get commits, etc. info
-        info = u.subprocess_run(["git", "log", '--format="%an, %at, %cn, %ct"'])
-
-        info = info.split('\n')
-        info = info[:-1]  # last line is empty
-        number_commits = len(info)
-
-        info = [x.split(', ') for x in info]
-        committers = set([x[0] for x in info])
+        number_commits, committers = parse_commit_log(u.subprocess_run(["git", "log", '--format="%an, %at, %cn, %ct"']))
 
         print(f' commits: {number_commits}, committers {len(committers)}')

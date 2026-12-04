@@ -48,8 +48,8 @@ A single Qt (PySide6) app with all maintenance actions (`python -m osgl.maintena
   links, consistency with the entries), search and fix of Wikipedia links
 - **`screenshots.py`**: Verify the screenshot files and update their sizes in the screenshots overview
 - **`sync.py`**: External sources: statistics of the GitHub, GitLab and Codeberg repositories with a report, import
-  of the GitHub contributors as developers, repositories not starred yet, comparison with osgameclones with a report
-  and new entries
+  of the GitHub contributors as developers, repositories not starred yet, comparisons with osgameclones and with
+  awesome lists of open source games with a report and new entries
 - **`outputs.py`**: Generate README and TOCs, statistics, the repository list and (by calling `osgl.website.generate`)
   the website
 
@@ -78,6 +78,16 @@ awesome lists).
   ranking of the osgameclones entries we do not have as candidates for new entries, the report. Plain functions with
   the mappings and the comparison and priority configuration at the top, used by the maintenance app
   (`maintenance/sync.py`)
+- **`awesome_lists.py`**: Comparison with awesome lists and similar lists of open source games on GitHub (`LISTS`:
+  bobeff/open-source-games, awesome-game-remakes, leereilly/games, awesome-open-source-games, awesome-godot,
+  awesome-ttygames, awesome-gamedev), one list per run: parsing (markdown lists in their variants, YAML), matching
+  with our entries and rejected entries by name and URL, details of the repositories of the candidates (license,
+  languages, topics, homepage, activity, fork; GitHub, GitLab, Codeberg), ranking and new entries as complete as
+  possible, the report. Candidates without machine-readable open source license are not excluded but ranked lower
+  and listed separately. The mappings of headings, topics, licenses and languages are at the top; the report lists
+  values that are not mapped yet
+- **`new_entries.py`**: Shared by the osgameclones and awesome lists synchronizations: keys of URLs for comparing,
+  test against the rejected entries, index of our entries by name and URL, file names and writing of new entries
 - The other modules are still scripts (legacy, see Running the Maintenance App)
 
 ### Website (`src/osgl/website/`)
@@ -98,8 +108,9 @@ awesome lists).
 - **`backlog.txt`**, **`rejected.txt`**: Curated lists of candidate and rejected games
 - **`archives.json`**, **`archives.git-submodules.json`**: Repositories of the local archive
 - **`inconsistencies.txt`**, **`github_report.txt`**, **`gitlab_report.txt`**, **`codeberg_report.txt`**,
-  **`osgameclones_report.txt`**: Reports written by the maintenance app (inconsistency check, GitHub, GitLab and
-  Codeberg repository statistics, osgameclones synchronization)
+  **`osgameclones_report.txt`**, **`awesome_lists_report.txt`**: Reports written by the maintenance app
+  (inconsistency check, GitHub, GitLab and Codeberg repository statistics, osgameclones and awesome lists
+  synchronization)
 
 All paths are defined in `constants.py`. The repository root is found by searching upwards for the `entries` folder
 and `template.md`.
@@ -193,7 +204,8 @@ The maintenance app works like this:
   sizes"), the status line shows which data has unsaved changes. Some actions write files directly (inconsistency
   report, backlog, rejected list, generated files); actions that read the files on disk or generate files from the
   entries ask before running while there are unsaved changes. Actions with options (e.g. the number of new entries
-  of the osgameclones synchronization) ask for them in a start dialog.
+  of the osgameclones synchronization or the list of the awesome lists synchronization) ask for them in a start
+  dialog.
 - **Save** opens a dialog with a checkbox for every dataset with unsaved changes (all checked by default, unchanged
   datasets greyed out). By default, the developers (`Games`) and inspirations (`Inspired entries`) are first updated
   from the entries, so all files stay consistent. Entries are checked first and written all or nothing, and only

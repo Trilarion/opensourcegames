@@ -3923,9 +3923,9 @@
 - Contact: ChairInkitchenAmer@GH
 - Home: https://www.redsprocketstudio.com
 
-## Amer Koleci [2]
+## Amer Koleci [1]
 
-- Games: Alimer, Vortice
+- Games: Vortice
 - Contact: amerkoleci@GH
 
 ## Amf [1]
@@ -56540,7 +56540,7 @@
 
 ## Pierre-Alexandre [4]
 
-- Games: LionEngine, Lionheart Remake, Tyrian Remake, warcraft-remake
+- Games: LionEngine, Lionheart Remake, Tyrian Remake, Warcraft Remake
 - Contact: DjThunder@GH
 - Home: https://www.b3dgs.com
 

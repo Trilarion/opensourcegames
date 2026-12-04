@@ -124,6 +124,9 @@ def test_preprocess():
     assert [item['anchor-id'] for item in items] == ['alpha', f'alpha-{name_hash("alpha")}', 'olfred', '2048', 'atsch']
     assert [item['letter'] for item in items] == ['A', 'A', '0', '0', 'A']
     assert items[0]['href'] == ['developers', 'A.html#alpha']
+    # all items of a category on one page: only the anchor is added to the page
+    g.preprocess(items, 'Name', lambda item: ['frameworks', 'tool.html'], by_letter=False)
+    assert items[0]['href'] == ['frameworks', 'tool.html#alpha']
 
 
 def name_hash(name):

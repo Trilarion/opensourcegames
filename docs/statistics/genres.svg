@@ -49,8 +49,8 @@ z
    <g id="patch_4">
     <path d="M 79.673279 221.188661 
 L 99.926902 221.188661 
-L 99.926902 49.510009 
-L 79.673279 49.510009 
+L 99.926902 49.980361 
+L 79.673279 49.980361 
 z
 " clip-path="url(#p3f266e8c1b)" style="fill: #1f77b4; stroke: #000000; stroke-linejoin: miter"/>
    </g>
@@ -1223,11 +1223,11 @@ z
     </g>
    </g>
    <g id="text_25">
-    <!-- 365 -->
-    <g transform="translate(81.850147 47.777629) scale(0.0833 -0.0833)">
+    <!-- 364 -->
+    <g transform="translate(81.850147 48.247981) scale(0.0833 -0.0833)">
      <use xlink:href="#DejaVuSans-33"/>
      <use xlink:href="#DejaVuSans-36" transform="translate(63.623047 0)"/>
-     <use xlink:href="#DejaVuSans-35" transform="translate(127.246094 0)"/>
+     <use xlink:href="#DejaVuSans-34" transform="translate(127.246094 0)"/>
     </g>
    </g>
    <g id="text_26">

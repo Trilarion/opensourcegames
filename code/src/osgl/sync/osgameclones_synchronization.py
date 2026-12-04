@@ -58,6 +58,12 @@ from PIL import Image
 from ruamel.yaml import YAML
 
 from osgl import constants as c, utils as u, osg, rejected
+from osgl.sync import new_entries as ne
+# shared with the other synchronizations, also available under their former names in this module
+from osgl.sync.new_entries import (file_name, url_key, url_keys, new_entry_file_name, write_new_entry,
+                                   our_mirror_prefixes, format_differences, summarize_differences)
+
+_repo_with_git = ne.repo_with_git
 
 # mapping from their names to our names (means that likely the names should change on osgameclones)
 osgc_name_aliases: dict[str, str] = {'4DTris': '4D-TRIS', 'fheroes2': 'Free Heroes 2',
@@ -140,9 +146,6 @@ osgc_type_keywords: dict[str, tuple[str, ...]] = {
 framework_aliases: dict[str, str] = {
     'allegro4': 'allegro', 'allegro5': 'allegro', 'irrlicht engine': 'irrlicht', 'sdl-2': 'sdl', 'sdl2': 'sdl',
     'sdl3': 'sdl', 'sfml2': 'sfml'}
-
-# prefixes of our own mirror repositories, they are not expected on osgameclones (stripped URLs, see url_key)
-our_mirror_prefixes: tuple[str, ...] = ('codeberg.org/osgames/', 'gitlab.com/osgames/')
 
 # the content values of osgameclones (our content keywords can combine several values with "+" and use other values
 # like "original required", which are not compared)
@@ -250,13 +253,6 @@ def osgc_type_to_keywords(game_type: str | list[str] | None) -> list[str]:
     return keywords
 
 
-def file_name(entry: dict) -> str:
-    """
-    Returns the file name of our entry (the field 'File' is the path of the entry file).
-    """
-    return pathlib.Path(entry['File']).name
-
-
 def _as_list(value: Any) -> list:
     """
     Returns a field value of osgameclones as list: None gives an empty list, a list is copied, any other single value
@@ -269,67 +265,6 @@ def _as_list(value: Any) -> list:
     return [value]
 
 
-def url_key(url: str) -> str:
-    """
-    Normalizes a URL so that different spellings of the same project give the same key: case-folded, without scheme,
-    "www.", fragment, trailing slashes and ".git". Repositories on GitHub, GitLab, Codeberg and Bitbucket are reduced
-    to the repository (e.g. a wiki page of a repository gives the repository), the different URLs of a SourceForge
-    project (project page, homepage, code hosting) give "sourceforge.net/projects/<name>" and GitHub pages
-    "<user>.github.io/<repo>" give the GitHub repository.
-
-    :param url: the URL
-    :return: the key, an empty string for an empty URL
-    """
-    url = url.strip().casefold()
-    url = re.sub(r'^[a-z0-9+.-]+://', '', url)
-    url = url.split('#')[0]
-    if url.startswith('www.'):
-        url = url[4:]
-    url = url.rstrip('/')
-    if url.endswith('.git'):
-        url = url[:-4].rstrip('/')
-    host, _, path = url.partition('/')
-    parts = [part for part in path.split('/') if part]
-
-    # repository hosts
-    if host in ('github.com', 'bitbucket.org') and len(parts) >= 2:
-        return f'{host}/{parts[0]}/{parts[1]}'
-    if host in ('gitlab.com', 'codeberg.org', 'framagit.org') and len(parts) >= 2:
-        if '-' in parts:
-            parts = parts[:parts.index('-')]
-        return '/'.join([host] + parts)
-    if host.endswith('.github.io') and host.count('.') == 2:
-        user = host[:-len('.github.io')]
-        return f'github.com/{user}/{parts[0]}' if parts else f'github.com/{user}/{host}'
-
-    # SourceForge projects
-    if host in ('sourceforge.net', 'sf.net') and len(parts) >= 2 and parts[0] in ('projects', 'p'):
-        return f'sourceforge.net/projects/{parts[1]}'
-    if host in ('git.code.sf.net', 'svn.code.sf.net', 'hg.code.sf.net') and len(parts) >= 2 and parts[0] == 'p':
-        return f'sourceforge.net/projects/{parts[1]}'
-    for suffix in ('.sourceforge.net', '.sourceforge.io', '.sf.net'):
-        if host.endswith(suffix) and host.count('.') == suffix.count('.'):  # exactly <name><suffix>
-            name = host[:-len(suffix)]
-            if name not in ('downloads', 'prdownloads', 'cvs', 'svn', 'web', 'sourceforge'):
-                return f'sourceforge.net/projects/{name}'
-    return url
-
-
-def url_keys(urls: Iterable[str], skip_mirrors: bool = False) -> set[str]:
-    """
-    Converts URLs to a set of keys (see url_key). Empty URLs are dropped.
-
-    :param urls: the URLs
-    :param skip_mirrors: if True, our own mirror repositories (our_mirror_prefixes) are dropped
-    :return: set of keys
-    """
-    keys = {url_key(url) for url in urls if url.strip()}
-    keys.discard('')
-    if skip_mirrors:
-        keys = {key for key in keys if not key.startswith(our_mirror_prefixes)}
-    return keys
-
-
 def osgc_urls(osgc_entry: dict) -> list[str]:
     """
     Returns all URLs of an osgameclones entry (fields 'url' and 'repo').
@@ -339,34 +274,14 @@ def osgc_urls(osgc_entry: dict) -> list[str]:
 
 def is_rejected(osgc_entry: dict, rejected_entries: list[dict[str, str | list[str]]]) -> tuple[bool, str | None]:
     """
-    Tests if an osgameclones entry is one of our rejected entries.
-
-    An entry is rejected if one of its URLs (fields 'url' and 'repo') is also a URL of a rejected entry (compared as
-    keys, see url_key). An entry with the same name as a rejected entry is rejected too, unless both have URLs and
-    none of them is shared; then the names are likely the same by accident and the entry is kept, with a warning that
-    should be checked manually.
+    Tests if an osgameclones entry is one of our rejected entries, by its name and its URLs (fields 'url' and 'repo'),
+    see osgl.sync.new_entries.is_rejected.
 
     :param osgc_entry: the osgameclones entry as dictionary (with 'name' and optionally 'url' and 'repo')
     :param rejected_entries: the rejected entries as read by rejected.read_rejected_file (with 'Title' and 'URLs')
     :return: tuple (is rejected, warning or None)
     """
-    osgc_name = osgc_entry['name']
-    osgc_keys = url_keys(osgc_urls(osgc_entry))
-    name_matches = []
-    for rejected_entry in rejected_entries:
-        rejected_keys = url_keys(rejected_entry['URLs'])
-        if osgc_keys & rejected_keys:
-            return True, None
-        if rejected_entry['Title'] == osgc_name:
-            name_matches.append(rejected_keys)
-    if not name_matches:
-        return False, None
-    # same name, rejected if the URLs do not contradict this (one side has no URLs)
-    if not osgc_keys or any(not rejected_keys for rejected_keys in name_matches):
-        return True, None
-    warning = (f'{osgc_name} has the name of a rejected entry, but no URL in common '
-               f'({", ".join(sorted(osgc_keys))}), kept, please check')
-    return False, warning
+    return ne.is_rejected(osgc_entry['name'], osgc_urls(osgc_entry), rejected_entries)
 
 
 def read_osgc_entries(osgc_path: pathlib.Path) -> list[dict]:
@@ -558,39 +473,22 @@ def _original_key(name: str) -> str:
 def _set_difference(field: str, osgc_values: Iterable[str], our_values: Iterable[str],
                     key=lambda x: x) -> list[tuple[str, str, list[str]]]:
     """
-    Compares the values of a field on both sides by a key function, ignoring the values in ignored_values, and
-    returns the differences in the reported directions (see reported_directions).
+    Compares the values of a field on both sides by a key function with the comparison configuration of
+    osgameclones (ignored_values, reported_directions), see new_entries.set_difference.
 
     :return: list of (field, kind, values), kind is 'only osgc', 'missing with us' or 'only us'
     """
-    ignored = ignored_values.get(field, set())
-    osgc_values = [x for x in osgc_values if x not in ignored]
-    our_values = [x for x in our_values if x not in ignored]
-    osgc_keys = {key(x) for x in osgc_values}
-    our_keys = {key(x) for x in our_values}
-    only_osgc = sorted({x for x in osgc_values if key(x) not in our_keys}, key=str.casefold)
-    only_us = sorted({x for x in our_values if key(x) not in osgc_keys}, key=str.casefold)
-    return _directed_differences(field, only_osgc, only_us, bool(our_values))
+    return ne.set_difference(field, osgc_values, our_values, 'osgc', ignored_values, reported_directions, key)
 
 
-def _directed_differences(field: str, only_osgc: list[str], only_us: list[str], we_have_values: bool) \
-        -> list[tuple[str, str, list[str]]]:
+def _directed_differences(field: str, only_osgc: list[str], only_us: list[str], we_have_values: bool)         -> list[tuple[str, str, list[str]]]:
     """
-    Returns the differences of a field in the reported directions (see reported_directions). Values only osgameclones
-    has are 'missing with us' if we have no values at all for this field.
+    Returns the differences of a field in the reported directions of osgameclones (reported_directions), see
+    new_entries.directed_differences.
 
     :return: list of (field, kind, values), kind is 'only osgc', 'missing with us' or 'only us'
     """
-    directions = reported_directions.get(field, {'osgc', 'missing', 'us'})
-    differences = []
-    if only_osgc:
-        if we_have_values and 'osgc' in directions:
-            differences.append((field, 'only osgc', only_osgc))
-        elif not we_have_values and 'missing' in directions:
-            differences.append((field, 'missing with us', only_osgc))
-    if only_us and 'us' in directions:
-        differences.append((field, 'only us', only_us))
-    return differences
+    return ne.directed_differences(field, only_osgc, only_us, we_have_values, 'osgc', reported_directions)
 
 
 def our_multiplayer_modes(keywords: list[str]) -> list[str]:
@@ -724,23 +622,6 @@ def compare_entries(osgc_entry: dict, our_entry: dict) -> list[tuple[str, str, l
     return [difference for difference in differences if difference[0] not in ignored_fields]
 
 
-def format_differences(differences: list[tuple[str, str, list[str]]]) -> list[str]:
-    """
-    Formats the differences of an entry (see compare_entries) as report lines.
-    """
-    return [f'  {field} : {kind} : {", ".join(values)}' for field, kind, values in differences]
-
-
-def _repo_with_git(repo: str) -> str:
-    """
-    Returns a repository URL in our convention: GitHub, GitLab and Codeberg repositories end with .git.
-    """
-    repo = repo.strip().rstrip('/')
-    if re.match(r'https://(github\.com|gitlab\.com|codeberg\.org)/[^/]+/[^/]+$', repo) and not repo.endswith('.git'):
-        repo += '.git'
-    return repo
-
-
 def create_entry(osgc_entry: dict, filename: str) -> dict:
     """
     Creates our entry from a (normalized) osgameclones entry that we do not have. The entry is incomplete (for
@@ -821,31 +702,18 @@ def match_entries(osgc_entries: list[dict], our_entries: list[dict]) \
     :return: tuple (matches as (osgc entry, our entry, 'name' or 'url'), unmatched osgameclones entries,
         ambiguous URL matches as (osgc entry, our entries))
     """
-    our_entries_by_title = {}
-    our_entries_by_key = {}
-    for our_entry in our_entries:
-        our_entries_by_title.setdefault(our_entry['Title'], []).append(our_entry)
-        keys = url_keys(list(our_entry['Home']) + list(our_entry.get('Code repository', [])), skip_mirrors=True)
-        for key in keys:
-            if '/' in key:  # only keys with a path, a host alone is too generic
-                our_entries_by_key.setdefault(key, []).append(our_entry)
-
+    index = ne.EntryIndex(our_entries)
     matches = []
     unmatched = []
     ambiguous = []
     for osgc_entry in osgc_entries:
-        by_name = our_entries_by_title.get(osgc_entry['name'], [])
-        if by_name:
-            matches += [(osgc_entry, our_entry, 'name') for our_entry in by_name]
-            continue
-        candidates = {}
-        for key in url_keys(osgc_urls(osgc_entry)):
-            for our_entry in our_entries_by_key.get(key, []):
-                candidates[file_name(our_entry)] = our_entry
-        if len(candidates) == 1:
-            matches.append((osgc_entry, next(iter(candidates.values())), 'url'))
-        elif candidates:
-            ambiguous.append((osgc_entry, list(candidates.values())))
+        found, how = index.find(osgc_entry['name'], osgc_urls(osgc_entry))
+        if how == 'name':
+            matches += [(osgc_entry, our_entry, 'name') for our_entry in found]
+        elif len(found) == 1:
+            matches.append((osgc_entry, found[0], 'url'))
+        elif found:
+            ambiguous.append((osgc_entry, found))
         else:
             unmatched.append(osgc_entry)
     return matches, unmatched, ambiguous
@@ -864,27 +732,6 @@ def entries_missing_in_osgc(our_entries: list[dict], matched_files: set[str]) ->
     return [our_entry for our_entry in our_entries
             if 'Inspiration' in our_entry and file_name(our_entry) not in matched_files
             and not any(keyword in excluded_keywords for keyword in our_entry['Keyword'])]
-
-
-def summarize_differences(all_differences: list[tuple[str, str, list[str]]], top: int = 15) -> list[str]:
-    """
-    Summarizes the differences of all entries: number per field and kind and the most frequent values (candidates
-    for the mappings or the comparison configuration if they are noise).
-
-    :param all_differences: the differences of all entries (see compare_entries)
-    :param top: number of most frequent values listed per field and kind
-    :return: the lines of the summary
-    """
-    counts = Counter((field, kind) for field, kind, _ in all_differences)
-    values = {}
-    for field, kind, entry_values in all_differences:
-        values.setdefault((field, kind), Counter()).update(entry_values)
-    lines = []
-    for (field, kind), count in sorted(counts.items(), key=lambda x: -x[1]):
-        frequent = ', '.join(f'{value} ({number})' for value, number in values[(field, kind)].most_common(top))
-        lines.append(f'{field} : {kind} : {count} entries')
-        lines.append(f'    {frequent}')
-    return lines
 
 
 def osgc_games_path() -> pathlib.Path:
@@ -1003,39 +850,6 @@ def rank_candidates(osgc_entries: list[dict], our_entries: list[dict], exclude_u
     candidates.sort(key=lambda x: (x[0], str(x[2].get('updated', ''))), reverse=True)
     excluded.sort(key=lambda x: (x[0], x[1]['name'].casefold()))
     return candidates, excluded
-
-
-def new_entry_file_name(title: str, existing_files: set[str]) -> str | None:
-    """
-    Returns the file name of a new entry: the canonical name of the title, or with -2 to -9 appended if that file
-    already exists (the entry check allows these suffixes).
-
-    :param existing_files: file names of the existing entries
-    :return: the file name or None if all variants exist
-    """
-    name = osg.canonical_name(title)
-    for candidate in [f'{name}.md'] + [f'{name}-{number}.md' for number in range(2, 10)]:
-        if candidate not in existing_files:
-            return candidate
-    return None
-
-
-def write_new_entry(entry: dict) -> str | None:
-    """
-    Writes a new entry to the entries folder. New entries are usually incomplete; they are written even if they do
-    not pass the entry check (osg.check_entry_content) and must be completed manually before the entries can be
-    loaded again.
-
-    :return: None if the entry passes the check, otherwise its problems
-    """
-    content = osg.create_entry_content(entry)
-    problems = None
-    try:
-        osg.check_entry_content(content, entry['File'])
-    except RuntimeError as e:
-        problems = str(e).removeprefix(f"{entry['File']} - ").replace('\n', ' ').strip()
-    u.write_text(c.entries_path / entry['File'], content)
-    return problems
 
 
 @dataclass

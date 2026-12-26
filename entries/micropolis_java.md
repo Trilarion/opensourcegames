@@ -14,4 +14,4 @@ Maintained Java version of Micropolis, based on MicropolisJ by Jason Long.
 
 ## Building
 
-- Build system: Maven
+- Build system: Gradle
